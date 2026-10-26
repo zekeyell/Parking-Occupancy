@@ -2,6 +2,14 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (night) — Jose: T5 EDA
+- Branch `jose/T5-eda` (PR open). `python -m src.eda` reads `data/shared/occupancy.parquet` and writes `reports/figures/` (300 dpi PNG) and `reports/eda_summary.md`. Figs. 1-2 use the 34 modelled zones (`features.exclude_areas` removed); Figs. 3-4 show all 36 and mark the two excluded zones.
+  1. `fig_heatmap_hour_weekday.png`, 2. `fig_hourly_day_type.png` (weekday / Saturday / Sunday), 3. `fig_zone_mean.png`, 4. `fig_coverage_zone_day.png`.
+- Paper: new IV-C4 Exploratory Analysis with Figs. 1-4; Feature Engineering renumbered to IV-C5 (intro sentence of IV-C updated).
+- Findings relevant to T8/T9: Saturday and Sunday behave differently (Saturday: quieter daytime, much busier evening; Sunday: busiest midday). `day_of_week` captures this, `is_weekend` alone wouldn't. The evening peak grows from Monday to Saturday. Coverage dip city-wide on Sun 24 March 2019 (0.61 vs ~0.85 normally), probably a feed outage; worth checking in T9 error analysis.
+- Also fixed stale statuses in `TASKS.md` (T3, T4, T10 → done) and added `src.occupancy`/`src.eda` to the README run list. 62 tests pass (6 new in `tests/test_eda.py`).
+- Next (Jose): T9 after T8.
+
 ## 2026-10-27 (end of day) — Ezekiel
 - **T5 (EDA plots) is now Jose's task**, decided by Ezekiel and Jose. Jose does T5 and T9; Ezekiel does T8.
   - Input: `data/shared/occupancy.parquet` (all 36 zones, including Kensington and East Melbourne; mark those two as excluded from modelling in the charts).

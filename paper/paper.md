@@ -144,7 +144,7 @@ TABLE I. DATA UNDERSTANDING SUMMARY (FR-1, FR-2 PROFILE)
 Three findings shape the data preparation. First, nearly half of the records have VehiclePresent = false, which shows that each record is a status period of a bay, occupied or vacant, rather than a vehicle stay. Only occupied periods contribute to occupied minutes, while both kinds show that a bay was being monitored. Second, durations are consistent with the timestamps in every record, but the distribution has a long tail: 11,729 periods last at least 999 minutes and the longest lasts about 325 days. Such periods, together with the reversed, negative, and zero-length ones, require explicit rules in the cleaning stage. Durations of 1,000 minutes or more are written with a thousands separator (e.g. "1,440") and must be parsed accordingly. Third, 4.8% of the records carry the area name "All". Its 416 bays never appear under any other area and lie mainly on Albert Street, Jolimont Street, Terrace and Road, and Wellington Parade South. Because these bays never appear under another area, they cannot be reassigned, so "All" is kept as one additional zone.
 
 ### C. Data Preparation
-Data preparation turns the raw status periods into an hourly occupancy rate for each zone. It has three steps: scope selection (FR-3), cleaning (FR-2), and occupancy computation (FR-4). Feature engineering (FR-5) follows in Section IV-C4. Every step is a script that reads its settings from a shared configuration file and logs how many records it removed and why. The cleaning and occupancy steps are covered by 23 unit tests on small synthetic examples.
+Data preparation turns the raw status periods into an hourly occupancy rate for each zone. It has three steps: scope selection (FR-3), cleaning (FR-2), and occupancy computation (FR-4). An exploratory analysis of the result (Section IV-C4) and feature engineering (FR-5, Section IV-C5) follow. Every step is a script that reads its settings from a shared configuration file and logs how many records it removed and why. The cleaning and occupancy steps are covered by 23 unit tests on small synthetic examples.
 
 #### 1) Scope Selection
 Following the PRD's advice to develop on a subset before scaling up, the study period is 1 March to 31 May 2019, covering all zones. The archive was streamed once in chunks of 250,000 records. Each chunk was converted to compact data types, and every status period that overlaps the study period was kept. This gave 10,117,066 of the 42,672,743 records, from 4,371 bays in 36 areas. Periods that cross the start or end of the study period were kept whole at this step and are clipped in Section IV-C3. Because the period and areas are set in the configuration file, the scope can be widened without changing the code.
@@ -202,7 +202,37 @@ The output has one row for every zone and window, including windows with no data
 
 Every other zone has a rate in 94–100% of its windows. Both weak zones were excluded from modeling, which leaves 34 zones and 4,236 bays. Kensington was excluded because a single bay's rate jumps between 0 and 100% and does not describe a zone. East Melbourne was excluded because its set of bays changes in May: the validation and test periods would measure a different set of bays from the one the model was trained on. Both zones remain in the occupancy table and in the exploratory charts.
 
-#### 4) Feature Engineering
+#### 4) Exploratory Analysis
+The occupancy table was explored before modeling (T5). Figs. 1 and 2 use the 34 modeled zones. Figs. 3 and 4 show all 36 zones and mark the two excluded ones. Means are averages of the zone-hour occupancy rates. Windows without a rate (coverage below 0.5) are ignored.
+
+![Fig. 1](../reports/figures/fig_heatmap_hour_weekday.png)
+
+Fig. 1. Mean occupancy rate by hour of day and day of week, 34 modeled zones, March–May 2019.
+
+![Fig. 2](../reports/figures/fig_hourly_day_type.png)
+
+Fig. 2. Mean occupancy rate by hour of day for weekdays, Saturdays, and Sundays.
+
+Demand follows a strong daily cycle with two peaks (Figs. 1 and 2). On weekdays, occupancy is lowest at 04:00 (25.3%), rises steeply from 09:00, and reaches 73.9% at 12:00. It falls to about 50% at 17:00 and peaks again in the evening, at 70.6% at 20:00. The three day types differ in ways that a single weekend flag would not capture:
+- Saturdays are quieter than weekdays in the daytime (7.9 points lower between 10:00 and 16:00) but much busier in the evening (11.5 points higher between 18:00 and 22:00), peaking at 81.1% at 20:00.
+- Sundays are the busiest days in the daytime, peaking at 82.1% at 13:00, 10.1 points above weekdays between 10:00 and 16:00.
+- The evening peak grows from Monday to Saturday (Fig. 1), so late Friday and Saturday nights are among the busiest windows of the week.
+
+These patterns repeat from week to week, which is why the same-hour-last-week baseline is strong (Section IV-D) and why hour, day of week, and the 168-hour lag are expected to be important features.
+
+![Fig. 3](../reports/figures/fig_zone_mean.png)
+
+Fig. 3. Mean occupancy rate per zone, with the number of bays in brackets. Grey bars (*) are the zones excluded from modeling.
+
+Zones also differ widely (Fig. 3). Among the modeled zones, mean occupancy ranges from 32.9% in Victoria Market to 67.5% in Markilles. The largest zones, such as Queensberry (636 bays) and Docklands (515), are among the least occupied. The zone is therefore a necessary feature.
+
+![Fig. 4](../reports/figures/fig_coverage_zone_day.png)
+
+Fig. 4. Mean daily coverage per zone, with zones sorted by number of bays. Asterisks mark the zones excluded from modeling.
+
+Fig. 4 shows the reasons for the two exclusions. Kensington's single bay reports on only some days. East Melbourne stays at about one third coverage until early May, when its remaining bays begin reporting. Every other zone mostly stays between 0.7 and 1.0. One city-wide dip stands out: on Sunday 24 March 2019, mean coverage across the modeled zones fell to 0.61 (0.72 on the day before), which suggests a sensor or data-feed outage rather than a change in parking. Most of that day's windows still pass the 0.5 threshold.
+
+#### 5) Feature Engineering
 Each row of the occupancy table for the 34 modeled zones, one zone in one 60-minute window, was given the features in Table IV. Calendar features describe when the window occurs and are known in advance. The month was not used as a feature: all training windows fall in March and April while validation and test fall in May, so a tree could never learn what May means and would treat it as April. The public holiday flag marks the 2019 Victorian public holidays; within the study period these are Labour Day (11 March), Easter (19–22 April), and ANZAC Day (25 April). The zone is encoded as an integer in alphabetical order of the area name, which tree-based models can split on directly. Lag features are past values of the target for the same zone. To prevent leakage, the model predicting window *t* may only use information available at *t* − *h*, where *h* is the forecast horizon. With the default horizon of one hour, the lags at 1, 24, and 168 hours are all allowed; a next-day horizon (*h* = 24) automatically removes the one-hour lag. A lag is left empty when the earlier window had no reliable occupancy rate, and no value is ever filled in from another zone.
 
 TABLE IV. MODEL FEATURES (FR-5)
