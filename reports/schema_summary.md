@@ -1,5 +1,7 @@
 # FR-1 Schema summary
 
+> **Correction (2026-10-27):** this scan read `DurationMinutes` values of 1,000 or more (written with a comma, e.g. "1,440") as missing. The DurationMinutes min/max/negative figures below are therefore wrong. Corrected whole-file figures are in `reports/clean_profile.md`: max 468,273 min, 11,729 periods of 999+ min, 999 is not a cap.
+
 - Source: `7pgd-bdf2.zip`
 - Rows: 42,672,743
 - Columns: 20

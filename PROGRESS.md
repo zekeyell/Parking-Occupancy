@@ -11,7 +11,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 | 3. Features and split | Feature table, time-based split, baselines | Not started |
 | 4. Modeling | Tuned RF and GB, comparison table | Not started |
 | 5. Interpretation | Feature importance, error by hour and zone | Not started |
-| 6. Writing | Methodology and results chapters, figures | Ongoing (living draft in `paper/paper.md`) |
+| 6. Writing | Methodology and results chapters, figures | Ongoing (living draft in `paper/paper.md`; I, II, III, IV-B drafted) |
 
 ## Functional requirements
 
@@ -54,6 +54,9 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - (Ezekiel) Started T2: `src/clean.py` extracts the March–May 2019 scope from the zip into Parquet and profiles the whole file; 5 new tests (10 total pass).
 - (Ezekiel) Found that durations of 1,000+ minutes are written with a comma ("1,440"), which FR-1 had read as missing. The FR-1 "max 999 / cap" finding was wrong; fixed the parser, corrected the paper text, figures to be finalized from the T2 profile (T10).
 - Task swap: Jose takes T2–T3 (raw-data heavy, his laptop has 16 GB RAM); Ezekiel takes T4–T7 and T10.
+- (Ezekiel) T4: wrote paper section III, Review of Related Literature: 10 verified studies (cruising for parking; tree ensembles vs. neural networks for occupancy prediction; studies on the Melbourne sensor data; time-series evaluation), Table II summary, and the research gap this study addresses. References now [1]–[16].
+- (Ezekiel) T10: updated paper Table I and section IV-B, steering facts and a correction note in `reports/schema_summary.md` with Jose's whole-file profile (max duration 468,273 min, 11,729 periods of 999+ min, 21,046 zero-length, durations always match timestamps, "All" = 4.8% of records).
+- Decision (Ezekiel and Jose): keep AreaName "All" as its own zone (416 bays that never appear under another area).
 
 ## Open questions / decisions needed
 
