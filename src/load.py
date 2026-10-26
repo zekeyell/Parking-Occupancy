@@ -93,6 +93,11 @@ def parse_times(s: pd.Series) -> pd.Series:
     return pd.to_datetime(s, format=TIME_FORMAT, errors="coerce")
 
 
+def parse_duration(s: pd.Series) -> pd.Series:
+    """Parse DurationMinutes. Values >= 1000 use a thousands separator ("1,440")."""
+    return pd.to_numeric(s.str.replace(",", "", regex=False), errors="coerce").astype("Int32")
+
+
 @dataclass
 class SchemaSummary:
     """Accumulates FR-1 statistics across chunks without holding the data in memory."""
@@ -153,7 +158,7 @@ class SchemaSummary:
                     d[k] = d.get(k, 0) + int(v)
 
         if "DurationMinutes" in chunk:
-            dur = pd.to_numeric(chunk["DurationMinutes"], errors="coerce")
+            dur = parse_duration(chunk["DurationMinutes"])
             if dur.notna().any():
                 lo, hi = float(dur.min()), float(dur.max())
                 self.duration_min = lo if self.duration_min is None else min(self.duration_min, lo)
