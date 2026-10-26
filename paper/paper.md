@@ -23,7 +23,7 @@ Manila, Philippines
 
 ## I. Introduction
 
-Drivers searching for on-street parking spend time cruising, which adds to traffic congestion and emissions. Parking authorities, in turn, have limited means of anticipating demand by area and hour. Cities that have installed in-ground bay sensors now hold years of records describing when each bay was occupied, which makes it possible to learn recurring demand patterns from history.
+Drivers searching for on-street parking spend time cruising, which adds to traffic congestion and emissions [6]. Parking authorities, in turn, have limited means of anticipating demand by area and hour. Cities that have installed in-ground bay sensors now hold years of records describing when each bay was occupied, which makes it possible to learn recurring demand patterns from history.
 
 This study uses the City of Melbourne On-street Car Parking Sensor Data for 2019 to predict the occupancy rate of on-street parking per zone and time window. The raw data does not contain an occupancy figure; it records status periods for individual bays. The core of the work is therefore a reproducible pipeline that transforms these records into an hourly occupancy rate, engineers time and location features, and trains Random Forest and Gradient Boosting regressors that are evaluated on later, unseen periods against simple baselines.
 
@@ -68,7 +68,39 @@ Python, pandas, NumPy, scikit-learn, Matplotlib, Seaborn, and pytest for unit te
 
 ## III. Review of Related Literature
 
-[TODO: 5–8 studies, preferably journal/conference papers. Candidate topics: parking occupancy prediction with Melbourne sensor data; tree ensembles vs. neural models for parking; smart parking systems; time-series cross-validation and leakage.]
+### A. The Cost of Searching for Parking
+Shoup [6] reviewed studies of downtown traffic conducted between 1927 and 2001 and found that the share of traffic made up of drivers cruising for curb parking ranged from 8 to 74 percent, with average search times of 3.5 to 14 minutes per driver. Cruising adds to congestion, fuel use, and emissions without moving anyone closer to a destination. Information about where parking is likely to be free is therefore valuable to both drivers and parking authorities, and it motivates the prediction task addressed in this study.
+
+### B. Machine Learning for Parking Occupancy Prediction
+Early sensor-based work by Vlahogianni et al. [7] built a real-time prediction system from a network of on-street parking sensors divided into four regions. They used survival models to estimate how long a free space would stay free and genetically optimized multilayer perceptrons to forecast regional occupancy rates up to 30 minutes ahead from 1-minute data. Their work established region-level occupancy rate, rather than the state of a single bay, as a practical prediction target.
+
+Several comparative studies found that tree-based models perform as well as or better than neural networks on this problem. Zheng et al. [8] compared regression trees, neural networks, and support vector regression on parking data from San Francisco and Melbourne and found the regression tree to be the most accurate, a result also summarized by [12]. Awan et al. [10] compared multilayer perceptrons, k-nearest neighbors, decision trees, random forests, and a voting ensemble on the Santander smart-city parking dataset and found that the simpler models, including Random Forest, outperformed the multilayer perceptron regardless of data set size. Inam et al. [12] combined parking occupancy with pedestrian, weather, and traffic data and compared seven models, including Random Forest, gradient boosting, and AdaBoost; Random Forest gave the best results, and every external data source improved prediction. Provoost et al. [11] predicted parking occupancy with random forests and neural networks using traffic cameras and weather forecasts as inputs and reported a mean squared error of 7.18 at a 60-minute horizon.
+
+Gradient boosting has also been applied directly to Melbourne's on-street data. Alajali et al. [9] combined Melbourne parking sensor records with pedestrian and traffic counts to predict available parking in 15-minute intervals, including on holidays and during special events, and found Gradient Boosting Regression Trees more accurate than a single regression tree and support vector regression.
+
+More recent work has moved toward deep spatio-temporal models. Yang et al. [13] combined graph convolutional networks with LSTM to predict block-level occupancy in downtown Pittsburgh from parking meter transactions, traffic speed, and weather, reaching a mean absolute percentage error of 10.6% 30 minutes ahead and outperforming LSTM and Lasso baselines. Cao et al. [15] surveyed machine learning techniques for parking forecasting and noted the shift from classical models to deep learning, along with persistent issues of data availability and model transferability.
+
+### C. Studies Using the City of Melbourne Sensor Data
+Shao et al. [14] used 35.9 million records of the 2017 edition of the same City of Melbourne on-street sensor dataset to train a transfer learning model (FADACS) that predicts occupancy in a town without historical sensor data. Two of their observations are directly relevant to this study. First, they report that each sensor records both occupied and unoccupied periods and restarts its recording at midnight, which matches the status-period structure of the 2019 data described in Section IV-B and means that a period may be split at midnight by the sensor rather than by the vehicle. Second, because the state of a single bay is noisy, they grouped nearby bays with the same restrictions and predicted the occupancy rate of the group, the same reasoning behind predicting occupancy per zone in this study.
+
+### D. Evaluating Predictions on Time-Ordered Data
+Parking occupancy is a time series, so random train–test splits let a model learn from observations that follow the ones it is tested on. Bergmeir and Benítez [16] examined cross-validation for time series predictor evaluation and recommended blocked schemes that keep contiguous segments of time together. This study follows that principle by training on earlier weeks and testing on later, unseen weeks (FR-6), and by tuning hyperparameters without using the test period.
+
+### E. Synthesis
+TABLE II. SUMMARY OF RELATED STUDIES
+
+| Study | Data | Target | Methods | Main finding |
+|---|---|---|---|---|
+| Vlahogianni et al. [7] | On-street sensors, 1-min data | Regional occupancy rate, ≤ 30 min ahead | Survival models, MLP | Regional occupancy is predictable from short history |
+| Zheng et al. [8] | San Francisco, Melbourne | Occupancy rate | Regression tree, NN, SVR | Regression tree most accurate |
+| Alajali et al. [9] | Melbourne sensors, pedestrian and traffic counts | Availability, 15-min intervals | GBRT, regression tree, SVR | GBRT most accurate; pedestrian data helps |
+| Awan et al. [10] | Santander | Availability | MLP, KNN, DT, RF, voting | Simpler models, including RF, beat MLP |
+| Provoost et al. [11] | Traffic cameras, weather | Occupancy, 60 min ahead | RF, NN | MSE 7.18 at 60 min |
+| Inam et al. [12] | Parking, pedestrian, weather, traffic | Availability | MLP, RF, DT, KNN, GB, AdaBoost, SVC | RF best; all external sources help |
+| Yang et al. [13] | Pittsburgh meters, traffic speed, weather | Block occupancy, 30 min ahead | GCNN-LSTM | MAPE 10.6%, beats LSTM and Lasso |
+| Shao et al. [14] | Melbourne 2017 sensors, POI, weather | Group occupancy rate | GAN-based transfer learning | Grouping bays reduces sensor noise |
+
+Three points emerge from the literature. First, tree ensembles, Random Forest in particular, are consistently competitive with or better than neural networks on tabular parking data, which supports the choice of Random Forest and Gradient Boosting for this study. Second, aggregating bays into groups and predicting an occupancy rate is a common and effective way to handle noisy sensor states. Third, the reviewed studies rarely describe in detail how raw sensor events are converted into occupancy, rarely compare against simple seasonal baselines, and often do not state how the evaluation respects time order. This study addresses those gaps with a documented, tested pipeline from the raw 2019 Melbourne status periods to hourly zone occupancy, a strictly time-based evaluation, and explicit comparison against training-mean and same-hour-last-week baselines.
 
 ## IV. Experiments
 
@@ -133,3 +165,14 @@ Two findings shape the data preparation. First, nearly half of the records have 
 [3] J. H. Friedman, "Greedy function approximation: A gradient boosting machine," *Annals of Statistics*, vol. 29, no. 5, pp. 1189–1232, 2001, doi: 10.1214/aos/1013203451.
 [4] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830, 2011.
 [5] R. Wirth and J. Hipp, "CRISP-DM: Towards a standard process model for data mining," in *Proc. 4th Int. Conf. Practical Applications of Knowledge Discovery and Data Mining*, 2000, pp. 29–39.
+[6] D. C. Shoup, "Cruising for parking," *Transport Policy*, vol. 13, no. 6, pp. 479–486, 2006, doi: 10.1016/j.tranpol.2006.05.005.
+[7] E. I. Vlahogianni, K. Kepaptsoglou, V. Tsetsos, and M. G. Karlaftis, "A real-time parking prediction system for smart cities," *Journal of Intelligent Transportation Systems*, vol. 20, no. 2, pp. 192–204, 2016, doi: 10.1080/15472450.2015.1037955.
+[8] Y. Zheng, S. Rajasegarar, and C. Leckie, "Parking availability prediction for sensor-enabled car parks in smart cities," in *Proc. IEEE 10th Int. Conf. Intelligent Sensors, Sensor Networks and Information Processing (ISSNIP)*, Singapore, 2015, pp. 1–6, doi: 10.1109/ISSNIP.2015.7106902.
+[9] W. Alajali, S. Wen, and W. Zhou, "On-street car parking prediction in smart city: A multi-source data analysis in sensor-cloud environment," in *Security, Privacy, and Anonymity in Computation, Communication, and Storage (SpaCCS 2017)*, Lecture Notes in Computer Science, vol. 10658. Cham, Switzerland: Springer, 2017, pp. 641–652, doi: 10.1007/978-3-319-72395-2_58.
+[10] F. M. Awan, Y. Saleem, R. Minerva, and N. Crespi, "A comparative analysis of machine/deep learning models for parking space availability prediction," *Sensors*, vol. 20, no. 1, Art. no. 322, 2020, doi: 10.3390/s20010322.
+[11] J. C. Provoost, A. Kamilaris, L. J. J. Wismans, S. J. van der Drift, and M. van Keulen, "Predicting parking occupancy via machine learning in the web of things," *Internet of Things*, vol. 12, Art. no. 100301, 2020, doi: 10.1016/j.iot.2020.100301.
+[12] S. Inam, A. Mahmood, S. Khatoon, M. Alshamari, and N. Nawaz, "Multisource data integration and comparative analysis of machine learning models for on-street parking prediction," *Sustainability*, vol. 14, no. 12, Art. no. 7317, 2022, doi: 10.3390/su14127317.
+[13] S. Yang, W. Ma, X. Pi, and S. Qian, "A deep learning approach to real-time parking occupancy prediction in transportation networks incorporating multiple spatio-temporal data sources," *Transportation Research Part C: Emerging Technologies*, vol. 107, pp. 248–265, 2019, doi: 10.1016/j.trc.2019.08.010.
+[14] W. Shao, S. Zhao, Z. Zhang, S. Wang, M. S. Rahaman, A. Song, and F. D. Salim, "FADACS: A few-shot adversarial domain adaptation architecture for context-aware parking availability sensing," in *Proc. IEEE Int. Conf. Pervasive Computing and Communications (PerCom)*, Kassel, Germany, 2021, pp. 1–10, doi: 10.1109/PERCOM50583.2021.9439123.
+[15] R. Cao, F. Choudhury, S. Winter, and D. Z. W. Wang, "Artificial intelligence for parking forecasting: An extensive survey of machine learning techniques," *Transportmetrica A: Transport Science*, pp. 1–39, 2024, doi: 10.1080/23249935.2024.2409229.
+[16] C. Bergmeir and J. M. Benítez, "On the use of cross-validation for time series predictor evaluation," *Information Sciences*, vol. 191, pp. 192–213, 2012, doi: 10.1016/j.ins.2011.12.028.
