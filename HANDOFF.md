@@ -2,6 +2,19 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 — Ezekiel: T6 features + T7 split and baselines
+- Branch `ezekiel/T6-T7-features-split` (PR open). Built and tested on a synthetic occupancy grid in the agreed T3→T6 format (`tests/synthetic.py`), because `data/shared/occupancy.parquet` doesn't exist yet. 42 tests pass (20 new).
+- `python -m src.features`: reads `features.input` (default `data/shared/occupancy.parquet`) and writes `data/processed/features.parquet` + `reports/data_dictionary.md`. Features: `hour, day_of_week, is_weekend, is_holiday, month, zone_id, occ_lag_1h, occ_lag_24h, occ_lag_168h`.
+  - `features.horizon_hours` (default 1) removes lags shorter than the horizon; `occ_lag_168h` is always built because the FR-7 baseline needs it.
+  - Lags are row shifts per zone, so **T3 must deliver a complete regular grid** (every zone, every window, no duplicates). `build_features` raises an error otherwise.
+  - A NaN `occupancy_rate` (low coverage) gives NaN lags downstream; nothing is filled in.
+  - `bays_observed` and `coverage` are not model features (only known after the window).
+- `python -m src.baselines`: time split from config `split` (train Mar 1–Apr 30, validation May 1–15, test May 16–31), prints the split log, and writes `reports/baselines.md` with RMSE/MAE of both baselines. Rows with a missing target or lag are excluded from every set (and counted), so models and baselines use the same rows.
+- `config.yaml`: new `features` (horizon, lags, Victorian 2019 public holidays) and `split` sections. All holidays in scope (Mar 11, Apr 19–22, Apr 25) fall in training.
+- Paper: IV-C "Feature engineering (FR-5)" paragraph + Table III, and IV-D split + baselines. I left the IV-C TODO line for your FR-2/3/4 text above my paragraph.
+- For Jose (T3): when `occupancy.parquet` is committed, check `python -m src.features` runs on it. If coverage is low overnight, many rows will drop (a missing lag removes the row); `reports/baselines.md` shows how many.
+- Next (Ezekiel): T8 training once the real table exists; T5 EDA on the same table.
+
 ## 2026-10-27 (later) — Jose: T2 steps 1–2
 - Step 1 done: full-file `python -m src.clean extract` (415 s). `reports/clean_profile.md` written; `data/processed/scope_raw.parquet` = 10,117,066 rows (Mar–May 2019), 4,371 bays, 2.2 GB in memory.
 - Whole-file corrections for T10: DurationMinutes max 468,273 (not 999); 11,711 values >= 1000; 999 is an ordinary value (21 rows); DurationMinutes matches the timestamp difference within 1 min for every row; 21,046 zero-length periods; "All" = 2,042,347 rows, 416 bays, none of them ever under a real area; no bay has more than one AreaName.
