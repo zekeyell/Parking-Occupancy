@@ -131,7 +131,7 @@ TABLE I. DATA UNDERSTANDING SUMMARY (FR-1, FR-2 PROFILE)
 | Missing Sign / SignPlateID | 15,022,691 (35.2%) |
 | Missing AreaName | 18,229 (0.04%) |
 | DepartureTime earlier than ArrivalTime | 166 |
-| Negative DurationMinutes | 31 (min −894) [to be re-verified] |
+| Negative DurationMinutes | 165 (min −493,289) |
 | Zero-length periods (DepartureTime = ArrivalTime) | 21,046 |
 | Maximum DurationMinutes | 468,273 (≈ 325 days) |
 | Periods of 999 minutes or longer | 11,729 |

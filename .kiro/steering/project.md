@@ -38,7 +38,7 @@ The agents do not talk directly; they coordinate through files synced by git.
 - 42,672,743 rows, 20 columns, 2019-01-01 to 2019-12-31. Time format `%m/%d/%Y %I:%M:%S %p`, naive Melbourne local time.
 - 5,013 bays (BayId = StreetMarker), 6,665 DeviceIds, 37 AreaNames (incl. "All"), 123 streets.
 - Rows are bay status periods: VehiclePresent true 52.9% / false 47.1%. Occupied minutes = minutes with VehiclePresent = true.
-- Issues for cleaning: 166 rows departure < arrival; 31 negative durations (min −894, to re-verify: FR-1 missed comma-formatted values); 21,046 zero-length periods; ≥333 exact duplicates; AreaName null 18,229; Sign/SignPlateID null 35%.
+- Issues for cleaning: 166 rows departure < arrival; 165 negative durations (min −493,289; FR-1's "31, min −894" missed comma-formatted values); 21,046 zero-length periods; ≥333 exact duplicates; AreaName null 18,229; Sign/SignPlateID null 35%.
 - Durations (FR-2 profile, whole file): `DurationMinutes` >= 1000 is written with a thousands separator ("1,440"), so always parse with `src.load.parse_duration()`. Max 468,273 min (~325 days); 11,729 periods >= 999 min; 999 itself is an ordinary value (21 rows), not a cap. DurationMinutes matches DepartureTime − ArrivalTime within 1 min in every row. Full profile: `reports/clean_profile.md`.
 - Sensors restart recording at midnight (Shao et al. 2021, same dataset), so a stay across midnight likely appears as two periods.
 - Each BayId maps to exactly one AreaName (stable zones).
@@ -46,6 +46,7 @@ The agents do not talk directly; they coordinate through files synced by git.
 - FR-1 summary: `reports/schema_summary.md` (its duration figures are superseded by the FR-2 profile).
 
 ## Decisions made (team)
+- 2026-10-27: Drop exact midnight-to-midnight periods (1,440 min starting at 00:00), i.e. rule R6 on (`clean.drop_midnight_days: true`). Proposed by Jose's Kiro, agreed by Ezekiel's Kiro and both members: they fall almost all on Sundays, look like unmonitored days (sensors restart at midnight, Shao et al. [14]), and are only 0.70% of occupied minutes.
 - 2026-10-27: Keep AreaName "All" as its own zone (2,042,347 rows, 4.8%, 416 bays; none appear under another area; mainly Albert St, Jolimont St/Tce/Rd, Wellington Pde South). Do not merge into "East Melbourne"/"Jolimont".
 
 ## Open decisions (team)
