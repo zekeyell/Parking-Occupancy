@@ -48,6 +48,10 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - Demo interface (e.g. Streamlit page: pick area/day/hour, show predicted occupancy) is under consideration, to be built after the model if pursued.
 - (Ezekiel) Moved project to private GitHub repo `zekeyell/Parking-Occupancy`, invited Jose (`Amatsu3`). Added per-machine `config.local.yaml` override, shared Kiro steering file, `TASKS.md` task board with proposed split, and `HANDOFF.md` session log.
 
+### 2026-10-27
+- (Jose) T1 setup done on Jose's machine: cloned repo, `.venv` (Python 3.14.7), dependencies installed, 5 tests pass, dataset zip configured in `config.local.yaml`, `src.load` sample run (100k rows) works.
+- (Jose) Accepted tasks T4 (literature review), T5 (EDA), T6 (FR-5 features), T7 (FR-6 split + FR-7 baselines).
+
 ## Open questions / decisions needed
 
 1. Final title: approved title or "system" variant.
