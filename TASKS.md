@@ -15,7 +15,7 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T7 | FR-6 time-based split + FR-7 baselines | Ezekiel (from Jose) | `src/split.py`, `src/baselines.py`, tests | T6 | todo |
 | T8 | FR-8 train RF and GB | TBD | `src/train.py` | T7 | proposed |
 | T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | TBD | `src/evaluate.py` | T8 | proposed |
-| T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | todo |
+| T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | review (PR #3) |
 
 Swap agreed 2026-10-27: Jose's laptop (16 GB RAM) runs the heavy raw-data stages T2–T3; Ezekiel's (5.8 GB) takes the light ones. After T3 the data is a small table (~80k rows for Mar–May), so T5–T9 run fine on either machine.
 

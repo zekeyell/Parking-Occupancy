@@ -116,7 +116,7 @@ Each record describes one status period of one parking bay. It has 20 fields, in
 
 The file contains 42,672,743 records covering 1 January 2019 to 31 December 2019, from 5,013 bays (6,665 sensor devices, as some devices were replaced during the year) in 37 named areas on 123 streets. Table I summarizes the data quality findings.
 
-TABLE I. DATA UNDERSTANDING SUMMARY (FR-1)
+TABLE I. DATA UNDERSTANDING SUMMARY (FR-1, FR-2 PROFILE)
 
 | Item | Value |
 |---|---|
@@ -131,11 +131,15 @@ TABLE I. DATA UNDERSTANDING SUMMARY (FR-1)
 | Missing Sign / SignPlateID | 15,022,691 (35.2%) |
 | Missing AreaName | 18,229 (0.04%) |
 | DepartureTime earlier than ArrivalTime | 166 |
-| Negative DurationMinutes | 31 (min −894) [to be re-verified, T10] |
-| Maximum DurationMinutes | ≥ 1,440 [to be finalized, T10] |
+| Negative DurationMinutes | 31 (min −894) [to be re-verified] |
+| Zero-length periods (DepartureTime = ArrivalTime) | 21,046 |
+| Maximum DurationMinutes | 468,273 (≈ 325 days) |
+| Periods of 999 minutes or longer | 11,729 |
+| DurationMinutes differing from DepartureTime − ArrivalTime by > 1 min | 0 |
+| Records with AreaName = "All" | 2,042,347 (4.8%), 416 bays |
 | Exact duplicate records | ≥ 333 |
 
-Two findings shape the data preparation. First, nearly half of the records have VehiclePresent = false, which shows that each record is a status period of a bay, occupied or vacant, rather than a vehicle stay. Only occupied periods contribute to occupied minutes, while both kinds show that a bay was being monitored. Second, a small number of reversed or negative durations, status periods lasting up to a full day (1,440 minutes), and an area named "All" require handling in the cleaning stage. Durations of 1,000 minutes or more are written with a thousands separator (e.g. "1,440") and must be parsed accordingly.
+Three findings shape the data preparation. First, nearly half of the records have VehiclePresent = false, which shows that each record is a status period of a bay, occupied or vacant, rather than a vehicle stay. Only occupied periods contribute to occupied minutes, while both kinds show that a bay was being monitored. Second, durations are consistent with the timestamps in every record, but the distribution has a long tail: 11,729 periods last at least 999 minutes and the longest lasts about 325 days. Such periods, together with the reversed, negative, and zero-length ones, require explicit rules in the cleaning stage. Durations of 1,000 minutes or more are written with a thousands separator (e.g. "1,440") and must be parsed accordingly. Third, 4.8% of the records carry the area name "All". Its 416 bays never appear under any other area and lie mainly on Albert Street, Jolimont Street, Terrace and Road, and Wellington Parade South. Because the bay-to-area mapping is stable, "All" is kept and treated as one additional zone.
 
 ### C. Data Preparation
 [TODO: FR-2 cleaning (timestamps, invalid durations, duplicates, clipping), FR-3 scope selection, FR-4 occupancy computation with boundary splitting, FR-5 features.]
