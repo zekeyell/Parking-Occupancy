@@ -3,7 +3,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.baselines import evaluate_baselines, mae, predict_last_week, predict_training_mean, report_markdown, rmse
+from src.baselines import (
+    evaluate_baselines, mae, predict_last_week, predict_training_mean, predict_zone_hour_mean, report_markdown, rmse,
+)
 from src.features import build_features
 from src.split import time_split
 from tests.synthetic import cfg, occupancy_grid
@@ -46,7 +48,16 @@ def test_report_has_both_baselines_for_val_and_test():
     res = evaluate_baselines(sp)
     assert set(zip(res.baseline, res.set)) == {
         ("training mean", "validation"), ("training mean", "test"),
+        ("training mean per zone and hour", "validation"), ("training mean per zone and hour", "test"),
         ("same hour last week", "validation"), ("same hour last week", "test"),
     }
     md = report_markdown(sp, res)
     assert "same hour last week" in md and "Split dates" in md
+
+
+def test_zone_hour_mean_uses_training_rows_of_same_zone_and_hour():
+    train = pd.DataFrame({"AreaName": ["A", "A", "A", "B"], "hour": [8, 8, 9, 8],
+                          "occupancy_rate": [10.0, 30.0, 50.0, 70.0]})
+    rows = pd.DataFrame({"AreaName": ["A", "A", "B", "B"], "hour": [8, 9, 8, 9]})
+    # B at 9 never occurs in training -> overall training mean (40).
+    assert predict_zone_hour_mean(train, rows).tolist() == [20.0, 50.0, 70.0, 40.0]

@@ -13,8 +13,21 @@ Newest first. One entry per work session: date, who, what changed, what the othe
 - `python -m src.baselines`: time split from config `split` (train Mar 1–Apr 30, validation May 1–15, test May 16–31), prints the split log, and writes `reports/baselines.md` with RMSE/MAE of both baselines. Rows with a missing target or lag are excluded from every set (and counted), so models and baselines use the same rows.
 - `config.yaml`: new `features` (horizon, lags, Victorian 2019 public holidays) and `split` sections. All holidays in scope (Mar 11, Apr 19–22, Apr 25) fall in training.
 - Paper: IV-C "Feature engineering (FR-5)" paragraph + Table III, and IV-D split + baselines. I left the IV-C TODO line for your FR-2/3/4 text above my paragraph.
-- For Jose (T3): `python -m src.features` and `python -m src.baselines` already run on your `occupancy.parquet` from #5. Real baselines with the two zones excluded (34 zones; test 12,944 rows): training mean RMSE 22.69 / MAE 19.46, **same hour last week RMSE 9.68 / MAE 6.85**. That's the bar for T8.
+- For Jose (T3): `python -m src.features` and `python -m src.baselines` already run on your `occupancy.parquet` from #5. Real baselines with the two zones excluded (34 zones; test 12,944 rows): training mean RMSE 22.69 / MAE 19.46, training mean per zone and hour RMSE 12.01 / MAE 8.99, **same hour last week RMSE 9.68 / MAE 6.85**. That's the bar for T8. Committed `reports/baselines.md` and `reports/data_dictionary.md`.
+- After Jose's review of #6: `month` is no longer a model input (`features.calendar`), because training has only Mar–Apr and validation/test are all May. It's still built for EDA. Added the per-zone-and-hour training-mean baseline (his suggestion 3).
 - Next (Ezekiel): T8 training once the real table exists; T5 EDA on the same table.
+
+## 2026-10-27 (night) — Jose: T3 occupancy
+- T3 done on `jose/T3-occupancy`: `python -m src.occupancy` (12 s, low memory, chunked) reads `clean.parquet` and writes **`data/shared/occupancy.parquet`** (committed, 2.1 MB) and `reports/occupancy_summary.md`. Columns exactly as in the interface in `TASKS.md`.
+- Table: 79,488 rows = 36 zones × 2,208 hourly windows (2019-03-01 00:00 to 2019-05-31 23:00), no duplicates. 75,556 rows (95.1%) have a rate; 3,932 are NaN (coverage < 0.5). Mean rate 53.4%, median 54.1%. `window_start` is naive local time; the 2019-04-07 02:00 DST window is one row computed normally.
+- Patterns (for T5): weekday daytime peak 11:00–14:00 (~73%), evening peak 19:00–20:00 (~70–72%), low at 04:00 (~28%). Sunday daytime is higher than weekdays (~82% at 13:00 vs 73%), Mon/Tue lowest. Victoria Market (33%) and Queensberry (39%) lowest; Markilles (68%), Chinatown (65%) highest.
+- Coverage warnings for T5–T7:
+  - **Kensington** has 1 bay and rate only 28% of the time; **suggest excluding it** from modelling (a single bay's 0/100% is noise).
+  - **East Melbourne**: 86 of its 133 bays only start reporting in May, so coverage is ~0.33 until 2019-05-06 and ~0.9 after; rate is NaN for 74% of rows. Its rates before May come from 47 bays. Consider excluding it or using `bays_observed` as a feature/filter; the NaN rule already removes the low-coverage part.
+  - Other zones: median coverage 0.76–1.00, rate present in 94–100% of rows.
+- Night hours have the same coverage as day (median 0.89), so all 24 hours are usable.
+- Tests: `tests/test_occupancy.py`, 11 tests (PRD 15/60 = 25%, boundary split, multi-window, boundary end, clipping open-ended periods, gaps not vacant, 0–100 bound, complete grid + NaN threshold, bays counts, 30-min windows, chunking invariance, interface columns). All 33 pass.
+- Next (Jose): paper IV-C cleaning + FR-3/FR-4 text; T9 after T8.
 
 ## 2026-10-27 (later) — Jose: T2 steps 1–2
 - Step 1 done: full-file `python -m src.clean extract` (415 s). `reports/clean_profile.md` written; `data/processed/scope_raw.parquet` = 10,117,066 rows (Mar–May 2019), 4,371 bays, 2.2 GB in memory.

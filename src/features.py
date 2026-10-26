@@ -37,7 +37,21 @@ def allowed_lags(lags_hours: list[int], horizon_hours: int) -> list[int]:
 
 def feature_columns(cfg_features: dict) -> list[str]:
     lags = allowed_lags(cfg_features.get("lags_hours", [1, 24, 168]), cfg_features.get("horizon_hours", 1))
-    return CALENDAR_FEATURES + [ZONE_FEATURE] + [lag_name(h) for h in lags]
+    return calendar_features(cfg_features) + [ZONE_FEATURE] + [lag_name(h) for h in lags]
+
+
+def calendar_features(cfg_features: dict) -> list[str]:
+    """Calendar columns used by the models (config ``features.calendar``; all by default).
+
+    All calendar columns are always built; this only selects which ones are model
+    inputs. ``month`` is left out while the scope spans too few months for every
+    test month to appear in training.
+    """
+    chosen = list(cfg_features.get("calendar", CALENDAR_FEATURES))
+    unknown = set(chosen) - set(CALENDAR_FEATURES)
+    if unknown:
+        raise ValueError(f"features.calendar has unknown columns: {sorted(unknown)}")
+    return chosen
 
 
 def check_grid(df: pd.DataFrame, window_minutes: int) -> None:
@@ -111,7 +125,7 @@ DESCRIPTIONS = {
     "day_of_week": "Day of week of window_start (0 = Monday ... 6 = Sunday).",
     "is_weekend": "1 if Saturday or Sunday, else 0.",
     "is_holiday": "1 if the date is a Victorian public holiday (config features.holidays), else 0.",
-    "month": "Month of window_start (1-12).",
+    "month": "Month of window_start (1-12). Not a model input for the Mar-May scope: training has no May rows.",
     ZONE_FEATURE: "Integer code of AreaName (alphabetical order; mapping below).",
 }
 

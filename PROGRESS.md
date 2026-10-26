@@ -7,8 +7,8 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 | Phase | Deliverable | Status |
 |---|---|---|
 | 1. Setup and EDA | Repo, environment, schema documented, scope chosen, EDA plots | In progress |
-| 2. Occupancy pipeline | Cleaning + occupancy calculation with unit tests | Not started |
-| 3. Features and split | Feature table, time-based split, baselines | In progress (code + tests done on synthetic data; waiting for T3 table) |
+| 2. Occupancy pipeline | Cleaning + occupancy calculation with unit tests | Done (T2, T3) |
+| 3. Features and split | Feature table, time-based split, baselines | Done (T6, T7; run on the real T3 table) |
 | 4. Modeling | Tuned RF and GB, comparison table | Not started |
 | 5. Interpretation | Feature importance, error by hour and zone | Not started |
 | 6. Writing | Methodology and results chapters, figures | Ongoing (living draft in `paper/paper.md`; I, II, III, IV-B drafted) |
@@ -18,12 +18,12 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 | ID | Requirement | Status |
 |---|---|---|
 | FR-1 | Load and inspect | Done (see `reports/schema_summary.md`) |
-| FR-2 | Clean | In progress (Jose, T2) |
-| FR-3 | Select scope | In progress (Jose, T2: extract written) |
-| FR-4 | Occupancy rate | Not started |
-| FR-5 | Features | In progress (Ezekiel, T6: code, tests, data dictionary; real run after T3) |
-| FR-6 | Time-based split | In progress (Ezekiel, T7: code + tests; real run after T3) |
-| FR-7 | Baselines | In progress (Ezekiel, T7: code + tests; real run after T3) |
+| FR-2 | Clean | Done (Jose, T2; `reports/clean_summary.md`) |
+| FR-3 | Select scope | Done (Jose, T2; Mar–May 2019, all areas) |
+| FR-4 | Occupancy rate | Done (Jose, T3; `data/shared/occupancy.parquet`, `reports/occupancy_summary.md`) |
+| FR-5 | Features | Done (Ezekiel, T6; `reports/data_dictionary.md`) |
+| FR-6 | Time-based split | Done (Ezekiel, T7; dates in `config.yaml`, log in `reports/baselines.md`) |
+| FR-7 | Baselines | Done (Ezekiel, T7; `reports/baselines.md`) |
 | FR-8 | Train models | Not started |
 | FR-9 | Evaluate | Not started |
 | FR-10 | Interpret | Not started |
@@ -58,8 +58,10 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - (Ezekiel) T4: wrote paper section III, Review of Related Literature: 10 verified studies (cruising for parking; tree ensembles vs. neural networks for occupancy prediction; studies on the Melbourne sensor data; time-series evaluation), Table II summary, and the research gap this study addresses. References now [1]–[16].
 - (Ezekiel) T10: updated paper Table I and section IV-B, steering facts and a correction note in `reports/schema_summary.md` with Jose's whole-file profile (max duration 468,273 min, 11,729 periods of 999+ min, 21,046 zero-length, durations always match timestamps, "All" = 4.8% of records).
 - Decision (Ezekiel and Jose): keep AreaName "All" as its own zone (416 bays that never appear under another area).
+- (Jose) T3 / FR-4: `python -m src.occupancy` builds the hourly occupancy table per zone (36 zones x 2,208 hours = 79,488 rows, 95.1% with a rate; mean 53.4%). Shared as `data/shared/occupancy.parquet` so T5-T9 run without the raw file. Kensington (1 bay) and East Melbourne (most bays only from May) have low coverage. 33 tests pass.
 - (Ezekiel) T6/T7: `src/features.py` (FR-5: calendar, holiday, zone and lag features with a configurable forecast horizon, plus a generated data dictionary), `src/split.py` (FR-6: train Mar 1–Apr 30, validation May 1–15, test May 16–31, order checks) and `src/baselines.py` (FR-7: training mean and same hour last week, RMSE/MAE). 20 new tests on a synthetic occupancy grid; 42 tests pass. Paper IV-C feature paragraph + Table III and IV-D split/baselines drafted.
 - Decision (Ezekiel and Jose): exclude Kensington and East Melbourne from modelling (`features.exclude_areas`). On the real T3 table (34 zones), same-hour-last-week baseline: test RMSE 9.68, MAE 6.85 percentage points; training-mean baseline: RMSE 22.69, MAE 19.46.
+- (Ezekiel) After Jose's review of #6: `month` dropped from the model inputs (training has no May rows); added a per-zone-and-hour training-mean baseline (test RMSE 12.01, MAE 8.99). Real-data `reports/baselines.md` and `reports/data_dictionary.md` committed.
 - (Ezekiel) Reviewed and approved Jose's T3 (PR #5); occupancy math independently checked against a brute-force recount (0 mismatches at 60 and 30 min).
 
 ## Open questions / decisions needed

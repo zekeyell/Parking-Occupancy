@@ -27,11 +27,16 @@ clean:                         # FR-2 rules R1-R9 (see HANDOFF.md 2026-10-27)
 
 occupancy:
   window_minutes: 60           # FR-4, 30 or 60
+  min_coverage: 0.5            # occupancy_rate = NaN when monitored minutes < this share of bays_in_area x window
+  output: "data/shared/occupancy.parquet"   # committed (small) so T5-T9 run without the raw file
 
 features:                      # FR-5 (T6)
   horizon_hours: 1             # forecast horizon: predict window t using only data up to t - horizon
   lags_hours: [1, 24, 168]     # occupancy one hour ago, same hour yesterday, same hour last week;
                                # lags shorter than horizon_hours are dropped automatically
+  # Calendar model inputs. "month" is built but not used: in the Mar-May scope the test
+  # month (May) never appears in training. Add it back for a full-year scope.
+  calendar: ["hour", "day_of_week", "is_weekend", "is_holiday"]
   # Zones left out of modelling (team decision 2026-10-27). Kept in the occupancy table and T5 charts.
   # Kensington: 1 bay. East Melbourne: 86 of 133 bays only start reporting in May 2019.
   exclude_areas: ["Kensington", "East Melbourne"]

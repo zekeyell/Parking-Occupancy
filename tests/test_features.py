@@ -42,6 +42,15 @@ def test_no_lag_uses_the_current_or_a_future_window():
     pd.testing.assert_frame_equal(z.loc[:k, lag_cols], z2.loc[:k, lag_cols])
 
 
+def test_calendar_selection_controls_model_inputs_not_columns():
+    c = cfg()["features"] | {"calendar": ["hour", "day_of_week", "is_weekend", "is_holiday"]}
+    assert "month" not in feature_columns(c) and "hour" in feature_columns(c)
+    assert "month" in build_features(occupancy_grid(), c)  # still built, for EDA
+    assert "month" in feature_columns(cfg()["features"])   # default: all calendar columns
+    with pytest.raises(ValueError, match="unknown"):
+        feature_columns(cfg()["features"] | {"calendar": ["season"]})
+
+
 def test_horizon_removes_shorter_lags():
     assert allowed_lags([1, 24, 168], 1) == [1, 24, 168]
     assert allowed_lags([1, 24, 168], 24) == [24, 168]

@@ -2,6 +2,8 @@
 
 (a) training mean: predict the mean training occupancy for every row.
 (b) same hour last week: predict the zone's occupancy 168 hours earlier.
+Extra (not in the PRD): training mean per zone and hour of day, which shows how
+much is gained just by knowing the zone and the time of day.
 
 Run: ``python -m src.baselines`` (reads the FR-5 feature table, prints the split
 log and writes reports/baselines.md).
@@ -34,6 +36,14 @@ def predict_training_mean(train: pd.DataFrame, rows: pd.DataFrame) -> np.ndarray
     return np.full(len(rows), train[TARGET].mean())
 
 
+def predict_zone_hour_mean(train: pd.DataFrame, rows: pd.DataFrame) -> np.ndarray:
+    """Mean training occupancy of the same zone and hour of day (falls back to the
+    overall training mean for a zone-hour that never occurs in training)."""
+    means = train.groupby(["AreaName", "hour"])[TARGET].mean()
+    keys = pd.MultiIndex.from_arrays([rows["AreaName"], rows["hour"]])
+    return means.reindex(keys).fillna(train[TARGET].mean()).to_numpy(float)
+
+
 def predict_last_week(rows: pd.DataFrame) -> np.ndarray:
     if LAST_WEEK not in rows:
         raise KeyError(f"{LAST_WEEK} missing; build features with src.features first")
@@ -54,6 +64,9 @@ def evaluate_baselines(sp: Split) -> pd.DataFrame:
         out.append({"baseline": "training mean", "set": part, "n": len(rows),
                     "rmse": rmse(y, predict_training_mean(sp.train, rows)),
                     "mae": mae(y, predict_training_mean(sp.train, rows))})
+        zh = predict_zone_hour_mean(sp.train, rows)
+        out.append({"baseline": "training mean per zone and hour", "set": part, "n": len(rows),
+                    "rmse": rmse(y, zh), "mae": mae(y, zh)})
         known = rows[LAST_WEEK].notna()
         lw = rows[known]
         out.append({"baseline": "same hour last week", "set": part, "n": int(known.sum()),
