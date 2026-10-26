@@ -42,7 +42,9 @@ The objectives of the study are:
 
 The occupancy rate of zone *i* in time window *t* is defined as:
 
-Occupancy(i, t) = (minutes occupied in window t for zone i) / (total available bay-minutes in window t for zone i) × 100%
+Occupancy(i, t) = (minutes occupied in window t for zone i) / (bay-minutes monitored in window t for zone i) × 100%
+
+Monitored bay-minutes are the minutes in which a sensor reported a bay as either occupied or vacant. Minutes in which a sensor reported nothing are left out of both the numerator and the denominator (Section IV-C3).
 
 ### B. Random Forest Regressor
 A Random Forest is an ensemble of decision trees, each trained on a bootstrap sample of the data with a random subset of features considered at each split. Each regression tree chooses splits that minimize the variance of the target in the child nodes. The forest's prediction is the average of its *T* trees:
@@ -142,11 +144,68 @@ TABLE I. DATA UNDERSTANDING SUMMARY (FR-1, FR-2 PROFILE)
 Three findings shape the data preparation. First, nearly half of the records have VehiclePresent = false, which shows that each record is a status period of a bay, occupied or vacant, rather than a vehicle stay. Only occupied periods contribute to occupied minutes, while both kinds show that a bay was being monitored. Second, durations are consistent with the timestamps in every record, but the distribution has a long tail: 11,729 periods last at least 999 minutes and the longest lasts about 325 days. Such periods, together with the reversed, negative, and zero-length ones, require explicit rules in the cleaning stage. Durations of 1,000 minutes or more are written with a thousands separator (e.g. "1,440") and must be parsed accordingly. Third, 4.8% of the records carry the area name "All". Its 416 bays never appear under any other area and lie mainly on Albert Street, Jolimont Street, Terrace and Road, and Wellington Parade South. Because these bays never appear under another area, they cannot be reassigned, so "All" is kept as one additional zone.
 
 ### C. Data Preparation
-[TODO: FR-2 cleaning (timestamps, invalid durations, duplicates, clipping), FR-3 scope selection, FR-4 occupancy computation with boundary splitting, FR-5 features.]
+Data preparation turns the raw status periods into an hourly occupancy rate for each zone. It has three steps: scope selection (FR-3), cleaning (FR-2), and occupancy computation (FR-4). Feature engineering (FR-5) follows in Section IV-C4. Every step is a script that reads its settings from a shared configuration file and logs how many records it removed and why. The cleaning and occupancy steps are covered by 23 unit tests on small synthetic examples.
 
-*Feature engineering (FR-5).* Two of the 36 zones were excluded from modeling: Kensington, which has a single sensor bay, and East Melbourne, where 86 of its 133 bays only began reporting in May 2019, so that its occupancy in the validation and test periods would describe a different set of bays than in training. Both remain in the occupancy table and the exploratory analysis. Each remaining row, one zone in one 60-minute window, was given the features in Table III. Calendar features describe when the window occurs and are known in advance. The month was not used as a feature: all training windows fall in March and April while validation and test fall in May, so a tree could never learn what May means and would treat it as April. The public holiday flag marks the 2019 Victorian public holidays; within the study period these are Labour Day (11 March), Easter (19–22 April), and ANZAC Day (25 April). The zone is encoded as an integer in alphabetical order of the area name, which tree-based models can split on directly. Lag features are past values of the target for the same zone. To prevent leakage, the model predicting window *t* may only use information available at *t* − *h*, where *h* is the forecast horizon. With the default horizon of one hour, the lags at 1, 24, and 168 hours are all allowed; a next-day horizon (*h* = 24) automatically removes the one-hour lag. A lag is left empty when the earlier window had no reliable occupancy rate, and no value is ever filled in from another zone.
+#### 1) Scope Selection
+Following the PRD's advice to develop on a subset before scaling up, the study period is 1 March to 31 May 2019, covering all zones. The archive was streamed once in chunks of 250,000 records. Each chunk was converted to compact data types, and every status period that overlaps the study period was kept. This gave 10,117,066 of the 42,672,743 records, from 4,371 bays in 36 areas. Periods that cross the start or end of the study period were kept whole at this step and are clipped in Section IV-C3. Because the period and areas are set in the configuration file, the scope can be widened without changing the code.
 
-TABLE III. MODEL FEATURES (FR-5)
+#### 2) Cleaning
+Timestamps were parsed with an explicit format (month/day/year, 12-hour clock). They are naive Melbourne local time, which matches how demand follows the local clock. DurationMinutes was parsed with its thousands separator removed. Because it agrees with the timestamps in every record (Section IV-B), period lengths were computed from the timestamps. Nine rules, R1 to R9, were then applied in the order shown in Table III.
+
+TABLE III. CLEANING RULES AND RECORDS AFFECTED (MARCH–MAY 2019)
+
+| Rule | Description | Records |
+|---|---|---|
+| — | Records in scope | 10,117,066 |
+| R1 | Drop reversed periods (DepartureTime earlier than ArrivalTime) | 122 |
+| R2 | Drop zero-length periods | 7,263 |
+| R3 | Drop exact duplicate records, keeping one | 68 |
+| R4 | Drop records of one bay with identical start and end times but conflicting VehiclePresent | 24 |
+| R5 | Drop periods longer than one day | 13 |
+| R6 | Drop periods of exactly 1,440 minutes starting at midnight | 1,481 |
+| R8 | Fill a missing AreaName from the same bay's other records; drop records still missing it | 2,824 |
+| R9 | Keep the area "All" as its own zone | 0 |
+| R7 | Remove overlaps between periods of the same bay: periods inside an earlier one are dropped / periods overlapping an earlier one are trimmed | 17,463 / 7,876 trimmed |
+| — | Records after cleaning | 10,087,808 |
+
+Most rules remove records that cannot describe real parking. Reversed and zero-length periods contain no time. None of the zero-length periods were occupied. Duplicates are partly split across the chunks of the raw file, so they were removed after extraction. Conflicting duplicates (R4) are 12 pairs of records that give the same bay and times both an occupied and a vacant state; since neither can be trusted, both were dropped. The 13 periods longer than a day last between 9 and 325 days, and most start before the study period, so they were treated as sensor faults.
+
+Rule R6 needs more explanation. Sensors restart their recording at midnight [14], so a period that runs exactly from one midnight to the next means the sensor reported no change all day. The 1,481 such periods fall almost entirely on Sundays, with the most on Easter Sunday (21 April 2019, 127 periods). They come from 574 bays. Because these periods look like unmonitored days rather than real day-long stays, the team decided to drop them. Only 625 of them are occupied, which is 0.70% of all occupied minutes.
+
+Rule R8 relies on the stable bay-to-area mapping noted in Section IV-B. In this period, however, all 2,824 records without an area belong to one bay on Little Collins Street that never has an area, so none could be filled and the bay was dropped. For R9, the 392 bays of "All" that fall in the study period were kept as a zone.
+
+Rule R7 is needed for a correct denominator. In 25,339 records (0.25%), a period started before an earlier period of the same bay had ended. Without correction, a bay could count more than 60 monitored minutes in an hour. The overlaps have three causes:
+- The end of daylight saving time on 7 April 2019, when 02:00–03:00 local time occurs twice. This accounts for about 7,000 of the records.
+- Two sensor devices reporting for the same bay at once, as when a sensor is replaced.
+- One-second jitter at period boundaries.
+
+After sorting each bay's periods by start time, a period that begins before the latest end of the bay's earlier periods was moved to start at that end. If nothing was left, it was dropped. The overlaps removed amount to about 1% of all period minutes. After cleaning, no bay has overlapping periods. The 10,087,808 remaining records come from 4,370 bays in 36 zones and cover 504.1 million bay-minutes, 47.8% of them occupied.
+
+#### 3) Occupancy Computation
+Occupancy was computed per zone (AreaName) in 60-minute windows. The window length can also be set to 30 minutes. Each cleaned period was first clipped to the study period and then split at window boundaries, so a period from 10:40 to 11:20 contributes 20 minutes to the 10:00 window and 20 minutes to the 11:00 window. For zone *i* and window *t*:
+
+M(i, t) = monitored bay-minutes = minutes of all periods, occupied or vacant, of the zone's bays within window t
+
+O(i, t) = occupied minutes = minutes of periods with VehiclePresent = true within window t
+
+Occupancy(i, t) = O(i, t) / M(i, t) × 100%
+
+The "total available bay-minutes" named in the PRD are thus taken as the bay-minutes actually monitored. A gap between two periods of a bay means that the sensor reported nothing, so it is counted as unmonitored rather than vacant. Counting gaps as vacant would lower the rate wherever sensors were silent. Measurement quality is tracked by the coverage of each window:
+
+Coverage(i, t) = M(i, t) / (N_i × 60)
+
+where N_i is the number of bays of zone *i* seen in the study period. When coverage is below 0.5, the rate is treated as missing. The minute counts, the number of bays observed, and the coverage are always stored, so later steps can apply a different threshold.
+
+The output has one row for every zone and window, including windows with no data. This gives a regular hourly series per zone for the lag features. It contains 36 zones × 2,208 windows = 79,488 rows, of which 75,556 (95.1%) have a rate. The mean rate is 53.4% and the median 54.1%. Coverage is similar by night and by day (median 0.89), so all 24 hours are kept. Two zones are much weaker than the rest:
+- Kensington has a single bay and a rate in only 28% of its windows.
+- In East Melbourne, 86 of 133 bays begin reporting only in May, so its coverage is about 0.33 until 6 May and about 0.9 afterwards.
+
+Every other zone has a rate in 94–100% of its windows. Both weak zones were excluded from modeling, which leaves 34 zones and 4,236 bays. Kensington was excluded because a single bay's rate jumps between 0 and 100% and does not describe a zone. East Melbourne was excluded because its set of bays changes in May: the validation and test periods would measure a different set of bays from the one the model was trained on. Both zones remain in the occupancy table and in the exploratory charts.
+
+#### 4) Feature Engineering
+Each row of the occupancy table for the 34 modeled zones, one zone in one 60-minute window, was given the features in Table IV. Calendar features describe when the window occurs and are known in advance. The month was not used as a feature: all training windows fall in March and April while validation and test fall in May, so a tree could never learn what May means and would treat it as April. The public holiday flag marks the 2019 Victorian public holidays; within the study period these are Labour Day (11 March), Easter (19–22 April), and ANZAC Day (25 April). The zone is encoded as an integer in alphabetical order of the area name, which tree-based models can split on directly. Lag features are past values of the target for the same zone. To prevent leakage, the model predicting window *t* may only use information available at *t* − *h*, where *h* is the forecast horizon. With the default horizon of one hour, the lags at 1, 24, and 168 hours are all allowed; a next-day horizon (*h* = 24) automatically removes the one-hour lag. A lag is left empty when the earlier window had no reliable occupancy rate, and no value is ever filled in from another zone.
+
+TABLE IV. MODEL FEATURES (FR-5)
 
 | Feature | Description |
 |---|---|
