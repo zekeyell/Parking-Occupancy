@@ -2,6 +2,33 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (later) — Jose: T2 steps 1–2
+- Step 1 done: full-file `python -m src.clean extract` (415 s). `reports/clean_profile.md` written; `data/processed/scope_raw.parquet` = 10,117,066 rows (Mar–May 2019), 4,371 bays, 2.2 GB in memory.
+- Whole-file corrections for T10: DurationMinutes max 468,273 (not 999); 11,711 values >= 1000; 999 is an ordinary value (21 rows); DurationMinutes matches the timestamp difference within 1 min for every row; 21,046 zero-length periods; "All" = 2,042,347 rows, 416 bays, none of them ever under a real area; no bay has more than one AreaName.
+- Step 2 checks on the scope Parquet, with the proposed cleaning rules (applied in this order):
+
+| # | Rule | Rows in scope | Evidence |
+|---|---|---|---|
+| R1 | Drop reversed periods (departure < arrival) | 122 | Same rows as negative DurationMinutes |
+| R2 | Drop zero-length periods | 7,263 | No minutes; none have VehiclePresent = true |
+| R3 | Drop exact duplicate rows (all columns), keep first | 78 | Across chunks |
+| R4 | Drop (BayId, Arrival, Departure) groups whose VehiclePresent conflicts | 12 groups | Same bay and times, one row true and one false; can't tell which is right |
+| R5 | Drop periods longer than 1,440 min | 13 | 9 to 325 days, start before scope (e.g. 2019-02-05 to 2019-12-27): sensor faults |
+| R6 | Drop periods of exactly 1,440 min starting at midnight (**team decision**) | 1,481 (625 VP true) | Almost all on Sundays/Easter Sunday; 574 bays; look like "no restriction / not monitored" days, not a real all-day stay. Only 0.70% of VP-true minutes |
+| R7 | Trim overlaps per bay: sort by (BayId, ArrivalTime); a period starting before the latest earlier departure of that bay starts at that departure instead; drop it if fully contained | 25,769 rows overlap (0.26%), 17,872 fully contained | Overlap = 1.0% of period minutes, 0.17% of VP-true minutes. Causes: (a) DST end on 2019-04-07 (02:00–03:00 local repeats; 7,084 rows), (b) two DeviceIds reporting for the same bay at once (sensor swap), (c) 1-second boundary jitter. Without trimming, a bay could count more than 60 monitored minutes per hour |
+| R8 | AreaName null: drop | 2,825 (1 bay, Little Collins St) | That bay never has an AreaName elsewhere, so it can't be filled |
+| R9 | AreaName "All": keep as its own zone (**team decision**; alternative: drop) | 530,571 rows, 392 bays | Bays never appear under a real area. Mostly Albert St, Jolimont, Wellington Pde South (East Melbourne edge) |
+
+- Not cleaning: gaps between periods of the same bay (123,780 gaps, p50 14 min, 3,636 > 1 day). FR-4 should use covered minutes (sum of period lengths after R1–R9) as the denominator, so gaps count as not monitored rather than as vacant.
+- Note on time zone: times are naive local time. Apart from the DST overlap handled by R7, DST start (2019-10-06) is outside the current scope; revisit if the scope widens.
+- Small areas: Kensington has 1 bay, Degraves 8, Tavistock 12 in scope. T3/T5 may want a minimum bay count per zone.
+- Decisions needed from Ezekiel: R6 and R9 (implemented with the recommended defaults, see below).
+- Step 3 done: `python -m src.clean clean` (47 s) applies R1–R9 to `scope_raw.parquet` and writes `data/processed/clean.parquet` plus `reports/clean_summary.md`. R6 and R9 are config options (`clean.drop_midnight_days: true`, `clean.all_area: "keep"` in `config.yaml`) set to my recommendation; flip them and re-run if the team decides otherwise.
+- Result: 10,117,066 → 10,087,808 rows, 4,370 bays, 36 areas (incl. "All"), 0 overlaps left. Covered 504.1M bay-minutes, 47.8% with VehiclePresent = true.
+- `clean.parquet` columns for T3: the 11 extract columns plus `Minutes` (float, period length after R7 trimming; use this, not `DurationMinutes`, which is the raw value). `ArrivalTime` may be later than the raw value for trimmed rows. Periods that straddle the scope boundaries are not clipped (earliest 2019-02-28 09:30, latest 2019-06-01 00:00); T3 must clip to scope windows.
+- Tests: 11 new tests in `tests/test_clean.py` (one per rule, plus DST/device-swap overlap and a row-count check). All 21 pass.
+- Waiting: Ezekiel's OK on R6 and R9, review/merge of PR #3, and the go signal for T3.
+
 ## 2026-10-27 — Ezekiel (T10, "All" decision)
 - Decision agreed by Ezekiel and Jose: keep AreaName "All" as its own zone. Do not drop it and do not merge it into "East Melbourne"/"Jolimont". Recorded in the steering file under "Decisions made".
 - T10 done on PR #3: paper Table I and IV-B use Jose's whole-file profile numbers; steering data facts updated; correction note at the top of `reports/schema_summary.md`.

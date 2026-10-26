@@ -6,7 +6,10 @@ and areas, and write them to Parquet. While streaming it also profiles the whole
 file for the questions that decide the cleaning rules (999-minute values, the
 "All" area, DurationMinutes vs. timestamps).
 
-Run: ``python -m src.clean extract``
+Step 2, ``clean``: apply rules R1-R9 (listed in HANDOFF.md, 2026-10-27) to
+``scope_raw.parquet`` and write ``clean.parquet`` plus ``reports/clean_summary.md``.
+
+Run: ``python -m src.clean extract`` then ``python -m src.clean clean``
 """
 from __future__ import annotations
 
@@ -177,9 +180,118 @@ def extract(cfg: dict) -> Path:
     return out
 
 
+MAX_PERIOD_MINUTES = 1440
+
+
+def _minutes(df: pd.DataFrame) -> pd.Series:
+    return (df["DepartureTime"] - df["ArrivalTime"]).dt.total_seconds() / 60
+
+
+def trim_overlaps(df: pd.DataFrame) -> tuple[pd.DataFrame, int, int]:
+    """R7: remove overlap between periods of the same bay.
+
+    Sorted by (BayId, ArrivalTime, DepartureTime), a period that starts before the
+    latest departure of the bay's earlier periods is moved to start at that
+    departure; if nothing is left (fully contained) it is dropped. One pass is
+    enough because the running maximum departure is unchanged by trimming.
+    Returns (df, rows trimmed, rows dropped).
+    """
+    df = df.sort_values(["BayId", "ArrivalTime", "DepartureTime"], kind="stable")
+    prev_max = df.groupby("BayId", sort=False)["DepartureTime"].cummax()
+    prev_max = prev_max.groupby(df["BayId"], sort=False).shift()
+    late = prev_max.notna() & (df["ArrivalTime"] < prev_max)
+    contained = late & (df["DepartureTime"] <= prev_max)
+    trimmed = late & ~contained
+    df = df[~contained].copy()
+    df.loc[trimmed[~contained], "ArrivalTime"] = prev_max[trimmed]
+    return df, int(trimmed.sum()), int(contained.sum())
+
+
+def clean_periods(df: pd.DataFrame, opts: dict | None = None) -> tuple[pd.DataFrame, dict]:
+    """Apply cleaning rules R1-R9 (see HANDOFF.md) to typed status periods.
+
+    ``opts`` (config ``clean``): ``drop_midnight_days`` (R6, default True) and
+    ``all_area`` (R9, "keep" or "drop", default "keep").
+    Returns the cleaned frame, with a ``Minutes`` column holding the period length
+    after trimming, and a dict of rows removed (or trimmed) per rule.
+    """
+    opts = opts or {}
+    stats: dict[str, int] = {"input": len(df)}
+
+    def drop(rule: str, mask: pd.Series) -> None:
+        nonlocal df
+        mask = mask.fillna(False).astype(bool)
+        stats[rule] = int(mask.sum())
+        df = df[~mask]
+
+    mins = _minutes(df)
+    drop("R1 reversed", mins < 0)
+    drop("R2 zero-length", _minutes(df) == 0)
+    drop("R3 exact duplicate", df.duplicated(keep="first"))
+    key = ["BayId", "ArrivalTime", "DepartureTime"]
+    conflict = df.groupby(key, sort=False)["VehiclePresent"].transform("nunique") > 1
+    drop("R4 conflicting VehiclePresent", conflict)
+    drop("R5 longer than 1 day", _minutes(df) > MAX_PERIOD_MINUTES)
+    if opts.get("drop_midnight_days", True):
+        a = df["ArrivalTime"]
+        drop("R6 midnight-to-midnight day", (a == a.dt.normalize()) & (_minutes(df) == MAX_PERIOD_MINUTES))
+    else:
+        stats["R6 midnight-to-midnight day"] = 0
+    drop("R8 AreaName missing", df["AreaName"].isna())
+    all_mode = opts.get("all_area", "keep")
+    if all_mode not in ("keep", "drop"):
+        raise ValueError(f"clean.all_area must be 'keep' or 'drop', got {all_mode!r}")
+    drop('R9 AreaName "All"', (df["AreaName"] == "All") if all_mode == "drop" else pd.Series(False, index=df.index))
+    df, n_trim, n_contained = trim_overlaps(df)
+    stats["R7 overlap trimmed"] = n_trim
+    stats["R7 overlap contained (dropped)"] = n_contained
+    df["Minutes"] = _minutes(df)
+    stats["output"] = len(df)
+    return df.reset_index(drop=True), stats
+
+
+def summary_markdown(stats: dict, df: pd.DataFrame, opts: dict) -> str:
+    lines = [
+        "# FR-2 cleaning summary (scope)", "",
+        f"Options: drop_midnight_days={opts.get('drop_midnight_days', True)}, "
+        f"all_area={opts.get('all_area', 'keep')}", "",
+        "| Step | Rows |", "|---|---|",
+    ]
+    order = ["input"] + sorted(k for k in stats if k.startswith("R")) + ["output"]
+    lines += [f"| {k} | {stats[k]:,} |" for k in order]
+    vp = df["VehiclePresent"].fillna(False).astype(bool)
+    lines += [
+        "",
+        f"- Bays: {df['BayId'].nunique():,}; areas: {df['AreaName'].nunique():,}",
+        f"- Period: {df['ArrivalTime'].min()} to {df['DepartureTime'].max()}",
+        f"- Covered minutes: {df['Minutes'].sum():,.0f}; VehiclePresent minutes: "
+        f"{df.loc[vp, 'Minutes'].sum():,.0f} ({df.loc[vp, 'Minutes'].sum() / df['Minutes'].sum():.1%})",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def clean(cfg: dict) -> Path:
+    """Read scope_raw.parquet, apply R1-R9, write clean.parquet and a summary."""
+    d = cfg["data"]
+    opts = cfg.get("clean", {})
+    src = Path(d["processed_dir"]) / "scope_raw.parquet"
+    out = Path(d["processed_dir"]) / "clean.parquet"
+    t0 = time.perf_counter()
+    df = pd.read_parquet(src)
+    df, stats = clean_periods(df, opts)
+    df.to_parquet(out, index=False, compression="zstd")
+    report = Path("reports/clean_summary.md")
+    report.write_text(summary_markdown(stats, df, opts), encoding="utf-8")
+    print(report.read_text(encoding="utf-8"))
+    print(f"Saved {out} and {report} in {time.perf_counter() - t0:.0f} s")
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "extract"
     if cmd == "extract":
         extract(load_config())
+    elif cmd == "clean":
+        clean(load_config())
     else:
         raise SystemExit(f"Unknown command: {cmd}")
