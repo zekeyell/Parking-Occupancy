@@ -22,7 +22,7 @@ scope:                         # FR-3 (placeholder until EDA picks the subset)
   areas: []                    # empty = all AreaName values
 
 clean:                         # FR-2 rules R1-R9 (see HANDOFF.md 2026-10-27)
-  drop_midnight_days: true     # R6: drop exact midnight-to-midnight 1,440-min periods (pending team OK)
+  drop_midnight_days: true     # R6: drop exact midnight-to-midnight 1,440-min periods (team decision 2026-10-27)
   all_area: "keep"             # R9: keep AreaName "All" as its own zone (team decision 2026-10-27); "drop" also supported
 
 occupancy:

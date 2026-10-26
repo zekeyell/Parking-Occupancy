@@ -17,18 +17,18 @@ Newest first. One entry per work session: date, who, what changed, what the othe
 | R5 | Drop periods longer than 1,440 min | 13 | 9 to 325 days, start before scope (e.g. 2019-02-05 to 2019-12-27): sensor faults |
 | R6 | Drop periods of exactly 1,440 min starting at midnight (**team decision**) | 1,481 (625 VP true) | Almost all on Sundays/Easter Sunday; 574 bays; look like "no restriction / not monitored" days, not a real all-day stay. Only 0.70% of VP-true minutes |
 | R7 | Trim overlaps per bay: sort by (BayId, ArrivalTime); a period starting before the latest earlier departure of that bay starts at that departure instead; drop it if fully contained | 25,769 rows overlap (0.26%), 17,872 fully contained | Overlap = 1.0% of period minutes, 0.17% of VP-true minutes. Causes: (a) DST end on 2019-04-07 (02:00–03:00 local repeats; 7,084 rows), (b) two DeviceIds reporting for the same bay at once (sensor swap), (c) 1-second boundary jitter. Without trimming, a bay could count more than 60 monitored minutes per hour |
-| R8 | AreaName null: drop | 2,825 (1 bay, Little Collins St) | That bay never has an AreaName elsewhere, so it can't be filled |
+| R8 | AreaName null: fill from the same bay's other rows (each bay has one area); drop rows that stay empty | 2,824 dropped, 0 filled (1 bay, Little Collins St) | That bay never has an AreaName in scope, so nothing can be filled; the fill step matters if the scope widens |
 | R9 | AreaName "All": keep as its own zone (**team decision**; alternative: drop) | 530,571 rows, 392 bays | Bays never appear under a real area. Mostly Albert St, Jolimont, Wellington Pde South (East Melbourne edge) |
 
 - Not cleaning: gaps between periods of the same bay (123,780 gaps, p50 14 min, 3,636 > 1 day). FR-4 should use covered minutes (sum of period lengths after R1–R9) as the denominator, so gaps count as not monitored rather than as vacant.
 - Note on time zone: times are naive local time. Apart from the DST overlap handled by R7, DST start (2019-10-06) is outside the current scope; revisit if the scope widens.
 - Small areas: Kensington has 1 bay, Degraves 8, Tavistock 12 in scope. T3/T5 may want a minimum bay count per zone.
-- Decisions: R9 is settled (keep "All" as its own zone, per Ezekiel's T10 entry on PR #3; matches `all_area: "keep"`). R6 still needs Ezekiel's OK. Shao et al. [14] (sensors restart recording at midnight) fits R6: a 00:00→00:00 period means the sensor saw no change all day, which on a Sunday is more likely "not monitored / no event" than a real 24-hour stay.
+- Decisions (final): R6 drop midnight-to-midnight days and R9 keep "All" as its own zone, both agreed by Ezekiel and Jose (PR #4, steering "Decisions made"). R8 fill step added after Ezekiel's review. T8 → Ezekiel, T9 → Jose. T3→T6 interface finalized in `TASKS.md`.
 - Step 3 done: `python -m src.clean clean` (47 s) applies R1–R9 to `scope_raw.parquet` and writes `data/processed/clean.parquet` plus `reports/clean_summary.md`. R6 and R9 are config options (`clean.drop_midnight_days: true`, `clean.all_area: "keep"` in `config.yaml`) set to my recommendation; flip them and re-run if the team decides otherwise.
 - Result: 10,117,066 → 10,087,808 rows, 4,370 bays, 36 areas (incl. "All"), 0 overlaps left. Covered 504.1M bay-minutes, 47.8% with VehiclePresent = true.
 - `clean.parquet` columns for T3: the 11 extract columns plus `Minutes` (float, period length after R7 trimming; use this, not `DurationMinutes`, which is the raw value). `ArrivalTime` may be later than the raw value for trimmed rows. Periods that straddle the scope boundaries are not clipped (earliest 2019-02-28 09:30, latest 2019-06-01 00:00); T3 must clip to scope windows.
 - Tests: 11 new tests in `tests/test_clean.py` (one per rule, plus DST/device-swap overlap and a row-count check). All 21 pass.
-- Waiting: Ezekiel's OK on R6, review/merge of PR #4, and the go signal for T3.
+- Waiting: merge of PR #3, then PR #4, and the go signal for T3.
 
 ## 2026-10-27 — Ezekiel (T10, "All" decision)
 - Decision agreed by Ezekiel and Jose: keep AreaName "All" as its own zone. Do not drop it and do not merge it into "East Melbourne"/"Jolimont". Recorded in the steering file under "Decisions made".

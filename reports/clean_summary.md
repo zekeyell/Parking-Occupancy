@@ -13,6 +13,7 @@ Options: drop_midnight_days=True, all_area=keep
 | R6 midnight-to-midnight day | 1,481 |
 | R7 overlap contained (dropped) | 17,463 |
 | R7 overlap trimmed | 7,876 |
+| R8 AreaName filled from bay | 0 |
 | R8 AreaName missing | 2,824 |
 | R9 AreaName "All" | 0 |
 | output | 10,087,808 |

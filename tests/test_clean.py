@@ -161,6 +161,16 @@ def test_r8_drops_missing_area():
     assert st["R8 AreaName missing"] == 1 and df["BayId"].tolist() == [1]
 
 
+def test_r8_fills_area_from_same_bay():
+    df, st = clean_periods(periods([
+        (1, "2019-03-04 10:00", "2019-03-04 11:00", True, "Mint"),
+        (1, "2019-03-04 11:00", "2019-03-04 12:00", False, None),   # same bay -> filled with "Mint"
+        (2, "2019-03-04 10:00", "2019-03-04 11:00", True, None),    # bay never has an area -> dropped
+    ]))
+    assert st["R8 AreaName filled from bay"] == 1 and st["R8 AreaName missing"] == 1
+    assert df["AreaName"].tolist() == ["Mint", "Mint"] and df["BayId"].tolist() == [1, 1]
+
+
 def test_r9_all_area_keep_or_drop():
     rows = [GOOD, (2, "2019-03-04 10:00", "2019-03-04 11:00", True, "All")]
     df, st = clean_periods(periods(rows))
@@ -174,5 +184,6 @@ def test_r9_all_area_keep_or_drop():
 def test_clean_counts_add_up():
     df = periods([GOOD, GOOD, (2, "2019-03-04 11:00", "2019-03-04 10:00", True)])
     out, st = clean_periods(df)
-    removed = sum(v for k, v in st.items() if k.startswith("R") and k != "R7 overlap trimmed")
+    not_removals = {"R7 overlap trimmed", "R8 AreaName filled from bay"}
+    removed = sum(v for k, v in st.items() if k.startswith("R") and k not in not_removals)
     assert st["input"] - removed == st["output"] == len(out)

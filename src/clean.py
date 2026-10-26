@@ -237,6 +237,14 @@ def clean_periods(df: pd.DataFrame, opts: dict | None = None) -> tuple[pd.DataFr
         drop("R6 midnight-to-midnight day", (a == a.dt.normalize()) & (_minutes(df) == MAX_PERIOD_MINUTES))
     else:
         stats["R6 midnight-to-midnight day"] = 0
+    # R8: each BayId maps to one AreaName, so fill a missing area from the bay's other
+    # rows; drop only rows whose bay never has an area.
+    missing = df["AreaName"].isna()
+    if missing.any():
+        known = df.loc[~missing].groupby("BayId", sort=False)["AreaName"].first()
+        df = df.copy()
+        df.loc[missing, "AreaName"] = df.loc[missing, "BayId"].map(known)
+    stats["R8 AreaName filled from bay"] = int((missing & df["AreaName"].notna()).sum())
     drop("R8 AreaName missing", df["AreaName"].isna())
     all_mode = opts.get("all_area", "keep")
     if all_mode not in ("keep", "drop"):
