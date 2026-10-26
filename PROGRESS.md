@@ -1,0 +1,63 @@
+# Progress Report: Parking Space Occupancy Prediction
+
+Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis (group project).
+
+## Status by milestone
+
+| Phase | Deliverable | Status |
+|---|---|---|
+| 1. Setup and EDA | Repo, environment, schema documented, scope chosen, EDA plots | In progress |
+| 2. Occupancy pipeline | Cleaning + occupancy calculation with unit tests | Not started |
+| 3. Features and split | Feature table, time-based split, baselines | Not started |
+| 4. Modeling | Tuned RF and GB, comparison table | Not started |
+| 5. Interpretation | Feature importance, error by hour and zone | Not started |
+| 6. Writing | Methodology and results chapters, figures | Ongoing (living draft in `paper/paper.md`) |
+
+## Functional requirements
+
+| ID | Requirement | Status |
+|---|---|---|
+| FR-1 | Load and inspect | Done (see `reports/schema_summary.md`) |
+| FR-2 | Clean | Not started |
+| FR-3 | Select scope | Not started |
+| FR-4 | Occupancy rate | Not started |
+| FR-5 | Features | Not started |
+| FR-6 | Time-based split | Not started |
+| FR-7 | Baselines | Not started |
+| FR-8 | Train models | Not started |
+| FR-9 | Evaluate | Not started |
+| FR-10 | Interpret | Not started |
+| FR-11 | Visualize | Not started |
+| FR-12 | Persist artifacts | Not started |
+
+## Log
+
+### 2026-10-26
+- Read the PRD and three reference DA papers (Gym Equipment Detection, Market Basket Analysis, Land Transportation Vehicle Recognition). The paper will follow their IEEE outline and use CRISP-DM like the vehicle paper.
+- Created project at `C:\Projects\parking-occupancy`: README, pinned `requirements.txt`, `config.yaml`, `.venv` (Python 3.14.3).
+- Dataset: the zip (717 MB) holds one 7.45 GB CSV plus a `__MACOSX` entry. It is read directly from the zip; no unzipping needed.
+- Real schema found: 20 columns. Includes a `VehiclePresent` flag, so rows look like bay status periods, not only arrivals. This affects FR-4.
+- FR-1: `src/load.py` streams the CSV in chunks and builds a schema summary. 5 unit tests pass.
+- Started the paper draft (`paper/paper.md`): Introduction, Background (formulas), Data Understanding, initial references.
+- FR-1 full scan done (710 s): 42,672,743 rows, all of 2019, 5,013 bays, 6,665 devices, 37 areas, 123 streets. No unparseable timestamps.
+  - VehiclePresent: 52.9% true, 47.1% false. Confirms rows are bay status periods (occupied or vacant). FR-4 must count only `true` minutes.
+  - Issues for FR-2: 166 rows with departure before arrival, 31 negative durations, max duration exactly 999 (likely a cap), ≥333 exact duplicates, 18,229 rows missing AreaName, an AreaName called "All".
+  - Sign/SignPlateID missing in 35%: restriction info is incomplete, so don't rely on it as a feature without care.
+- Paper section IV-B updated with Table I.
+- Confirmed group project: added Jose Salvador Rentoria as co-author (paper, README). Plan to move the code to a shared GitHub repository so both members contribute.
+- Demo interface (e.g. Streamlit page: pick area/day/hour, show predicted occupancy) is under consideration, to be built after the model if pursued.
+- (Ezekiel) Moved project to private GitHub repo `zekeyell/Parking-Occupancy`, invited Jose (`Amatsu3`). Added per-machine `config.local.yaml` override, shared Kiro steering file, `TASKS.md` task board with proposed split, and `HANDOFF.md` session log.
+
+## Open questions / decisions needed
+
+1. Final title: approved title or "system" variant.
+2. Granularity: per zone (`AreaName`), street segment, or bay. Default: per zone.
+3. Window size: 30 or 60 minutes. Default: 60.
+4. Weather data: include in v1 or not.
+5. Demo interface (e.g. Streamlit): under consideration, maybe built later after the model.
+6. Forecast horizon: next hour vs. next day (decides whether the 1-hour lag feature is allowed).
+
+## Next steps
+- Check whether status periods of one bay overlap or leave gaps (affects the occupancy denominator).
+- Investigate the 999-minute cap and the "All" area.
+- FR-2 cleaning + FR-3 scope: choose development subset (months, areas), cache it as Parquet.

@@ -1,0 +1,27 @@
+# Pipeline configuration (shared, committed). Changing values here changes the dataset/run without code edits (FR-3).
+# Per-machine settings go in config.local.yaml (git-ignored); it overrides keys here.
+# Copy config.local.example.yaml to config.local.yaml and set your own raw_zip path.
+
+data:
+  # Raw zip as downloaded from City of Melbourne. Read directly; no need to unzip.
+  # Set the real path in config.local.yaml.
+  raw_zip: "data/raw/7pgd-bdf2.zip"
+  raw_member: "On-street_Car_Parking_Sensor_Data_-_2019.csv"
+  processed_dir: "data/processed"
+  chunksize: 1000000          # rows per chunk when streaming the CSV
+  timezone: "Australia/Melbourne"
+
+inspect:
+  # FR-1: limit rows for a quick look; null = full file (several minutes).
+  max_rows: null
+  report_path: "reports/schema_summary.md"
+
+scope:                         # FR-3 (placeholder until EDA picks the subset)
+  start: "2019-03-01"
+  end: "2019-05-31"
+  areas: []                    # empty = all AreaName values
+
+occupancy:
+  window_minutes: 60           # FR-4, 30 or 60
+
+seed: 42

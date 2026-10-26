@@ -1,0 +1,5 @@
+# Copy this file to config.local.yaml (git-ignored) and edit for your machine.
+# Any key here overrides the same key in config.yaml.
+
+data:
+  raw_zip: "C:/Users/<you>/Downloads/7pgd-bdf2.zip"

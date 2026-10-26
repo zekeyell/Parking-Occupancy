@@ -1,0 +1,73 @@
+# Parking Space Occupancy Prediction Using Machine Learning
+
+Data Mining thesis (regression), BSCS 3A group project by Ezekiel Jairus Solitario and Jose Salvador Rentoria.
+Predicts on-street parking occupancy rate (0–100%) per zone and time window from the
+City of Melbourne On-street Car Parking Sensor Data 2019, using Random Forest and
+Gradient Boosting regressors compared against simple baselines.
+
+## Layout
+
+```
+config.yaml        scope, window size, split dates, seed
+src/               pipeline stages (load, clean, occupancy, features, split, baselines, train, evaluate)
+tests/             unit tests (pytest)
+data/processed/    generated subsets / feature tables (not committed)
+reports/           generated summaries and figures
+paper/paper.md     living IEEE-style paper, updated as work progresses
+PROGRESS.md        progress report
+```
+
+## Setup
+
+```powershell
+git clone https://github.com/zekeyell/Parking-Occupancy.git
+cd Parking-Occupancy
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item config.local.example.yaml config.local.yaml   # then set data.raw_zip
+```
+
+`config.local.yaml` is git-ignored and overrides `config.yaml` for your machine only.
+
+## Team workflow
+
+Group project (Ezekiel and Jose). Work is coordinated through `TASKS.md` (who does what) and
+`HANDOFF.md` (dated session notes). Rules for both members and their Kiro agents are in
+`.kiro/steering/project.md`: pull first, work on a `<member>/<task>` branch, open a PR, merge after review.
+
+## Data
+
+Download "On-street Car Parking Sensor Data - 2019" (CSV export) from
+https://data.melbourne.vic.gov.au/explore/dataset/on-street-car-parking-sensor-data-2019/information
+The download is a zip (~717 MB; the CSV inside is ~7.45 GB). Do not unzip it; set
+`data.raw_zip` in your `config.local.yaml` to its path. The pipeline streams the CSV from the zip.
+
+## Running
+
+```powershell
+python -m src.load          # FR-1: schema summary -> reports/schema_summary.md
+pytest                      # unit tests
+```
+
+## Dataset schema (FR-1)
+
+Real column names, recorded from the raw file:
+
+| Column | Notes |
+|---|---|
+| DeviceId | sensor device ID |
+| ArrivalTime | start of status period, `MM/DD/YYYY hh:mm:ss AM/PM`, local time |
+| DepartureTime | end of status period, same format |
+| DurationMinutes | integer minutes |
+| StreetMarker | bay marker painted on street |
+| SignPlateID, Sign | parking restriction sign |
+| AreaName | precinct name (candidate "zone") |
+| StreetId, StreetName | street |
+| BetweenStreet1ID/1, BetweenStreet2ID/2 | cross streets bounding the segment |
+| SideOfStreet, SideOfStreetCode, SideName | side of street |
+| BayId | parking bay ID |
+| InViolation | true/false |
+| VehiclePresent | true/false: whether a vehicle occupied the bay during the period |
+
+Statistics (row count, date range, nulls) are in `reports/schema_summary.md`.

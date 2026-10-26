@@ -1,0 +1,103 @@
+chunk 1: 1,000,000 rows read
+chunk 2: 2,000,000 rows read
+chunk 3: 3,000,000 rows read
+chunk 4: 4,000,000 rows read
+chunk 5: 5,000,000 rows read
+chunk 6: 6,000,000 rows read
+chunk 7: 7,000,000 rows read
+chunk 8: 8,000,000 rows read
+chunk 9: 9,000,000 rows read
+chunk 10: 10,000,000 rows read
+chunk 11: 11,000,000 rows read
+chunk 12: 12,000,000 rows read
+chunk 13: 13,000,000 rows read
+chunk 14: 14,000,000 rows read
+chunk 15: 15,000,000 rows read
+chunk 16: 16,000,000 rows read
+chunk 17: 17,000,000 rows read
+chunk 18: 18,000,000 rows read
+chunk 19: 19,000,000 rows read
+chunk 20: 20,000,000 rows read
+chunk 21: 21,000,000 rows read
+chunk 22: 22,000,000 rows read
+chunk 23: 23,000,000 rows read
+chunk 24: 24,000,000 rows read
+chunk 25: 25,000,000 rows read
+chunk 26: 26,000,000 rows read
+chunk 27: 27,000,000 rows read
+chunk 28: 28,000,000 rows read
+chunk 29: 29,000,000 rows read
+chunk 30: 30,000,000 rows read
+chunk 31: 31,000,000 rows read
+chunk 32: 32,000,000 rows read
+chunk 33: 33,000,000 rows read
+chunk 34: 34,000,000 rows read
+chunk 35: 35,000,000 rows read
+chunk 36: 36,000,000 rows read
+chunk 37: 37,000,000 rows read
+chunk 38: 38,000,000 rows read
+chunk 39: 39,000,000 rows read
+chunk 40: 40,000,000 rows read
+chunk 41: 41,000,000 rows read
+chunk 42: 42,000,000 rows read
+chunk 43: 42,672,743 rows read
+# FR-1 Schema summary
+
+- Source: `7pgd-bdf2.zip`
+- Rows: 42,672,743
+- Columns: 20
+- Scan time: 710 s
+
+## Columns
+
+| Column | Nulls | Null % | Example |
+|---|---:|---:|---|
+| DeviceId | 0 | 0.00 | 23915 |
+| ArrivalTime | 0 | 0.00 | 11/03/2019 03:00:56 AM |
+| DepartureTime | 0 | 0.00 | 11/03/2019 03:07:26 AM |
+| DurationMinutes | 0 | 0.00 | 7 |
+| StreetMarker | 0 | 0.00 | 2374N |
+| SignPlateID | 15,022,691 | 35.20 | 287 |
+| Sign | 15,022,691 | 35.20 | 1P MTR M-SAT 7:30-18:30 |
+| AreaName | 18,229 | 0.04 | Windsor |
+| StreetId | 0 | 0.00 | 123 |
+| StreetName | 0 | 0.00 | BOURKE STREET |
+| BetweenStreet1ID | 0 | 0.00 | 1221 |
+| BetweenStreet1 | 0 | 0.00 | RUSSELL STREET |
+| BetweenStreet2ID | 32,251 | 0.08 | 647 |
+| BetweenStreet2 | 32,251 | 0.08 | EXHIBITION STREET |
+| SideOfStreet | 0 | 0.00 | 3 |
+| SideOfStreetCode | 0 | 0.00 | N |
+| SideName | 0 | 0.00 | North |
+| BayId | 0 | 0.00 | 1753 |
+| InViolation | 0 | 0.00 | false |
+| VehiclePresent | 0 | 0.00 | false |
+
+## Time range (naive local time)
+
+- ArrivalTime: 2019-01-01 00:00:00 to 2019-12-31 23:59:22 (unparseable: 0)
+- DepartureTime: 2019-01-01 00:00:00 to 2019-12-31 23:59:54 (unparseable: 0)
+- Rows with DepartureTime < ArrivalTime: 166
+
+## DurationMinutes
+
+- Min: -894.0, max: 999.0
+- Negative values: 31
+
+## Boolean columns
+
+- InViolation: false: 41,113,850, true: 1,558,893
+- VehiclePresent: false: 20,080,931, true: 22,591,812
+
+## Distinct values
+
+- DeviceId: 6,665
+- BayId: 5,013
+- StreetMarker: 5,013
+- AreaName: 37
+- StreetName: 123
+- AreaName values: All, Banks, Chinatown, City Square, County, Courtney, Degraves, Docklands, Domain, Drummond, East Melbourne, Family, Hardware, Hyatt, Jolimont, Kensington, Library, Magistrates, Markilles, McKillop, Mint, Princes Theatre, Queensberry, RACV, Regency, Rialto, Southbank, Spencer, Supreme, Tavistock, The Mac, Titles, Twin Towers, University, Victoria Market, West Melbourne, Windsor
+
+- Exact duplicate rows (within chunks): 333
+
+Saved reports\schema_summary.md

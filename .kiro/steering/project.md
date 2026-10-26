@@ -1,0 +1,47 @@
+# Project context and team rules (shared by both members' Kiro)
+
+## Project
+- Parking Space Occupancy Prediction Using Machine Learning. BSCS 3A Data Mining group project (TUP Manila).
+- Team: Ezekiel Jairus Solitario (GitHub `zekeyell`) and Jose Salvador Rentoria (GitHub `Amatsu3`). Both are paper authors.
+- Repo: https://github.com/zekeyell/Parking-Occupancy (private for now).
+- Goal: regression of occupancy rate (0–100%) per zone and time window from City of Melbourne On-street Car Parking Sensor Data 2019. Random Forest and Gradient Boosting vs. baselines (training mean, same-hour-last-week). Time-based split, RMSE/MAE in percentage points.
+- Requirements FR-1..FR-12 come from the PRD (`PRD Parking Space Occupancy Prediction.pdf`, kept by each member locally, not in the repo).
+- It is a data mining study, not an app. A demo interface (e.g. Streamlit: pick area/day/hour, show prediction) is under consideration for later; do not build it unless the team decides to.
+
+## Coordination between the two Kiro agents
+The agents do not talk directly; they coordinate through files synced by git.
+1. Start of every session: `git pull` on `main` (or rebase your branch on it), then read `TASKS.md` and the latest entries in `HANDOFF.md`.
+2. Only work on tasks assigned to your own member in `TASKS.md`. To change ownership or add tasks for the other member, propose it in `TASKS.md` (status `proposed`) and let them accept.
+3. Work on a branch named `<member>/<task-id>-<short-name>` (e.g. `ezekiel/T2-clean`). Never commit straight to `main`.
+4. Touch only the files listed for your task. Shared files (`paper/paper.md`, `PROGRESS.md`, `TASKS.md`, `HANDOFF.md`, `config.yaml`) get small, section-scoped edits to avoid merge conflicts.
+5. End of session: update the task status in `TASKS.md`, add a dated entry to `HANDOFF.md` (what changed, interfaces/columns other tasks depend on, what is next), commit, push, and open or update the PR.
+6. Merging to `main` is done through a PR after the other member (or their Kiro) has reviewed it and `pytest` passes. Ask the human before merging.
+7. Commit only when your human asks or agrees. No force-push to `main`.
+
+## Living documents (keep updated)
+- `paper/paper.md`: IEEE-style paper. Outline follows the reference DA papers: Abstract/Keywords, I Introduction, II Background, III Review of Related Literature, IV Experiments (CRISP-DM), V Results and Discussion, VI Conclusion, VII Recommendations, IEEE references. Prefer journal/conference sources over blogs. Export to IEEE .docx/PDF near submission.
+- `PROGRESS.md`: progress report with a dated log entry per session (name who did it).
+
+## Environment
+- Python 3.14 in `.venv`; deps pinned in `requirements.txt`. Tests: `.\.venv\Scripts\python.exe -m pytest`.
+- Config: shared `config.yaml` plus a git-ignored `config.local.yaml` per machine (copy `config.local.example.yaml`). `load_config()` merges them. Put your dataset path in `config.local.yaml`, never in `config.yaml`.
+- Dataset is NOT in git (too big). Each member downloads the zip (~717 MB) from https://data.melbourne.vic.gov.au/explore/dataset/on-street-car-parking-sensor-data-2019/information . Do not unzip; `src/load.py` streams the CSV from the zip (one CSV + `__MACOSX` junk entry, UTF-8 BOM).
+- A full-file scan takes ~12 minutes; cache filtered subsets as Parquet in `data/processed/` (git-ignored).
+
+## Code conventions
+- One module per pipeline stage in `src/` (load, clean, occupancy, features, split, baselines, train, evaluate), runnable as `python -m src.<stage>`, reading settings from config.
+- Unit tests in `tests/test_<stage>.py` using small synthetic data, not the real file.
+- Random seed from `config.yaml` (`seed: 42`).
+
+## Data facts (FR-1, full scan)
+- 42,672,743 rows, 20 columns, 2019-01-01 to 2019-12-31. Time format `%m/%d/%Y %I:%M:%S %p`, naive Melbourne local time.
+- 5,013 bays (BayId = StreetMarker), 6,665 DeviceIds, 37 AreaNames (incl. "All"), 123 streets.
+- Rows are bay status periods: VehiclePresent true 52.9% / false 47.1%. Occupied minutes = minutes with VehiclePresent = true.
+- Issues for cleaning: 166 rows departure < arrival; 31 negative durations (min −894); max duration exactly 999 (cap?); ≥333 exact duplicates; AreaName null 18,229; Sign/SignPlateID null 35%.
+- Full summary: `reports/schema_summary.md`.
+
+## Open decisions (team)
+Final title (approved vs. "system" variant); granularity (default zone = AreaName); window 30/60 min (default 60); weather data in v1; demo UI; forecast horizon (next-hour vs. next-day, decides whether the lag-1h feature is allowed).
+
+## PRD issues already noted
+FR-8 tuning ambiguity (validation set vs. time-series CV); lag-1h vs. horizon; FR-4 tests must cover overlapping and open-ended periods.

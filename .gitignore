@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+data/processed/
+models/
+*.zip
+.ipynb_checkpoints/
+config.local.yaml
