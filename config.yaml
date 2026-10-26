@@ -30,4 +30,26 @@ occupancy:
   min_coverage: 0.5            # occupancy_rate = NaN when monitored minutes < this share of bays_in_area x window
   output: "data/shared/occupancy.parquet"   # committed (small) so T5-T9 run without the raw file
 
+features:                      # FR-5 (T6)
+  horizon_hours: 1             # forecast horizon: predict window t using only data up to t - horizon
+  lags_hours: [1, 24, 168]     # occupancy one hour ago, same hour yesterday, same hour last week;
+                               # lags shorter than horizon_hours are dropped automatically
+  # Calendar model inputs. "month" is built but not used: in the Mar-May scope the test
+  # month (May) never appears in training. Add it back for a full-year scope.
+  calendar: ["hour", "day_of_week", "is_weekend", "is_holiday"]
+  # Zones left out of modelling (team decision 2026-10-27). Kept in the occupancy table and T5 charts.
+  # Kensington: 1 bay. East Melbourne: 86 of 133 bays only start reporting in May 2019.
+  exclude_areas: ["Kensington", "East Melbourne"]
+  input: "data/shared/occupancy.parquet"      # T3 output (committed, small)
+  output: "data/processed/features.parquet"   # git-ignored
+  dictionary: "reports/data_dictionary.md"
+  # Victorian public holidays 2019 (business.vic.gov.au / officeholidays.com)
+  holidays: ["2019-01-01", "2019-01-28", "2019-03-11", "2019-04-19", "2019-04-20",
+             "2019-04-21", "2019-04-22", "2019-04-25", "2019-06-10", "2019-09-27",
+             "2019-11-05", "2019-12-25", "2019-12-26"]
+
+split:                         # FR-6 (T7): train < train_end <= validation < val_end <= test
+  train_end: "2019-05-01"      # train: Mar 1 - Apr 30 (first week has no lag_168h)
+  val_end: "2019-05-16"        # validation: May 1 - 15; test: May 16 - 31
+
 seed: 42

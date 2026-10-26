@@ -2,6 +2,21 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 — Ezekiel: T6 features + T7 split and baselines
+- Branch `ezekiel/T6-T7-features-split` (PR open). Built and tested on a synthetic occupancy grid in the agreed T3→T6 format (`tests/synthetic.py`), because `data/shared/occupancy.parquet` doesn't exist yet. 42 tests pass (20 new).
+- `python -m src.features`: reads `features.input` (default `data/shared/occupancy.parquet`) and writes `data/processed/features.parquet` + `reports/data_dictionary.md`. Features: `hour, day_of_week, is_weekend, is_holiday, month, zone_id, occ_lag_1h, occ_lag_24h, occ_lag_168h`.
+  - `features.horizon_hours` (default 1) removes lags shorter than the horizon; `occ_lag_168h` is always built because the FR-7 baseline needs it.
+  - Lags are row shifts per zone, so **T3 must deliver a complete regular grid** (every zone, every window, no duplicates). `build_features` raises an error otherwise.
+  - A NaN `occupancy_rate` (low coverage) gives NaN lags downstream; nothing is filled in.
+  - `bays_observed` and `coverage` are not model features (only known after the window).
+  - `features.exclude_areas: ["Kensington", "East Melbourne"]` (team decision): excluded before zone coding, so `zone_id` covers the 34 modelled zones. They stay in `occupancy.parquet` for T5.
+- `python -m src.baselines`: time split from config `split` (train Mar 1–Apr 30, validation May 1–15, test May 16–31), prints the split log, and writes `reports/baselines.md` with RMSE/MAE of both baselines. Rows with a missing target or lag are excluded from every set (and counted), so models and baselines use the same rows.
+- `config.yaml`: new `features` (horizon, lags, Victorian 2019 public holidays) and `split` sections. All holidays in scope (Mar 11, Apr 19–22, Apr 25) fall in training.
+- Paper: IV-C "Feature engineering (FR-5)" paragraph + Table III, and IV-D split + baselines. I left the IV-C TODO line for your FR-2/3/4 text above my paragraph.
+- For Jose (T3): `python -m src.features` and `python -m src.baselines` already run on your `occupancy.parquet` from #5. Real baselines with the two zones excluded (34 zones; test 12,944 rows): training mean RMSE 22.69 / MAE 19.46, training mean per zone and hour RMSE 12.01 / MAE 8.99, **same hour last week RMSE 9.68 / MAE 6.85**. That's the bar for T8. Committed `reports/baselines.md` and `reports/data_dictionary.md`.
+- After Jose's review of #6: `month` is no longer a model input (`features.calendar`), because training has only Mar–Apr and validation/test are all May. It's still built for EDA. Added the per-zone-and-hour training-mean baseline (his suggestion 3).
+- Next (Ezekiel): T8 training once the real table exists; T5 EDA on the same table.
+
 ## 2026-10-27 (night) — Jose: T3 occupancy
 - T3 done on `jose/T3-occupancy`: `python -m src.occupancy` (12 s, low memory, chunked) reads `clean.parquet` and writes **`data/shared/occupancy.parquet`** (committed, 2.1 MB) and `reports/occupancy_summary.md`. Columns exactly as in the interface in `TASKS.md`.
 - Table: 79,488 rows = 36 zones × 2,208 hourly windows (2019-03-01 00:00 to 2019-05-31 23:00), no duplicates. 75,556 rows (95.1%) have a rate; 3,932 are NaN (coverage < 0.5). Mean rate 53.4%, median 54.1%. `window_start` is naive local time; the 2019-04-07 02:00 DST window is one row computed normally.
