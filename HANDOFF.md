@@ -9,10 +9,11 @@ Newest first. One entry per work session: date, who, what changed, what the othe
   - Lags are row shifts per zone, so **T3 must deliver a complete regular grid** (every zone, every window, no duplicates). `build_features` raises an error otherwise.
   - A NaN `occupancy_rate` (low coverage) gives NaN lags downstream; nothing is filled in.
   - `bays_observed` and `coverage` are not model features (only known after the window).
+  - `features.exclude_areas: ["Kensington", "East Melbourne"]` (team decision): excluded before zone coding, so `zone_id` covers the 34 modelled zones. They stay in `occupancy.parquet` for T5.
 - `python -m src.baselines`: time split from config `split` (train Mar 1–Apr 30, validation May 1–15, test May 16–31), prints the split log, and writes `reports/baselines.md` with RMSE/MAE of both baselines. Rows with a missing target or lag are excluded from every set (and counted), so models and baselines use the same rows.
 - `config.yaml`: new `features` (horizon, lags, Victorian 2019 public holidays) and `split` sections. All holidays in scope (Mar 11, Apr 19–22, Apr 25) fall in training.
 - Paper: IV-C "Feature engineering (FR-5)" paragraph + Table III, and IV-D split + baselines. I left the IV-C TODO line for your FR-2/3/4 text above my paragraph.
-- For Jose (T3): when `occupancy.parquet` is committed, check `python -m src.features` runs on it. If coverage is low overnight, many rows will drop (a missing lag removes the row); `reports/baselines.md` shows how many.
+- For Jose (T3): `python -m src.features` and `python -m src.baselines` already run on your `occupancy.parquet` from #5. Real baselines with the two zones excluded (34 zones; test 12,944 rows): training mean RMSE 22.69 / MAE 19.46, **same hour last week RMSE 9.68 / MAE 6.85**. That's the bar for T8.
 - Next (Ezekiel): T8 training once the real table exists; T5 EDA on the same table.
 
 ## 2026-10-27 (later) — Jose: T2 steps 1–2

@@ -95,3 +95,13 @@ def test_data_dictionary_lists_every_column():
     for c in df.columns:
         assert f"| `{c}` |" in md
     assert "| 0 | All |" in md
+
+
+def test_exclude_areas_removes_zones_before_coding():
+    c = cfg()["features"] | {"exclude_areas": ["Mint"]}
+    df = build_features(occupancy_grid(), c)
+    assert set(df.AreaName) == {"All", "Banks"}
+    assert dict(zip(df.AreaName, df.zone_id)) == {"All": 0, "Banks": 1}
+    assert "Zones excluded from modelling (config `features.exclude_areas`): Mint" in data_dictionary(df, c)
+    with pytest.raises(ValueError, match="not found"):
+        build_features(occupancy_grid(), cfg()["features"] | {"exclude_areas": ["Atlantis"]})

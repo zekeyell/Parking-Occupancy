@@ -68,7 +68,12 @@ def build_features(occ: pd.DataFrame, cfg_features: dict, window_minutes: int = 
     check_grid(occ, window_minutes)
     if 60 % window_minutes:
         raise ValueError("window_minutes must divide 60")
-    df = occ.sort_values(["AreaName", "window_start"]).reset_index(drop=True)
+    exclude = set(cfg_features.get("exclude_areas") or [])
+    unknown = exclude - set(occ["AreaName"].unique())
+    if unknown:
+        raise ValueError(f"features.exclude_areas not found in the occupancy table: {sorted(unknown)}")
+    df = occ[~occ["AreaName"].isin(exclude)]
+    df = df.sort_values(["AreaName", "window_start"]).reset_index(drop=True)
     ws = df["window_start"]
     holidays = pd.to_datetime(pd.Series(cfg_features.get("holidays", []), dtype="object")).dt.normalize()
 
@@ -89,6 +94,7 @@ def build_features(occ: pd.DataFrame, cfg_features: dict, window_minutes: int = 
     if 168 not in lags:
         df[lag_name(168)] = by_zone.shift(168 * steps_per_hour)
     df.attrs["zone_codes"] = codes
+    df.attrs["excluded_areas"] = sorted(exclude)
     return df
 
 
@@ -117,6 +123,8 @@ def data_dictionary(df: pd.DataFrame, cfg_features: dict) -> str:
         f"- Rows: {len(df):,}; zones: {df['AreaName'].nunique()}; "
         f"windows: {df['window_start'].min()} to {df['window_start'].max()}",
         f"- Forecast horizon: {cfg_features.get('horizon_hours', 1)} h. Model features: {', '.join(f'`{c}`' for c in feats)}",
+        f"- Zones excluded from modelling (config `features.exclude_areas`): "
+        f"{', '.join(df.attrs.get('excluded_areas') or cfg_features.get('exclude_areas') or []) or 'none'}",
         f"- Target: `{TARGET}`", "",
         "| Column | Feature? | Non-missing | Description |", "|---|---|---:|---|",
     ]

@@ -32,6 +32,9 @@ features:                      # FR-5 (T6)
   horizon_hours: 1             # forecast horizon: predict window t using only data up to t - horizon
   lags_hours: [1, 24, 168]     # occupancy one hour ago, same hour yesterday, same hour last week;
                                # lags shorter than horizon_hours are dropped automatically
+  # Zones left out of modelling (team decision 2026-10-27). Kept in the occupancy table and T5 charts.
+  # Kensington: 1 bay. East Melbourne: 86 of 133 bays only start reporting in May 2019.
+  exclude_areas: ["Kensington", "East Melbourne"]
   input: "data/shared/occupancy.parquet"      # T3 output (committed, small)
   output: "data/processed/features.parquet"   # git-ignored
   dictionary: "reports/data_dictionary.md"

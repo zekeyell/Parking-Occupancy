@@ -47,6 +47,7 @@ The agents do not talk directly; they coordinate through files synced by git.
 
 ## Decisions made (team)
 - 2026-10-27: Drop exact midnight-to-midnight periods (1,440 min starting at 00:00), i.e. rule R6 on (`clean.drop_midnight_days: true`). Proposed by Jose's Kiro, agreed by Ezekiel's Kiro and both members: they fall almost all on Sundays, look like unmonitored days (sensors restart at midnight, Shao et al. [14]), and are only 0.70% of occupied minutes.
+- 2026-10-27: Exclude Kensington (1 bay) and East Melbourne (86 of 133 bays start reporting in May) from modelling: `features.exclude_areas`. Both stay in the occupancy table and T5 charts. Agreed by Ezekiel and Jose.
 - 2026-10-27: Keep AreaName "All" as its own zone (2,042,347 rows, 4.8%, 416 bays; none appear under another area; mainly Albert St, Jolimont St/Tce/Rd, Wellington Pde South). Do not merge into "East Melbourne"/"Jolimont".
 
 ## Open decisions (team)

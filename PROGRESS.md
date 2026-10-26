@@ -59,6 +59,8 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - (Ezekiel) T10: updated paper Table I and section IV-B, steering facts and a correction note in `reports/schema_summary.md` with Jose's whole-file profile (max duration 468,273 min, 11,729 periods of 999+ min, 21,046 zero-length, durations always match timestamps, "All" = 4.8% of records).
 - Decision (Ezekiel and Jose): keep AreaName "All" as its own zone (416 bays that never appear under another area).
 - (Ezekiel) T6/T7: `src/features.py` (FR-5: calendar, holiday, zone and lag features with a configurable forecast horizon, plus a generated data dictionary), `src/split.py` (FR-6: train Mar 1–Apr 30, validation May 1–15, test May 16–31, order checks) and `src/baselines.py` (FR-7: training mean and same hour last week, RMSE/MAE). 20 new tests on a synthetic occupancy grid; 42 tests pass. Paper IV-C feature paragraph + Table III and IV-D split/baselines drafted.
+- Decision (Ezekiel and Jose): exclude Kensington and East Melbourne from modelling (`features.exclude_areas`). On the real T3 table (34 zones), same-hour-last-week baseline: test RMSE 9.68, MAE 6.85 percentage points; training-mean baseline: RMSE 22.69, MAE 19.46.
+- (Ezekiel) Reviewed and approved Jose's T3 (PR #5); occupancy math independently checked against a brute-force recount (0 mismatches at 60 and 30 min).
 
 ## Open questions / decisions needed
 
