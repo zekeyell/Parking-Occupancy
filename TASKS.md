@@ -9,7 +9,7 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T1 | Jose's machine setup (see below) | Jose | `config.local.yaml` (local only) | – | done |
 | T2 | FR-2 cleaning + FR-3 scope, cache dev subset as Parquet | Jose (from Ezekiel) | `src/clean.py`, `tests/test_clean.py` | T0 | in progress (handover, see below) |
 | T3 | FR-4 occupancy rate per zone and window | Jose (from Ezekiel) | `src/occupancy.py`, `tests/test_occupancy.py` | T2 | todo |
-| T4 | Paper III: Review of Related Literature (5–8 journal/conference studies) | Ezekiel (from Jose) | `paper/paper.md` section III, References | – | todo |
+| T4 | Paper III: Review of Related Literature (5–8 journal/conference studies) | Ezekiel (from Jose) | `paper/paper.md` section III, References | – | review (PR open) |
 | T5 | EDA plots on the dev subset (occupancy by hour, weekday, area) | Ezekiel (from Jose) | `src/eda.py` or `notebooks/`, `reports/figures/` | T3 | todo |
 | T6 | FR-5 features | Ezekiel (from Jose) | `src/features.py`, `tests/test_features.py` | T3 (can start on synthetic data) | todo |
 | T7 | FR-6 time-based split + FR-7 baselines | Ezekiel (from Jose) | `src/split.py`, `src/baselines.py`, tests | T6 | todo |

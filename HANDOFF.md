@@ -2,6 +2,12 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 — Ezekiel (T4)
+- T4 drafted on branch `ezekiel/T4-rrl` (stacked on `ezekiel/T2-clean`, so merge PR #2 first): paper section III with five parts (cost of cruising, ML for occupancy prediction, Melbourne-data studies, time-ordered evaluation, synthesis + Table II) and references [6]–[16]. Every reference was checked against Crossref / Semantic Scholar metadata (authors, venue, volume, pages, DOI).
+- Section I now cites Shoup [6] for the cruising claim.
+- For Jose (T2): Shao et al. [14] (same Melbourne dataset, 2017 edition) report that sensors record occupied and unoccupied periods and restart recording at midnight. So many periods are cut at 00:00 by the sensor, not by the vehicle (consistent with the full-day 00:00→00:00 rows seen in the sample). Keep this in mind when deciding rules for long periods and when checking overlaps/gaps per bay: a car parked across midnight probably appears as two periods.
+- Next (Ezekiel): T6 features and T7 split + baselines on synthetic data until T3's table exists.
+
 ## 2026-10-27 — Ezekiel
 - Reviewed Jose's PR #1 (T1): docs-only, looks good.
 - Task swap agreed: Jose takes T2 (clean + scope) and T3 (occupancy) because they process the raw 42M-row file and his laptop has 16 GB RAM (Ezekiel's has 5.8 GB). Ezekiel takes T4 (literature), T5 (EDA), T6 (features), T7 (split + baselines), plus T10 (fix the FR-1 duration findings).
