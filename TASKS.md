@@ -7,14 +7,14 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 |---|---|---|---|---|---|
 | T0 | Project setup, FR-1 load and inspect, schema summary | Ezekiel | `src/load.py`, `tests/test_load.py`, `reports/schema_summary.md` | – | done |
 | T1 | Jose's machine setup (see below) | Jose | `config.local.yaml` (local only) | – | done |
-| T2 | FR-2 cleaning + FR-3 scope, cache dev subset as Parquet | Jose (from Ezekiel) | `src/clean.py`, `tests/test_clean.py` | T0 | in progress (handover, see below) |
+| T2 | FR-2 cleaning + FR-3 scope, cache dev subset as Parquet | Jose (from Ezekiel) | `src/clean.py`, `tests/test_clean.py` | T0 | review (PR #4) |
 | T3 | FR-4 occupancy rate per zone and window | Jose (from Ezekiel) | `src/occupancy.py`, `tests/test_occupancy.py` | T2 | todo |
 | T4 | Paper III: Review of Related Literature (5–8 journal/conference studies) | Ezekiel (from Jose) | `paper/paper.md` section III, References | – | review (PR open) |
 | T5 | EDA plots on the dev subset (occupancy by hour, weekday, area) | Ezekiel (from Jose) | `src/eda.py` or `notebooks/`, `reports/figures/` | T3 | todo |
 | T6 | FR-5 features | Ezekiel (from Jose) | `src/features.py`, `tests/test_features.py` | T3 (can start on synthetic data) | todo |
 | T7 | FR-6 time-based split + FR-7 baselines | Ezekiel (from Jose) | `src/split.py`, `src/baselines.py`, tests | T6 | todo |
-| T8 | FR-8 train RF and GB | TBD | `src/train.py` | T7 | proposed |
-| T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | TBD | `src/evaluate.py` | T8 | proposed |
+| T8 | FR-8 train RF and GB | Ezekiel | `src/train.py` | T7 | todo |
+| T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | Jose | `src/evaluate.py` | T8 | todo |
 | T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | review (PR #3) |
 
 Swap agreed 2026-10-27: Jose's laptop (16 GB RAM) runs the heavy raw-data stages T2–T3; Ezekiel's (5.8 GB) takes the light ones. After T3 the data is a small table (~80k rows for Mar–May), so T5–T9 run fine on either machine.
@@ -47,6 +47,10 @@ Not done:
 6. Quick check: set `inspect.max_rows: 100000` in `config.local.yaml`, run `python -m src.load`, confirm it prints a summary. Do not commit the regenerated report.
 7. Mark T1 `done` and accept or change the proposed tasks, then add a `HANDOFF.md` entry.
 
-## Interface contract between T3 and T6 (to agree before T6 starts)
-Proposed FR-4 output: one row per (AreaName, window_start) with columns
-`AreaName, window_start, occupied_minutes, monitored_bay_minutes, occupancy_rate` (rate in 0–100).
+## Interface contract between T3 and T6 (agreed 2026-10-27 in PR #4)
+FR-4 output `data/shared/occupancy.parquet` (committed, small): one row per (AreaName, window_start) for every window in the scope (complete grid), with columns
+`AreaName, window_start, occupied_minutes, monitored_bay_minutes, occupancy_rate, bays_observed, bays_in_area, coverage`.
+- `monitored_bay_minutes`: minutes of all cleaned periods (VehiclePresent true or false) clipped to the window; `occupied_minutes`: same for VehiclePresent = true. Gaps count as not monitored.
+- `bays_observed`: distinct bays with any coverage in the window; `bays_in_area`: distinct bays seen in the zone over the whole scope.
+- `coverage = monitored_bay_minutes / (bays_in_area × window_minutes)`; `occupancy_rate` (0–100) is NaN when `coverage < occupancy.min_coverage` (default 0.5). Raw minutes are always filled.
+- Window 60 min (`occupancy.window_minutes`). The repeated DST hour (2019-04-07 02:00) is computed normally.

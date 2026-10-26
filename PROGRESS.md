@@ -51,6 +51,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 ### 2026-10-27
 - (Jose) T1 setup done on Jose's machine: cloned repo, `.venv` (Python 3.14.7), dependencies installed, 5 tests pass, dataset zip configured in `config.local.yaml`, `src.load` sample run (100k rows) works.
 - (Jose) Accepted tasks T4 (literature review), T5 (EDA), T6 (FR-5 features), T7 (FR-6 split + FR-7 baselines).
+- (Jose) T2: full-file extract (415 s) and profile (`reports/clean_profile.md`): DurationMinutes max 468,273 min, 999 is not a cap, "All" has 416 bays that never appear under a real area. Cleaning rules R1–R9 decided and implemented (`python -m src.clean clean`): Mar–May scope 10,117,066 → 10,087,808 rows, overlaps per bay trimmed (incl. the repeated DST hour on 2019-04-07). Summary in `reports/clean_summary.md`; 21 tests pass.
 - (Ezekiel) Started T2: `src/clean.py` extracts the March–May 2019 scope from the zip into Parquet and profiles the whole file; 5 new tests (10 total pass).
 - (Ezekiel) Found that durations of 1,000+ minutes are written with a comma ("1,440"), which FR-1 had read as missing. The FR-1 "max 999 / cap" finding was wrong; fixed the parser, corrected the paper text, figures to be finalized from the T2 profile (T10).
 - Task swap: Jose takes T2–T3 (raw-data heavy, his laptop has 16 GB RAM); Ezekiel takes T4–T7 and T10.
