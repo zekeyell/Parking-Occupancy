@@ -99,11 +99,11 @@ TABLE I. DATA UNDERSTANDING SUMMARY (FR-1)
 | Missing Sign / SignPlateID | 15,022,691 (35.2%) |
 | Missing AreaName | 18,229 (0.04%) |
 | DepartureTime earlier than ArrivalTime | 166 |
-| Negative DurationMinutes | 31 (min −894) |
-| Maximum DurationMinutes | 999 |
+| Negative DurationMinutes | 31 (min −894) [to be re-verified, T10] |
+| Maximum DurationMinutes | ≥ 1,440 [to be finalized, T10] |
 | Exact duplicate records | ≥ 333 |
 
-Two findings shape the data preparation. First, nearly half of the records have VehiclePresent = false, which shows that each record is a status period of a bay, occupied or vacant, rather than a vehicle stay. Only occupied periods contribute to occupied minutes, while both kinds show that a bay was being monitored. Second, the small number of reversed or negative durations, the maximum of exactly 999 minutes (suggesting a cap in the source system), and an area named "All" require handling in the cleaning stage.
+Two findings shape the data preparation. First, nearly half of the records have VehiclePresent = false, which shows that each record is a status period of a bay, occupied or vacant, rather than a vehicle stay. Only occupied periods contribute to occupied minutes, while both kinds show that a bay was being monitored. Second, a small number of reversed or negative durations, status periods lasting up to a full day (1,440 minutes), and an area named "All" require handling in the cleaning stage. Durations of 1,000 minutes or more are written with a thousands separator (e.g. "1,440") and must be parsed accordingly.
 
 ### C. Data Preparation
 [TODO: FR-2 cleaning (timestamps, invalid durations, duplicates, clipping), FR-3 scope selection, FR-4 occupancy computation with boundary splitting, FR-5 features.]

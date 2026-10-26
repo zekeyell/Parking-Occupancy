@@ -7,14 +7,36 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 |---|---|---|---|---|---|
 | T0 | Project setup, FR-1 load and inspect, schema summary | Ezekiel | `src/load.py`, `tests/test_load.py`, `reports/schema_summary.md` | – | done |
 | T1 | Jose's machine setup (see below) | Jose | `config.local.yaml` (local only) | – | done |
-| T2 | FR-2 cleaning + FR-3 scope, cache dev subset as Parquet | Ezekiel | `src/clean.py`, `tests/test_clean.py` | T0 | todo |
-| T3 | FR-4 occupancy rate per zone and window | Ezekiel | `src/occupancy.py`, `tests/test_occupancy.py` | T2 | todo |
-| T4 | Paper III: Review of Related Literature (5–8 journal/conference studies) | Jose | `paper/paper.md` section III, References | – | todo |
-| T5 | EDA plots on the dev subset (occupancy by hour, weekday, area) | Jose | `src/eda.py` or `notebooks/`, `reports/figures/` | T3 | todo |
-| T6 | FR-5 features | Jose | `src/features.py`, `tests/test_features.py` | T3 | todo |
-| T7 | FR-6 time-based split + FR-7 baselines | Jose | `src/split.py`, `src/baselines.py`, tests | T6 | todo |
+| T2 | FR-2 cleaning + FR-3 scope, cache dev subset as Parquet | Jose (from Ezekiel) | `src/clean.py`, `tests/test_clean.py` | T0 | in progress (handover, see below) |
+| T3 | FR-4 occupancy rate per zone and window | Jose (from Ezekiel) | `src/occupancy.py`, `tests/test_occupancy.py` | T2 | todo |
+| T4 | Paper III: Review of Related Literature (5–8 journal/conference studies) | Ezekiel (from Jose) | `paper/paper.md` section III, References | – | todo |
+| T5 | EDA plots on the dev subset (occupancy by hour, weekday, area) | Ezekiel (from Jose) | `src/eda.py` or `notebooks/`, `reports/figures/` | T3 | todo |
+| T6 | FR-5 features | Ezekiel (from Jose) | `src/features.py`, `tests/test_features.py` | T3 (can start on synthetic data) | todo |
+| T7 | FR-6 time-based split + FR-7 baselines | Ezekiel (from Jose) | `src/split.py`, `src/baselines.py`, tests | T6 | todo |
 | T8 | FR-8 train RF and GB | TBD | `src/train.py` | T7 | proposed |
 | T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | TBD | `src/evaluate.py` | T8 | proposed |
+| T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | todo |
+
+Swap agreed 2026-10-27: Jose's laptop (16 GB RAM) runs the heavy raw-data stages T2–T3; Ezekiel's (5.8 GB) takes the light ones. After T3 the data is a small table (~80k rows for Mar–May), so T5–T9 run fine on either machine.
+
+## T2 handover (Ezekiel → Jose)
+Branch: `ezekiel/T2-clean` (PR open). Continue on it or branch from it as `jose/T2-clean`.
+Done:
+- `src/clean.py extract`: streams the zip in 250k-row chunks (low memory), keeps 11 columns with compact dtypes, keeps periods that overlap `scope.start`..`scope.end` (and `scope.areas` if set), writes `data/processed/scope_raw.parquet`, and profiles the whole file into `reports/clean_profile.md`.
+- Found and fixed: `DurationMinutes` >= 1000 is written with a thousands separator (`"1,440"`). FR-1 read these as missing, so "max 999 / cap" in FR-1 is wrong. `parse_duration()` in `src/load.py` fixes it. In a 200k-row sample: max 1,440, 85 such rows, and DurationMinutes matches the timestamp difference within 1 minute for every row.
+- Rows are not sorted by time in the raw file.
+- Tests: `tests/test_clean.py` (5 tests). All 10 tests pass.
+Not done:
+1. Run `python -m src.clean extract` on the full file (~12–15 min) and commit `reports/clean_profile.md` (not the Parquet).
+2. Read the profile and decide the cleaning rules (write them in HANDOFF.md):
+   - reversed / negative periods: drop;
+   - exact duplicates (now including cross-chunk, do it on the Parquet): drop;
+   - zero-length periods: probably drop (no minutes);
+   - long periods (up to 1,440 min, many exactly midnight to midnight): check whether day-long `VehiclePresent=true` periods are real or sensor faults; consider a cap;
+   - `AreaName` null and `"All"`: profile shows whether "All" bays also appear under a real area (then remap) or not (then drop or keep as own zone);
+   - overlapping periods for the same bay (check on the Parquet: sort by BayId, ArrivalTime): decide merge/trim, since it affects the occupancy denominator.
+3. Add a `clean` command that applies the rules to `scope_raw.parquet` and writes `data/processed/clean.parquet`, with tests per rule.
+4. Then T3 (FR-4); confirm the T3→T6 interface below with Ezekiel.
 
 ## T1 details: Jose's setup
 1. Install Python 3.14 and git. Accept the GitHub invite to `zekeyell/Parking-Occupancy`.

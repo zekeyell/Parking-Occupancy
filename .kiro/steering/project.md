@@ -23,6 +23,7 @@ The agents do not talk directly; they coordinate through files synced by git.
 - `PROGRESS.md`: progress report with a dated log entry per session (name who did it).
 
 ## Environment
+- Machines: Ezekiel's laptop has 5.8 GB RAM, Jose's 16 GB. Raw-file stages (T2, T3) run on Jose's; keep all code chunked/streaming so it also works on 6 GB.
 - Python 3.14 in `.venv`; deps pinned in `requirements.txt`. Tests: `.\.venv\Scripts\python.exe -m pytest`.
 - Config: shared `config.yaml` plus a git-ignored `config.local.yaml` per machine (copy `config.local.example.yaml`). `load_config()` merges them. Put your dataset path in `config.local.yaml`, never in `config.yaml`.
 - Dataset is NOT in git (too big). Each member downloads the zip (~717 MB) from https://data.melbourne.vic.gov.au/explore/dataset/on-street-car-parking-sensor-data-2019/information . Do not unzip; `src/load.py` streams the CSV from the zip (one CSV + `__MACOSX` junk entry, UTF-8 BOM).
@@ -37,7 +38,9 @@ The agents do not talk directly; they coordinate through files synced by git.
 - 42,672,743 rows, 20 columns, 2019-01-01 to 2019-12-31. Time format `%m/%d/%Y %I:%M:%S %p`, naive Melbourne local time.
 - 5,013 bays (BayId = StreetMarker), 6,665 DeviceIds, 37 AreaNames (incl. "All"), 123 streets.
 - Rows are bay status periods: VehiclePresent true 52.9% / false 47.1%. Occupied minutes = minutes with VehiclePresent = true.
-- Issues for cleaning: 166 rows departure < arrival; 31 negative durations (min −894); max duration exactly 999 (cap?); ≥333 exact duplicates; AreaName null 18,229; Sign/SignPlateID null 35%.
+- Issues for cleaning: 166 rows departure < arrival; 31 negative durations (min −894); ≥333 exact duplicates; AreaName null 18,229; Sign/SignPlateID null 35%.
+- CORRECTION (2026-10-27): `DurationMinutes` >= 1000 is formatted with a thousands separator ("1,440"); FR-1 parsed those as missing, so its "max 999 (cap?)" is wrong. Real max is at least 1,440. Always parse with `src.load.parse_duration()`. Corrected numbers come from `reports/clean_profile.md` (T2).
+- Raw rows are not sorted by time.
 - Full summary: `reports/schema_summary.md`.
 
 ## Open decisions (team)

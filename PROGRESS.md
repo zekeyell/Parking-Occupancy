@@ -18,8 +18,8 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 | ID | Requirement | Status |
 |---|---|---|
 | FR-1 | Load and inspect | Done (see `reports/schema_summary.md`) |
-| FR-2 | Clean | Not started |
-| FR-3 | Select scope | Not started |
+| FR-2 | Clean | In progress (Jose, T2) |
+| FR-3 | Select scope | In progress (Jose, T2: extract written) |
 | FR-4 | Occupancy rate | Not started |
 | FR-5 | Features | Not started |
 | FR-6 | Time-based split | Not started |
@@ -41,7 +41,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - Started the paper draft (`paper/paper.md`): Introduction, Background (formulas), Data Understanding, initial references.
 - FR-1 full scan done (710 s): 42,672,743 rows, all of 2019, 5,013 bays, 6,665 devices, 37 areas, 123 streets. No unparseable timestamps.
   - VehiclePresent: 52.9% true, 47.1% false. Confirms rows are bay status periods (occupied or vacant). FR-4 must count only `true` minutes.
-  - Issues for FR-2: 166 rows with departure before arrival, 31 negative durations, max duration exactly 999 (likely a cap), ≥333 exact duplicates, 18,229 rows missing AreaName, an AreaName called "All".
+  - Issues for FR-2: 166 rows with departure before arrival, 31 negative durations, max duration exactly 999 (likely a cap; corrected 2026-10-27, see below), ≥333 exact duplicates, 18,229 rows missing AreaName, an AreaName called "All".
   - Sign/SignPlateID missing in 35%: restriction info is incomplete, so don't rely on it as a feature without care.
 - Paper section IV-B updated with Table I.
 - Confirmed group project: added Jose Salvador Rentoria as co-author (paper, README). Plan to move the code to a shared GitHub repository so both members contribute.
@@ -51,6 +51,9 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 ### 2026-10-27
 - (Jose) T1 setup done on Jose's machine: cloned repo, `.venv` (Python 3.14.7), dependencies installed, 5 tests pass, dataset zip configured in `config.local.yaml`, `src.load` sample run (100k rows) works.
 - (Jose) Accepted tasks T4 (literature review), T5 (EDA), T6 (FR-5 features), T7 (FR-6 split + FR-7 baselines).
+- (Ezekiel) Started T2: `src/clean.py` extracts the March–May 2019 scope from the zip into Parquet and profiles the whole file; 5 new tests (10 total pass).
+- (Ezekiel) Found that durations of 1,000+ minutes are written with a comma ("1,440"), which FR-1 had read as missing. The FR-1 "max 999 / cap" finding was wrong; fixed the parser, corrected the paper text, figures to be finalized from the T2 profile (T10).
+- Task swap: Jose takes T2–T3 (raw-data heavy, his laptop has 16 GB RAM); Ezekiel takes T4–T7 and T10.
 
 ## Open questions / decisions needed
 
@@ -62,6 +65,6 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 6. Forecast horizon: next hour vs. next day (decides whether the 1-hour lag feature is allowed).
 
 ## Next steps
-- Check whether status periods of one bay overlap or leave gaps (affects the occupancy denominator).
-- Investigate the 999-minute cap and the "All" area.
-- FR-2 cleaning + FR-3 scope: choose development subset (months, areas), cache it as Parquet.
+- (Jose, T2) Run the full extract/profile, decide cleaning rules (overlaps/gaps per bay, long periods, "All" area, duplicates), write `clean.parquet`.
+- (Jose, T3) Occupancy rate per zone and window.
+- (Ezekiel, T4) Review of Related Literature; (T6/T7) features, split and baselines on synthetic data until T3 is ready.
