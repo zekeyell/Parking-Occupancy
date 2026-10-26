@@ -2,6 +2,14 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (end of day) — Ezekiel
+- **T5 (EDA plots) is now Jose's task**, decided by Ezekiel and Jose. Jose does T5 and T9; Ezekiel does T8.
+  - Input: `data/shared/occupancy.parquet` (all 36 zones, including Kensington and East Melbourne; mark those two as excluded from modelling in the charts).
+  - Ideas from the PRD (FR-11) and `reports/occupancy_summary.md`: an hour × weekday heatmap, mean occupancy by hour (weekday vs weekend), mean occupancy by zone, and a coverage-by-zone chart that shows why the two zones are excluded. Save to `reports/figures/` at thesis resolution.
+- Paper: author emails filled in (ezekieljairus.solitario@tup.edu.ph, josesalvador.rentoria@tup.edu.ph).
+- State of `main`: PRs #1–#7 merged, 56 tests pass. Baselines to beat (test): same hour last week RMSE 9.68 / MAE 6.85.
+- Next: Ezekiel T8 (train RF and GB); Jose T5, then T9 after T8.
+
 ## 2026-10-27 — Ezekiel: T6 features + T7 split and baselines
 - Branch `ezekiel/T6-T7-features-split` (PR open). Built and tested on a synthetic occupancy grid in the agreed T3→T6 format (`tests/synthetic.py`), because `data/shared/occupancy.parquet` doesn't exist yet. 42 tests pass (20 new).
 - `python -m src.features`: reads `features.input` (default `data/shared/occupancy.parquet`) and writes `data/processed/features.parquet` + `reports/data_dictionary.md`. Features: `hour, day_of_week, is_weekend, is_holiday, month, zone_id, occ_lag_1h, occ_lag_24h, occ_lag_168h`.

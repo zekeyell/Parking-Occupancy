@@ -7,13 +7,13 @@ Ezekiel Jairus Solitario
 College of Science – BSCS 3A
 Technological University of the Philippines – Manila
 Manila, Philippines
-[email]@tup.edu.ph
+ezekieljairus.solitario@tup.edu.ph
 
 Jose Salvador Rentoria
 College of Science – BSCS 3A
 Technological University of the Philippines – Manila
 Manila, Philippines
-[email]@tup.edu.ph
+josesalvador.rentoria@tup.edu.ph
 
 ---
 
