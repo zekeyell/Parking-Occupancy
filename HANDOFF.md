@@ -2,6 +2,18 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (night) — Jose: T3 occupancy
+- T3 done on `jose/T3-occupancy`: `python -m src.occupancy` (12 s, low memory, chunked) reads `clean.parquet` and writes **`data/shared/occupancy.parquet`** (committed, 2.1 MB) and `reports/occupancy_summary.md`. Columns exactly as in the interface in `TASKS.md`.
+- Table: 79,488 rows = 36 zones × 2,208 hourly windows (2019-03-01 00:00 to 2019-05-31 23:00), no duplicates. 75,556 rows (95.1%) have a rate; 3,932 are NaN (coverage < 0.5). Mean rate 53.4%, median 54.1%. `window_start` is naive local time; the 2019-04-07 02:00 DST window is one row computed normally.
+- Patterns (for T5): weekday daytime peak 11:00–14:00 (~73%), evening peak 19:00–20:00 (~70–72%), low at 04:00 (~28%). Sunday daytime is higher than weekdays (~82% at 13:00 vs 73%), Mon/Tue lowest. Victoria Market (33%) and Queensberry (39%) lowest; Markilles (68%), Chinatown (65%) highest.
+- Coverage warnings for T5–T7:
+  - **Kensington** has 1 bay and rate only 28% of the time; **suggest excluding it** from modelling (a single bay's 0/100% is noise).
+  - **East Melbourne**: 86 of its 133 bays only start reporting in May, so coverage is ~0.33 until 2019-05-06 and ~0.9 after; rate is NaN for 74% of rows. Its rates before May come from 47 bays. Consider excluding it or using `bays_observed` as a feature/filter; the NaN rule already removes the low-coverage part.
+  - Other zones: median coverage 0.76–1.00, rate present in 94–100% of rows.
+- Night hours have the same coverage as day (median 0.89), so all 24 hours are usable.
+- Tests: `tests/test_occupancy.py`, 11 tests (PRD 15/60 = 25%, boundary split, multi-window, boundary end, clipping open-ended periods, gaps not vacant, 0–100 bound, complete grid + NaN threshold, bays counts, 30-min windows, chunking invariance, interface columns). All 33 pass.
+- Next (Jose): paper IV-C cleaning + FR-3/FR-4 text; T9 after T8.
+
 ## 2026-10-27 (later) — Jose: T2 steps 1–2
 - Step 1 done: full-file `python -m src.clean extract` (415 s). `reports/clean_profile.md` written; `data/processed/scope_raw.parquet` = 10,117,066 rows (Mar–May 2019), 4,371 bays, 2.2 GB in memory.
 - Whole-file corrections for T10: DurationMinutes max 468,273 (not 999); 11,711 values >= 1000; 999 is an ordinary value (21 rows); DurationMinutes matches the timestamp difference within 1 min for every row; 21,046 zero-length periods; "All" = 2,042,347 rows, 416 bays, none of them ever under a real area; no bay has more than one AreaName.
