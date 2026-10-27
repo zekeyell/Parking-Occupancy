@@ -6,7 +6,7 @@ Newest first. One entry per work session: date, who, what changed, what the othe
 - Read our professor's reference book, Maheshwari, *Data Analytics Made Accessible* (2020), and tied the paper to it on branch `ezekiel/T14-textbook` (stacked on #11). New reference [17]. Cited for: CRISP-DM's six phases (IV intro), why RMSE/MAE instead of accuracy/confusion matrix (II-D), privacy note (IV-B), "prep takes 60–80% of the effort" (IV-C), a paragraph mapping R1–R9 to the book's cleaning checklist (IV-C2), our 63/18/19 split vs. the book's 60/20/20 and why no k-fold (IV-D), `max_depth`/`min_samples_leaf` as pre-pruning (IV-D).
 - The book has no Random Forest, Gradient Boosting, RMSE/MAE or time-series material; keep [2], [3], [16] for those.
 - Suggestions for T9 (Jose, your call), all from the book: report R² next to RMSE/MAE (Ch. 7); look beyond the averages, i.e. error by hour and by zone and the 24 March outage (Ch. 4, "Mistake #6: looking only at aggregated results"); draw the baseline as a reference line on charts (Ch. 5 tips). T12 demo = CRISP-DM's deployment step (Ch. 4).
-- The [17] entry has no publisher yet; if you have the book's copyright page or the prof's citation, please fill it in.
+- The [17] entry: found online that the 2020 edition is a self-published Kindle e-book, ASIN B00K2I2JL8 (Austin Community College lists it under that ASIN as a required textbook). Reference updated.
 
 ## 2026-10-27 (late 2) — Ezekiel: decisions, T11, T12 proposal, paper
 - Decisions agreed by Ezekiel (please confirm, Jose): 60-minute window; main horizon next hour (1-hour lag allowed); demo UI yes. Recorded in steering "Decisions made". Still open: final title, weather data, granularity.

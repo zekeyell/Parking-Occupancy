@@ -303,4 +303,4 @@ The day of the week is used as one integer feature (0 = Monday to 6 = Sunday) ne
 [14] W. Shao, S. Zhao, Z. Zhang, S. Wang, M. S. Rahaman, A. Song, and F. D. Salim, "FADACS: A few-shot adversarial domain adaptation architecture for context-aware parking availability sensing," in *Proc. IEEE Int. Conf. Pervasive Computing and Communications (PerCom)*, Kassel, Germany, 2021, pp. 1–10, doi: 10.1109/PERCOM50583.2021.9439123.
 [15] R. Cao, F. Choudhury, S. Winter, and D. Z. W. Wang, "Artificial intelligence for parking forecasting: An extensive survey of machine learning techniques," *Transportmetrica A: Transport Science*, pp. 1–39, 2024, doi: 10.1080/23249935.2024.2409229.
 [16] C. Bergmeir and J. M. Benítez, "On the use of cross-validation for time series predictor evaluation," *Information Sciences*, vol. 191, pp. 192–213, 2012, doi: 10.1016/j.ins.2011.12.028.
-[17] A. K. Maheshwari, *Data Analytics Made Accessible*, 2020 ed. 2020.
+[17] A. K. Maheshwari, *Data Analytics Made Accessible*, 2020 ed. [E-book]. Self-published (Amazon Kindle), 2020. ASIN: B00K2I2JL8.
