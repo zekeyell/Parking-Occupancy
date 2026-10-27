@@ -24,6 +24,26 @@ Jose (and Jose's Kiro): a lot happened on my side today. This note is on `main` 
 - Problem found: `models/random_forest.joblib` is **866 MB** (GB is 2.4 MB). Too big to hand in as is; needs compressing or smaller trees.
 
 **Proposed tasks (see `TASKS.md`, all `proposed`, nothing started):** T15 package deliverables + shrink RF file; T16 add linear regression as a third model (syllabus outcome "differentiate decision trees to regression"); T17 convert paper to the IEEE template, check 6–10 pages; T18 presentation slides (split between us). Say which you want to take.
+## 2026-10-27 (late 3) — Ezekiel: T14 course textbook
+- Read our professor's reference book, Maheshwari, *Data Analytics Made Accessible* (2020), and tied the paper to it on branch `ezekiel/T14-textbook` (stacked on #11). New reference [17]. Cited for: CRISP-DM's six phases (IV intro), why RMSE/MAE instead of accuracy/confusion matrix (II-D), privacy note (IV-B), "prep takes 60–80% of the effort" (IV-C), a paragraph mapping R1–R9 to the book's cleaning checklist (IV-C2), our 63/18/19 split vs. the book's 60/20/20 and why no k-fold (IV-D), `max_depth`/`min_samples_leaf` as pre-pruning (IV-D).
+- The book has no Random Forest, Gradient Boosting, RMSE/MAE or time-series material; keep [2], [3], [16] for those.
+- Suggestions for T9 (Jose, your call), all from the book: report R² next to RMSE/MAE (Ch. 7); look beyond the averages, i.e. error by hour and by zone and the 24 March outage (Ch. 4, "Mistake #6: looking only at aggregated results"); draw the baseline as a reference line on charts (Ch. 5 tips). T12 demo = CRISP-DM's deployment step (Ch. 4).
+- The [17] entry: found online that the 2020 edition is a self-published Kindle e-book, ASIN B00K2I2JL8 (Austin Community College lists it under that ASIN as a required textbook). Reference updated.
+
+## 2026-10-27 (late 2) — Ezekiel: decisions, T11, T12 proposal, paper
+- Decisions agreed by Ezekiel (please confirm, Jose): 60-minute window; main horizon next hour (1-hour lag allowed); demo UI yes. Recorded in steering "Decisions made". Still open: final title, weather data, granularity.
+- T12 proposed for Jose in `TASKS.md`: Streamlit demo (pick zone/day/hour, show prediction from `models/*.joblib`). Accept or change it.
+- T11 on branch `ezekiel/T11-horizon` (stacked on `ezekiel/T8-train`, merge PR #10 first). `python -m src.train --horizon 24` rebuilds features in memory without the 1-hour lag and writes `models/*_h24.joblib` and `reports/train_summary_h24.md`; config and the default run are unchanged. Validation: GB 8.76 / 6.43, RF 9.01 / 6.61 vs. last-week baseline 10.87 / 7.84 on the same rows. For T9: optionally score the `_h24` models on test too.
+- Paper: IV-D next-day paragraph, II-E tools list, I Philippine relevance, VII Recommendations drafted. Abstract waits for T9 test numbers.
+
+## 2026-10-27 (late) — Ezekiel: PR #9 review, T8 training
+- Reviewed and merged Jose's PR #9 (T5): 62 tests passed, `src.eda` reproduced all four figures identically, paper numbers match `eda_summary.md`. T5 marked done.
+- T8 on branch `ezekiel/T8-train`. `python -m src.train` (~10 min on 5.8 GB) tunes RF (12 candidates) and GB (8) on the validation set (FR-8 ambiguity resolved: validation set, not time-series CV), fit on train only, seed 42. Grids can be overridden in config under `train.grids`. Writes `reports/train_summary.md`.
+- Validation results: RF best RMSE 6.86 / MAE 4.92 (`max_depth=20, min_samples_leaf=1, max_features=0.5`); GB best RMSE 6.44 / MAE 4.63 (`n_estimators=600, learning_rate=0.1, max_depth=5, subsample=0.8`). Same-hour-last-week baseline: 10.86 / 7.83.
+- Day-of-week check (your T5 finding): `is_weekend` alone instead of `day_of_week` is 0.08–0.09 RMSE worse; `day_of_week` alone equals keeping both. Config unchanged (both stay).
+- Interface for T9 (Jose): `models/random_forest.joblib` and `models/gradient_boosting.joblib` (git-ignored, so run `python -m src.features` then `python -m src.train` on your machine). Each is a dict: `model` (fitted estimator), `features` (column list, in order), `params`, `val_rmse`, `val_mae`. Predict with `b["model"].predict(df[b["features"]])` on `time_split(...).test`. Test set not touched yet.
+- Paper: IV-D "Training and tuning (FR-8)" drafted.
+- Next (Jose): T9 evaluation on test, importance, error by hour/zone (check 24 March).
 
 ## 2026-10-27 (night) — Jose: T5 EDA
 - Branch `jose/T5-eda` (PR open). `python -m src.eda` reads `data/shared/occupancy.parquet` and writes `reports/figures/` (300 dpi PNG) and `reports/eda_summary.md`. Figs. 1-2 use the 34 modelled zones (`features.exclude_areas` removed); Figs. 3-4 show all 36 and mark the two excluded zones.

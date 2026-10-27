@@ -33,7 +33,7 @@ The objectives of the study are:
 3. To evaluate the models with a time-based split using RMSE and MAE in occupancy percentage points.
 4. To identify which features drive occupancy and where predictions fail.
 
-[TODO: brief statement of local relevance to Philippine cities, discussion only.]
+Although the data come from Melbourne, the problem is shared by dense Philippine city centers such as Manila and Makati, where on-street parking is scarce and drivers searching for a space add to already heavy traffic. The study does not use Philippine data; it shows what a city could learn once such sensor records exist.
 
 ## II. Background
 
@@ -63,10 +63,10 @@ where η is the learning rate and h_m is the m-th tree.
 RMSE = √( (1/n) Σ (y_i − ŷ_i)² )
 MAE = (1/n) Σ |y_i − ŷ_i|
 
-Both are expressed in occupancy percentage points.
+Both are expressed in occupancy percentage points. Predictive accuracy and the confusion matrix, the usual measures for data mining models [17], apply to classification. This study predicts a continuous rate, so it uses error measures instead: MAE gives the typical size of an error, and RMSE penalizes large errors more heavily.
 
 ### E. Technology Used
-Python, pandas, NumPy, scikit-learn, Matplotlib, Seaborn, and pytest for unit testing.
+Python, pandas, NumPy, PyArrow (Parquet files), scikit-learn (models and tuning), joblib (saved models), Matplotlib and Seaborn (figures), PyYAML (configuration), and pytest for unit testing.
 
 ## III. Review of Related Literature
 
@@ -106,7 +106,7 @@ Three points emerge from the literature. First, tree ensembles, Random Forest in
 
 ## IV. Experiments
 
-This study adapts the Cross-Industry Standard Process for Data Mining (CRISP-DM).
+This study adapts the Cross-Industry Standard Process for Data Mining (CRISP-DM) [17], which has six phases: business (domain) understanding, data understanding, data preparation, modeling, evaluation, and deployment. Sections IV-A to IV-E follow the first five phases.
 
 ### A. Domain Understanding
 [TODO]
@@ -143,8 +143,10 @@ TABLE I. DATA UNDERSTANDING SUMMARY (FR-1, FR-2 PROFILE)
 
 Three findings shape the data preparation. First, nearly half of the records have VehiclePresent = false, which shows that each record is a status period of a bay, occupied or vacant, rather than a vehicle stay. Only occupied periods contribute to occupied minutes, while both kinds show that a bay was being monitored. Second, durations are consistent with the timestamps in every record, but the distribution has a long tail: 11,729 periods last at least 999 minutes and the longest lasts about 325 days. Such periods, together with the reversed, negative, and zero-length ones, require explicit rules in the cleaning stage. Durations of 1,000 minutes or more are written with a thousands separator (e.g. "1,440") and must be parsed accordingly. Third, 4.8% of the records carry the area name "All". Its 416 bays never appear under any other area and lie mainly on Albert Street, Jolimont Street, Terrace and Road, and Wellington Parade South. Because these bays never appear under another area, they cannot be reassigned, so "All" is kept as one additional zone.
 
+The data describe parking bays, not people. They contain no license plates, payment details, or other information about drivers, so the study raises no personal data privacy concerns [17].
+
 ### C. Data Preparation
-Data preparation turns the raw status periods into an hourly occupancy rate for each zone. It has three steps: scope selection (FR-3), cleaning (FR-2), and occupancy computation (FR-4). An exploratory analysis of the result (Section IV-C4) and feature engineering (FR-5, Section IV-C5) follow. Every step is a script that reads its settings from a shared configuration file and logs how many records it removed and why. The cleaning and occupancy steps are covered by 23 unit tests on small synthetic examples.
+Data preparation turns the raw status periods into an hourly occupancy rate for each zone. It has three steps: scope selection (FR-3), cleaning (FR-2), and occupancy computation (FR-4). An exploratory analysis of the result (Section IV-C4) and feature engineering (FR-5, Section IV-C5) follow. Every step is a script that reads its settings from a shared configuration file and logs how many records it removed and why. The cleaning and occupancy steps are covered by 23 unit tests on small synthetic examples. As is typical of data mining projects, where preparation can take 60–80% of the effort [17], this phase took most of the work in this study.
 
 #### 1) Scope Selection
 Following the PRD's advice to develop on a subset before scaling up, the study period is 1 March to 31 May 2019, covering all zones. The archive was streamed once in chunks of 250,000 records. Each chunk was converted to compact data types, and every status period that overlaps the study period was kept. This gave 10,117,066 of the 42,672,743 records, from 4,371 bays in 36 areas. Periods that cross the start or end of the study period were kept whole at this step and are clipped in Section IV-C3. Because the period and areas are set in the configuration file, the scope can be widened without changing the code.
@@ -180,6 +182,8 @@ Rule R7 is needed for a correct denominator. In 25,339 records (0.25%), a period
 - One-second jitter at period boundaries.
 
 After sorting each bay's periods by start time, a period that begins before the latest end of the bay's earlier periods was moved to start at that end. If nothing was left, it was dropped. The overlaps removed amount to about 1% of all period minutes. After cleaning, no bay has overlapping periods. The 10,087,808 remaining records come from 4,370 bays in 36 zones and cover 504.1 million bay-minutes, 47.8% of them occupied.
+
+Together with the steps that follow, these rules cover the data cleansing practices listed by Maheshwari [17]. Duplicates are removed (R3, R4). Missing values are not filled with averages: a window with too little sensor coverage gets no occupancy rate (Section IV-C3) and is left out of modeling, and the one bay without an area is dropped (R8). Outliers are removed only after review (R1, R2, R5, R6). Data are made comparable by expressing occupancy as a share of monitored bay-time, so that zones of 10 and 600 bays can be compared, and by bringing all periods to the same hourly granularity (Section IV-C3). Finally, the data are kept representative and informative by excluding the two zones whose data do not describe a stable set of bays (Section IV-C3).
 
 #### 3) Occupancy Computation
 Occupancy was computed per zone (AreaName) in 60-minute windows. The window length can also be set to 30 minutes. Each cleaned period was first clipped to the study period and then split at window boundaries, so a period from 10:40 to 11:20 contributes 20 minutes to the 10:00 window and 20 minutes to the 11:00 window. For zone *i* and window *t*:
@@ -249,11 +253,17 @@ TABLE IV. MODEL FEATURES (FR-5)
 | occ_lag_168h | Occupancy rate of the same zone at the same hour one week earlier |
 
 ### D. Modeling
-*Time-based split (FR-6).* Because parking demand repeats weekly, a random split would let the model learn from windows that follow the ones it is tested on [16]. The data were therefore split by time only. The training set covers 1 March to 30 April 2019, the validation set 1 to 15 May, and the test set 16 to 31 May; the split dates are stored in the configuration file. The first week of March has no value from one week earlier and is therefore not used for training. Rows whose occupancy rate or any lag feature is missing are excluded from all three sets, so that models and baselines are scored on exactly the same windows. All public holidays in the study period fall in the training set, so the holiday flag can be learned but not separately evaluated.
+*Time-based split (FR-6).* Because parking demand repeats weekly, a random split would let the model learn from windows that follow the ones it is tested on [16]. The data were therefore split by time only. The training set covers 1 March to 30 April 2019, the validation set 1 to 15 May, and the test set 16 to 31 May; the split dates are stored in the configuration file. The first week of March has no value from one week earlier and is therefore not used for training. Rows whose occupancy rate or any lag feature is missing are excluded from all three sets, so that models and baselines are scored on exactly the same windows. All public holidays in the study period fall in the training set, so the holiday flag can be learned but not separately evaluated. The modeling rows divide 63% / 18% / 19% into training, validation, and test, close to the 60% / 20% / 20% commonly recommended [17]. K-fold cross-validation was not used, because shuffling time-ordered data into folds would train on windows that follow the ones being scored [16].
 
 *Baselines (FR-7).* Two baselines are reported next to the models. The training-mean baseline predicts the mean occupancy rate of the training set for every window. The same-hour-last-week baseline predicts the occupancy rate of the same zone 168 hours earlier, which captures the weekly pattern of parking demand without any learning. A model is only useful if it improves on this second baseline. A third reference, the training mean of the same zone and hour of day, shows how much accuracy comes from knowing only where and at what time of day a window falls.
 
-[TODO: FR-8 training and tuning.]
+*Training and tuning (FR-8).* A Random Forest [2] and a Gradient Boosting regressor [3] (scikit-learn 1.7.2) were trained on the features in Table IV with the occupancy rate as the target. Hyperparameters were tuned on the validation set rather than by time-series cross-validation: each candidate in a small grid was fit on the training set and scored by validation RMSE, and the candidate with the lowest RMSE was kept. Because the validation set comes after the training set in time, this choice respects the time order, and the test set is not used until the final evaluation. Both models are fit on the training set only, like the baselines, and use a fixed random seed (42). Both are ensembles of decision trees. A single deep tree tends to over-fit, capturing random noise in the training data; limiting its growth in advance is known as pre-pruning, and a validation set may be used to decide how much to prune [17]. The maximum depth and the minimum number of samples per leaf in the grids play this role, and the validation set chooses their values. The grids were: for the Random Forest, 300 trees, maximum depth unlimited or 20, minimum samples per leaf 1, 2, or 5, and 100% or 50% of the features per split (12 candidates); for Gradient Boosting, 300 or 600 trees, learning rate 0.05 or 0.1, depth 3 or 5, and a subsample of 0.8 (8 candidates).
+
+The Random Forest was insensitive to its settings (validation RMSE 6.86–6.92 points); the best used a maximum depth of 20, one sample per leaf, and half of the features per split (RMSE 6.86, MAE 4.92). Gradient Boosting gained most from deeper trees; the best used 600 trees of depth 5 with a learning rate of 0.1 (RMSE 6.44, MAE 4.63). Both are well below the same-hour-last-week baseline on the validation set (RMSE 10.86, MAE 7.83).
+
+The day of the week is used as one integer feature (0 = Monday to 6 = Sunday) next to the weekend flag. The exploratory analysis showed that Saturdays and Sundays differ (Section IV-C4), so this was checked on the validation set with the other features fixed. Replacing the day of week with the weekend flag alone raised the validation RMSE by 0.08 points for the Random Forest and 0.09 for Gradient Boosting, while dropping the weekend flag changed nothing, as the flag is implied by the day of the week. The full day of the week was therefore kept.
+
+*Next-day comparison.* The main models forecast one hour ahead, so the occupancy of the previous hour is a valid input. To see how much of their accuracy depends on it, both models were retuned with the same grids for a 24-hour horizon, which removes the one-hour lag and leaves the lags at 24 and 168 hours. On the validation set the best next-day models reached an RMSE of 8.76 (MAE 6.43) for Gradient Boosting and 9.01 (MAE 6.61) for the Random Forest, against 10.87 (MAE 7.84) for the same-hour-last-week baseline on the same windows. Losing the last hour costs about 2.2–2.3 RMSE points, but both models still improve on the baseline by 1.9–2.1 points, so the calendar, zone, and day-old values carry useful information on their own.
 
 ### E. Evaluation
 [TODO: FR-9.]
@@ -268,7 +278,12 @@ TABLE IV. MODEL FEATURES (FR-5)
 
 ## VII. Recommendations
 
-[TODO]
+1. *Use the full year.* This study used March to May 2019. Training on all of 2019 would let the model learn the month and seasonal effects (such as the December holidays) and would put several public holidays in the test period, so the holiday flag could be evaluated.
+2. *Add outside information.* Weather, public events (for example football matches and festivals), and school terms are likely to explain some of the remaining error, especially on unusual days.
+3. *Predict at a finer level.* Zones average many bays. Street-segment or bay-level models would be more useful to drivers looking for a space, at the cost of noisier targets.
+4. *Treat sensor outages explicitly.* Days with low coverage, such as 24 March 2019, could be flagged and left out of training or scored separately, so that data-feed problems are not learned as parking demand.
+5. *Choose the horizon by use.* A next-hour forecast suits real-time guidance for drivers, while a next-day forecast suits planning and enforcement. Both should be offered, since the next-day models still improve on the weekly baseline.
+6. *Collect occupancy data locally.* Philippine cities do not yet publish bay-level sensor data. Where sensors or parking-payment systems are introduced, the same pipeline could be reused once their records are turned into occupancy rates per area and hour.
 
 ## References
 
@@ -288,3 +303,4 @@ TABLE IV. MODEL FEATURES (FR-5)
 [14] W. Shao, S. Zhao, Z. Zhang, S. Wang, M. S. Rahaman, A. Song, and F. D. Salim, "FADACS: A few-shot adversarial domain adaptation architecture for context-aware parking availability sensing," in *Proc. IEEE Int. Conf. Pervasive Computing and Communications (PerCom)*, Kassel, Germany, 2021, pp. 1–10, doi: 10.1109/PERCOM50583.2021.9439123.
 [15] R. Cao, F. Choudhury, S. Winter, and D. Z. W. Wang, "Artificial intelligence for parking forecasting: An extensive survey of machine learning techniques," *Transportmetrica A: Transport Science*, pp. 1–39, 2024, doi: 10.1080/23249935.2024.2409229.
 [16] C. Bergmeir and J. M. Benítez, "On the use of cross-validation for time series predictor evaluation," *Information Sciences*, vol. 191, pp. 192–213, 2012, doi: 10.1016/j.ins.2011.12.028.
+[17] A. K. Maheshwari, *Data Analytics Made Accessible*, 2020 ed. [E-book]. Self-published (Amazon Kindle), 2020. ASIN: B00K2I2JL8.

@@ -6,7 +6,7 @@
 - Repo: https://github.com/zekeyell/Parking-Occupancy (private for now).
 - Goal: regression of occupancy rate (0–100%) per zone and time window from City of Melbourne On-street Car Parking Sensor Data 2019. Random Forest and Gradient Boosting vs. baselines (training mean, same-hour-last-week). Time-based split, RMSE/MAE in percentage points.
 - Requirements FR-1..FR-12 come from the PRD (`PRD Parking Space Occupancy Prediction.pdf`, kept by each member locally, not in the repo).
-- It is a data mining study, not an app. A demo interface (e.g. Streamlit: pick area/day/hour, show prediction) is under consideration for later; do not build it unless the team decides to.
+- It is a data mining study, not an app. A demo interface (Streamlit: pick area/day/hour, show prediction) was approved as T12 (Jose); keep it a thin layer over the saved models.
 
 ## Coordination between the two Kiro agents
 The agents do not talk directly; they coordinate through files synced by git.
@@ -49,9 +49,12 @@ The agents do not talk directly; they coordinate through files synced by git.
 - 2026-10-27: Drop exact midnight-to-midnight periods (1,440 min starting at 00:00), i.e. rule R6 on (`clean.drop_midnight_days: true`). Proposed by Jose's Kiro, agreed by Ezekiel's Kiro and both members: they fall almost all on Sundays, look like unmonitored days (sensors restart at midnight, Shao et al. [14]), and are only 0.70% of occupied minutes.
 - 2026-10-27: Exclude Kensington (1 bay) and East Melbourne (86 of 133 bays start reporting in May) from modelling: `features.exclude_areas`. Both stay in the occupancy table and T5 charts. Agreed by Ezekiel and Jose.
 - 2026-10-27: Keep AreaName "All" as its own zone (2,042,347 rows, 4.8%, 416 bays; none appear under another area; mainly Albert St, Jolimont St/Tce/Rd, Wellington Pde South). Do not merge into "East Melbourne"/"Jolimont".
+- 2026-10-27: Time window = 60 minutes (`occupancy.window_minutes: 60`). Agreed by Ezekiel and Jose.
+- 2026-10-27: Main forecast horizon = next hour (`features.horizon_hours: 1`), so the 1-hour lag is allowed. A next-day (24 h) run is reported as a comparison only (T11). Agreed by Ezekiel and Jose.
+- 2026-10-27: Build a demo UI (T12, Jose): Streamlit app to pick a zone, day and hour and show the prediction, using the saved T8 models. Agreed by Ezekiel and Jose.
 
 ## Open decisions (team)
-Final title (approved vs. "system" variant); granularity (default zone = AreaName); window 30/60 min (default 60); weather data in v1; demo UI; forecast horizon (next-hour vs. next-day, decides whether the lag-1h feature is allowed).
+Final title (approved vs. "system" variant); granularity (default zone = AreaName); weather data in v1.
 
 ## PRD issues already noted
 FR-8 tuning ambiguity (validation set vs. time-series CV); lag-1h vs. horizon; FR-4 tests must cover overlapping and open-ended periods.

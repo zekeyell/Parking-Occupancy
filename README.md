@@ -53,6 +53,8 @@ python -m src.occupancy     # FR-4: occupancy per zone and hour -> data/shared/o
 python -m src.eda           # T5: EDA figures -> reports/figures/ + reports/eda_summary.md
 python -m src.features      # FR-5: data/shared/occupancy.parquet -> features + reports/data_dictionary.md
 python -m src.baselines     # FR-6/7: time-based split + baselines -> reports/baselines.md
+python -m src.train         # FR-8: tune RF + GB on validation -> models/*.joblib + reports/train_summary.md
+python -m src.train --horizon 24   # T11: next-day comparison -> models/*_h24.joblib + reports/train_summary_h24.md
 pytest                      # unit tests
 ```
 
