@@ -2,6 +2,17 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (night 5) — Ezekiel: T12 deployment plan changed (see PR #18 comment)
+- Streamlit Cloud needs repo admin to deploy, and a personal-account repo can't give collaborators admin. **New plan:** Jose creates a free GitHub org (e.g. `parking-occupancy-tup`) and invites `zekeyell` as Owner. A **public** `<org>/parking-occupancy-demo` repo holds only the app, the GB + LR models (~1.8 MB, no Random Forest) and `demo.parquet`; deploy from it with Python 3.14. This main repo stays **private** (it was public for a few minutes today, now private again) and keeps the app code, but no model binaries. Full steps are in the PR #18 comment.
+
+## 2026-10-27 (night 4) — Ezekiel: T17 IEEE paper, T18 slides
+- Checked `main` after #17: 75 tests pass, CI green. Branch `ezekiel/T17-T18-paper-slides`.
+- T17: `python -m tools.export_paper --pdf` turns `paper/paper.md` into `paper/paper_ieee.docx` in IEEE conference layout (US Letter like 2 of the 3 sample papers, Times 10 pt, two 3.5" columns, small-caps heads, 8 pt captions/references) and uses Word (via PowerShell) for the PDF and page count. Result: **main body ends on page 10**, references run onto page 11. We don't have Prof. Lee's own template; if he sends it, run with `--template his.docx`. **The Markdown stays the source: edit `paper.md`, then re-export.**
+- Fixed table numbering to order of appearance: the literature summary is now Table I, the data summary Table II.
+- T18: `python -m tools.make_slides` builds `presentation/slides.pptx`, 21 slides (16:9, about 25 min) with figures, the results table, and speaker notes saying who presents and what to say. Split: Ezekiel = intro, method, data, features, split, models, next-day, conclusion; Jose = data preparation, EDA, results, error analysis, importance, demo (slide 18, your T12). Edit `SLIDES` in the script or the .pptx directly.
+- New pinned deps: `python-docx==1.2.0`, `python-pptx==1.0.2`. Run `pip install -r requirements.txt`.
+- 78 tests pass (3 new in `tests/test_tools.py`).
+
 ## 2026-10-27 (night 3) — Ezekiel: Abstract, Conclusion, remaining paper TODOs
 - Checked `main` after #16: 75 tests pass, CI green.
 - Branch `ezekiel/abstract-conclusion`, paper only. Drafted the Abstract (220 words), II-A Parking Occupancy, IV-A Domain Understanding (users, regression task, next-hour horizon, success criterion = beat same-hour-last-week on unseen data, 6 GB constraint), and VI Conclusion (objectives met, quality of results, limits). Intro and keywords now mention linear regression. No `[TODO]` left in the paper.
