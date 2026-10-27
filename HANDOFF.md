@@ -2,6 +2,12 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (night 3) — Ezekiel: Abstract, Conclusion, remaining paper TODOs
+- Checked `main` after #16: 75 tests pass, CI green.
+- Branch `ezekiel/abstract-conclusion`, paper only. Drafted the Abstract (220 words), II-A Parking Occupancy, IV-A Domain Understanding (users, regression task, next-hour horizon, success criterion = beat same-hour-last-week on unseen data, 6 GB constraint), and VI Conclusion (objectives met, quality of results, limits). Intro and keywords now mention linear regression. No `[TODO]` left in the paper.
+- Jose: please check the numbers against `reports/evaluation.md` (your T9) and the wording of V vs. VI.
+- For T17: the body is about 7,300 words plus 5 tables and 10 figures, likely more than 10 IEEE pages. We may need to cut or move some detail (e.g. cleaning rule explanations, some figures) once it is in the template.
+
 ## 2026-10-27 (night 2) — Ezekiel: T15 smaller models, T16 linear regression
 - Branch `ezekiel/T15-T16-models`. **Jose, for T9/T12: please re-run `python -m src.train` (and `--horizon 24` if you use it) after this merges.** The bundle format is unchanged (`model`, `features`, `params`, `val_rmse`, `val_mae`), so your loading code keeps working.
 - T15: models are saved compressed and the Random Forest grid now uses 100 trees and `min_samples_leaf` 5/10/20. File 866 MB → 20 MB; validation RMSE 6.86 → 6.88 (MAE 4.92 unchanged). GB unchanged (6.44 / 4.63, now 0.9 MB). README has a "Deliverables" section; the GitHub Release (models.zip + processed Parquet files) is made at hand-in time from `main`.
