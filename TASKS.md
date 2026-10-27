@@ -16,6 +16,7 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T8 | FR-8 train RF and GB | Ezekiel | `src/train.py` | T7 | todo |
 | T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | Jose | `src/evaluate.py` | T8 | todo |
 | T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | done (PR #3) |
+| T13 | GitHub Actions CI: run pytest on every push and PR (fills "Check status") | Ezekiel | `.github/workflows/tests.yml` | – | review (PR open) |
 
 Swap agreed 2026-10-27: Jose's laptop (16 GB RAM) runs the heavy raw-data stages T2–T3; Ezekiel's (5.8 GB) takes the light ones. After T3 the data is a small table (~80k rows for Mar–May), so T5–T9 run fine on either machine.
 
