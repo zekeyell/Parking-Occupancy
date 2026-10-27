@@ -33,7 +33,7 @@ The objectives of the study are:
 3. To evaluate the models with a time-based split using RMSE and MAE in occupancy percentage points.
 4. To identify which features drive occupancy and where predictions fail.
 
-[TODO: brief statement of local relevance to Philippine cities, discussion only.]
+Although the data come from Melbourne, the problem is shared by dense Philippine city centers such as Manila and Makati, where on-street parking is scarce and drivers searching for a space add to already heavy traffic. The study does not use Philippine data; it shows what a city could learn once such sensor records exist.
 
 ## II. Background
 
@@ -66,7 +66,7 @@ MAE = (1/n) Σ |y_i − ŷ_i|
 Both are expressed in occupancy percentage points.
 
 ### E. Technology Used
-Python, pandas, NumPy, scikit-learn, Matplotlib, Seaborn, and pytest for unit testing.
+Python, pandas, NumPy, PyArrow (Parquet files), scikit-learn (models and tuning), joblib (saved models), Matplotlib and Seaborn (figures), PyYAML (configuration), and pytest for unit testing.
 
 ## III. Review of Related Literature
 
@@ -259,6 +259,8 @@ The Random Forest was insensitive to its settings (validation RMSE 6.86–6.92 p
 
 The day of the week is used as one integer feature (0 = Monday to 6 = Sunday) next to the weekend flag. The exploratory analysis showed that Saturdays and Sundays differ (Section IV-C4), so this was checked on the validation set with the other features fixed. Replacing the day of week with the weekend flag alone raised the validation RMSE by 0.08 points for the Random Forest and 0.09 for Gradient Boosting, while dropping the weekend flag changed nothing, as the flag is implied by the day of the week. The full day of the week was therefore kept.
 
+*Next-day comparison.* The main models forecast one hour ahead, so the occupancy of the previous hour is a valid input. To see how much of their accuracy depends on it, both models were retuned with the same grids for a 24-hour horizon, which removes the one-hour lag and leaves the lags at 24 and 168 hours. On the validation set the best next-day models reached an RMSE of 8.76 (MAE 6.43) for Gradient Boosting and 9.01 (MAE 6.61) for the Random Forest, against 10.87 (MAE 7.84) for the same-hour-last-week baseline on the same windows. Losing the last hour costs about 2.2–2.3 RMSE points, but both models still improve on the baseline by 1.9–2.1 points, so the calendar, zone, and day-old values carry useful information on their own.
+
 ### E. Evaluation
 [TODO: FR-9.]
 
@@ -272,7 +274,12 @@ The day of the week is used as one integer feature (0 = Monday to 6 = Sunday) ne
 
 ## VII. Recommendations
 
-[TODO]
+1. *Use the full year.* This study used March to May 2019. Training on all of 2019 would let the model learn the month and seasonal effects (such as the December holidays) and would put several public holidays in the test period, so the holiday flag could be evaluated.
+2. *Add outside information.* Weather, public events (for example football matches and festivals), and school terms are likely to explain some of the remaining error, especially on unusual days.
+3. *Predict at a finer level.* Zones average many bays. Street-segment or bay-level models would be more useful to drivers looking for a space, at the cost of noisier targets.
+4. *Treat sensor outages explicitly.* Days with low coverage, such as 24 March 2019, could be flagged and left out of training or scored separately, so that data-feed problems are not learned as parking demand.
+5. *Choose the horizon by use.* A next-hour forecast suits real-time guidance for drivers, while a next-day forecast suits planning and enforcement. Both should be offered, since the next-day models still improve on the weekly baseline.
+6. *Collect occupancy data locally.* Philippine cities do not yet publish bay-level sensor data. Where sensors or parking-payment systems are introduced, the same pipeline could be reused once their records are turned into occupancy rates per area and hour.
 
 ## References
 

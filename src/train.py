@@ -10,10 +10,13 @@ Outputs:
 - ``models/<name>.joblib``: best fitted model + its feature list (git-ignored);
 - ``reports/train_summary.md``: every grid candidate with validation RMSE / MAE.
 
-Run: ``python -m src.train``
+Run: ``python -m src.train`` (config horizon) or ``python -m src.train --horizon 24``
+(T11 next-day comparison: features rebuilt in memory without lags shorter than 24 h,
+outputs ``models/<name>_h24.joblib`` and ``reports/train_summary_h24.md``).
 """
 from __future__ import annotations
 
+import argparse
 import itertools
 import time
 from pathlib import Path
@@ -23,7 +26,7 @@ import pandas as pd
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 
 from src.baselines import mae, rmse
-from src.features import TARGET, feature_columns
+from src.features import TARGET, build_features, feature_columns
 from src.load import load_config
 from src.split import Split, time_split
 
@@ -80,8 +83,23 @@ def report_markdown(sp: Split, features: list[str], results: dict[str, pd.DataFr
     return "\n".join(lines)
 
 
-def run(cfg: dict, model_dir: str | Path = "models", report: str | Path = "reports/train_summary.md") -> dict:
-    df = pd.read_parquet(cfg.get("features", {}).get("output", "data/processed/features.parquet"))
+def with_horizon(cfg: dict, horizon_hours: int) -> dict:
+    """Copy of cfg with another forecast horizon (T11). Features must then be rebuilt."""
+    return {**cfg, "features": {**cfg.get("features", {}), "horizon_hours": int(horizon_hours)}}
+
+
+def load_features(cfg: dict, rebuild: bool = False) -> pd.DataFrame:
+    """Saved FR-5 table, or rebuilt in memory from the occupancy table (for a non-default horizon)."""
+    f = cfg.get("features", {})
+    if not rebuild:
+        return pd.read_parquet(f.get("output", "data/processed/features.parquet"))
+    occ = pd.read_parquet(f.get("input", "data/shared/occupancy.parquet"))
+    return build_features(occ, f, cfg.get("occupancy", {}).get("window_minutes", 60))
+
+
+def run(cfg: dict, model_dir: str | Path = "models", report: str | Path = "reports/train_summary.md",
+        suffix: str = "", rebuild: bool = False) -> dict:
+    df = load_features(cfg, rebuild)
     sp = time_split(df, cfg)
     print(sp.log())
     if sp.val.empty:
@@ -95,7 +113,7 @@ def run(cfg: dict, model_dir: str | Path = "models", report: str | Path = "repor
     for name in MODELS:
         model, res = tune(name, grids[name], sp, features, seed)
         results[name] = res
-        path = out / f"{name}.joblib"
+        path = out / f"{name}{suffix}.joblib"
         joblib.dump({"model": model, "features": features, "params": res.loc[0, "params"],
                      "val_rmse": res.loc[0, "val_rmse"], "val_mae": res.loc[0, "val_mae"]}, path)
         saved[name] = path
@@ -105,5 +123,19 @@ def run(cfg: dict, model_dir: str | Path = "models", report: str | Path = "repor
     return saved
 
 
+def main(argv: list[str] | None = None) -> dict:
+    p = argparse.ArgumentParser(description="FR-8: tune RF and GB on the validation set.")
+    p.add_argument("--horizon", type=int, default=None,
+                   help="forecast horizon in hours (T11). Default: config features.horizon_hours. "
+                        "A different value rebuilds the features in memory and saves *_h<N> outputs.")
+    a = p.parse_args(argv)
+    cfg = load_config()
+    default = int(cfg.get("features", {}).get("horizon_hours", 1))
+    if a.horizon is None or a.horizon == default:
+        return run(cfg)
+    return run(with_horizon(cfg, a.horizon), suffix=f"_h{a.horizon}",
+               report=f"reports/train_summary_h{a.horizon}.md", rebuild=True)
+
+
 if __name__ == "__main__":
-    run(load_config())
+    main()

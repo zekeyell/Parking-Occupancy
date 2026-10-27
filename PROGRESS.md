@@ -65,6 +65,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - (Ezekiel) Reviewed and approved Jose's T3 (PR #5); occupancy math independently checked against a brute-force recount (0 mismatches at 60 and 30 min).
 - (Jose) T5 EDA: `python -m src.eda` writes four 300-dpi figures to `reports/figures/` (hour x weekday heatmap; hourly profile for weekdays, Saturdays and Sundays; mean rate per zone; daily coverage per zone) and `reports/eda_summary.md`. Paper IV-C4 added with Figs. 1-4. Findings: weekday peaks 12:00 (73.9%) and 20:00 (70.6%); Saturday evenings and Sunday middays are the busiest windows; zones range 32.9-67.5%; city-wide coverage dip on 24 March 2019 (0.61). 62 tests pass.
 - (Ezekiel) Reviewed and merged Jose's T5 (PR #9). T8 / FR-8: `python -m src.train` tunes Random Forest and Gradient Boosting on the validation set (20 candidates, ~10 min). Best validation RMSE/MAE: GB 6.44 / 4.63, RF 6.86 / 4.92, vs. same-hour-last-week 10.86 / 7.83. Checked the day-of-week feature: the weekend flag alone is 0.08-0.09 RMSE worse, so the full day of week stays. 66 tests pass.
+- (Ezekiel) Decisions: 60-minute window, next-hour horizon, demo UI (T12, proposed for Jose). T11: next-day (24 h) models, validation RMSE GB 8.76 / RF 9.01 vs. baseline 10.87. Paper: Recommendations, Philippine relevance, tools list. 67 tests pass.
 
 ## Open questions / decisions needed
 

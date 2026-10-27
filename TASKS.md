@@ -15,6 +15,8 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T7 | FR-6 time-based split + FR-7 baselines | Ezekiel (from Jose) | `src/split.py`, `src/baselines.py`, tests | T6 | done (PR #6) |
 | T8 | FR-8 train RF and GB | Ezekiel | `src/train.py`, `tests/test_train.py`, `reports/train_summary.md`, paper IV-D | T7 | review (PR open) |
 | T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | Jose | `src/evaluate.py` | T8 | todo |
+| T11 | Next-day horizon comparison (retrain with `--horizon 24`, no 1-hour lag) | Ezekiel | `src/train.py`, `tests/test_train.py`, `reports/train_summary_h24.md`, paper IV-D | T8 | review (PR open) |
+| T12 | Demo UI: Streamlit app, pick zone/day/hour, show predicted occupancy from the saved T8 models (team decision 2026-10-27) | Jose (proposed by Ezekiel) | `app/` or `src/app.py`, `requirements.txt` (streamlit, pinned) | T8, T9 | proposed |
 | T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | done (PR #3) |
 
 Swap agreed 2026-10-27: Jose's laptop (16 GB RAM) runs the heavy raw-data stages T2–T3; Ezekiel's (5.8 GB) takes the light ones. After T3 the data is a small table (~80k rows for Mar–May), so T5–T9 run fine on either machine.

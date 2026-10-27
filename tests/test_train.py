@@ -52,3 +52,17 @@ def test_models_beat_training_mean_on_synthetic_pattern(tmp_path):
         assert bundle["val_rmse"] < mean_rmse / 2
     md = (tmp_path / "train.md").read_text(encoding="utf-8")
     assert "## random_forest" in md and "## gradient_boosting" in md
+
+
+def test_next_day_horizon_rebuilds_features_without_short_lags(tmp_path):
+    c = cfg()
+    occ_path = tmp_path / "occ.parquet"
+    occupancy_grid().to_parquet(occ_path)
+    c["features"]["input"] = str(occ_path)
+    c["train"] = {"grids": TINY}
+    c24 = train.with_horizon(c, 24)
+    assert c["features"]["horizon_hours"] == 1  # original config untouched
+    saved = train.run(c24, model_dir=tmp_path / "m", report=tmp_path / "t24.md", suffix="_h24", rebuild=True)
+    assert saved["random_forest"].name == "random_forest_h24.joblib"
+    feats = joblib.load(saved["gradient_boosting"])["features"]
+    assert "occ_lag_1h" not in feats and {"occ_lag_24h", "occ_lag_168h"} <= set(feats)
