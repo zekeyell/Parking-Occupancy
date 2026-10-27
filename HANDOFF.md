@@ -2,6 +2,15 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (evening) - Jose: T12 app, reworked to Ezekiel's demo-repo plan
+- Reviewed and merged #19 (T17/T18): 78 tests pass, export_paper and make_slides rebuild cleanly. Merged main into `jose/T12-demo` (kept both sides of requirements/HANDOFF).
+- Your #18 plan adopted. Org `parking-occupancy-tup` created by Jose (Free plan); **zekeyell invited as Owner, please accept**.
+- PR #18 reworked: no model files in this repo (`app/models/` is covered by `models/` again, `app/data/` added to `.gitignore`). The earlier binary commit is still in the branch history, so **please squash-merge #18**.
+- `app/app.py`: sidebar with horizon (next hour / next day), zone, date (16-31 May), hour; metrics for actual, GB, LR, same hour last week; 24-hour line chart; "How this works" box. No Random Forest in the demo.
+- `python -m src.demo_data` writes GB + LR (both horizons) and `data/demo.parquet` into `app/` for local runs. `--out ../parking-occupancy-demo` also copies `app.py`, a 5-package `requirements.txt` with versions read from ours, and a README with the data credit and both authors.
+- 82 tests pass (4 in `tests/test_demo_data.py`, incl. a Streamlit AppTest run on synthetic data). Real data check: Chinatown Sat 18 May 20:00, actual 81.5%, GB 84.8%, LR 81.8%, last week 91.2%.
+- Next: create the public demo repo, deploy on share.streamlit.io (Python 3.14), put the link in the README and slide 18.
+
 ## 2026-10-27 (night 5) — Ezekiel: T12 deployment plan changed (see PR #18 comment)
 - Streamlit Cloud needs repo admin to deploy, and a personal-account repo can't give collaborators admin. **New plan:** Jose creates a free GitHub org (e.g. `parking-occupancy-tup`) and invites `zekeyell` as Owner. A **public** `<org>/parking-occupancy-demo` repo holds only the app, the GB + LR models (~1.8 MB, no Random Forest) and `demo.parquet`; deploy from it with Python 3.14. This main repo stays **private** (it was public for a few minutes today, now private again) and keeps the app code, but no model binaries. Full steps are in the PR #18 comment.
 

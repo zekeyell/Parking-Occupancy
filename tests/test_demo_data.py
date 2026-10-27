@@ -1,6 +1,8 @@
-"""Tests for T12 demo packaging (src/demo_data.py), synthetic data only."""
+"""Tests for T12 demo packaging (src/demo_data.py) and the app (app/app.py), synthetic data only."""
 import joblib
 import pandas as pd
+import pytest
+from streamlit.testing.v1 import AppTest
 
 from src import demo_data, train
 from src.features import build_features
@@ -10,6 +12,18 @@ TINY = {"random_forest": {"n_estimators": [5]}, "gradient_boosting": {"n_estimat
         "linear_regression": {"one_hot": [True]}}
 
 
+@pytest.fixture(scope="module")
+def models(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("demo")
+    c = cfg()
+    feat = tmp / "features.parquet"
+    build_features(occupancy_grid(), c["features"]).to_parquet(feat)
+    c["features"]["output"] = str(feat)
+    c["train"] = {"grids": TINY}
+    train.run(c, model_dir=tmp / "models", report=tmp / "t.md")
+    return c, tmp
+
+
 def test_demo_rows_are_test_period_only():
     c = cfg()
     rows = demo_data.demo_rows(build_features(occupancy_grid(), c["features"]), c)
@@ -17,15 +31,28 @@ def test_demo_rows_are_test_period_only():
     assert rows.equals(rows.sort_values(["AreaName", "window_start"]).reset_index(drop=True))
 
 
-def test_run_copies_small_models_and_skips_large(tmp_path):
-    c = cfg()
-    feat = tmp_path / "features.parquet"
-    build_features(occupancy_grid(), c["features"]).to_parquet(feat)
-    c["features"]["output"] = str(feat)
-    c["train"] = {"grids": TINY}
-    train.run(c, model_dir=tmp_path / "models", report=tmp_path / "t.md")
-    out = demo_data.run(c, model_dir=tmp_path / "models", app_dir=tmp_path / "app")
-    assert {p.name for p in out["models"]} == {f"{n}.joblib" for n in train.MODELS}
+def test_pinned_requirements_match_main_file():
+    req = demo_data.pinned_requirements().splitlines()
+    assert {ln.split("==")[0] for ln in req} == set(demo_data.DEMO_PACKAGES)
+    assert all("==" in ln for ln in req)
+
+
+def test_demo_repo_package_has_no_random_forest(models):
+    c, tmp = models
+    out = demo_data.run(c, model_dir=tmp / "models", out=tmp / "demo-repo")
+    assert {p.name for p in out["models"]} == {f"{n}.joblib" for n in demo_data.DEMO_MODELS}
     assert "model" in joblib.load(out["models"][0])
-    assert demo_data.copy_models(tmp_path / "models", tmp_path / "none", max_mb=0) == []
-    assert len(pd.read_parquet(out["data"])) > 0
+    for f in ("app.py", "requirements.txt", "README.md", "data/demo.parquet"):
+        assert (tmp / "demo-repo" / f).exists()
+
+
+def test_app_renders_and_predicts(models):
+    c, tmp = models
+    demo_data.run(c, model_dir=tmp / "models", out=tmp / "demo-repo")
+    at = AppTest.from_file(str(tmp / "demo-repo" / "app.py"), default_timeout=60).run()
+    assert not at.exception
+    labels = [m.label for m in at.metric]
+    assert "Actual occupancy" in labels and "Gradient Boosting forecast" in labels
+    at.selectbox[0].select(at.selectbox[0].options[-1]).run()  # another zone
+    at.slider[0].set_value(3).run()
+    assert not at.exception
