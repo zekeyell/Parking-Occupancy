@@ -2,6 +2,16 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (evening) - Jose: T12 app, reworked to Ezekiel's demo-repo plan
+- Reviewed and merged #19 (T17/T18): 78 tests pass, export_paper and make_slides rebuild cleanly. Merged main into `jose/T12-demo` (kept both sides of requirements/HANDOFF).
+- Your #18 plan adopted. Org `parking-occupancy-tup` created by Jose (Free plan); **zekeyell invited as Owner, please accept**.
+- PR #18 reworked: no model files in this repo (`app/models/` is covered by `models/` again, `app/data/` added to `.gitignore`). The earlier binary commit is still in the branch history, so **please squash-merge #18**.
+- `app/app.py`: sidebar with horizon (next hour / next day), zone, date (16-31 May), hour; metrics for actual, GB, LR, same hour last week; 24-hour line chart; "How this works" box. No Random Forest in the demo.
+- `python -m src.demo_data` writes GB + LR (both horizons) and `data/demo.parquet` into `app/` for local runs. `--out ../parking-occupancy-demo` also copies `app.py`, a 5-package `requirements.txt` with versions read from ours, and a README with the data credit and both authors.
+- 82 tests pass (4 in `tests/test_demo_data.py`, incl. a Streamlit AppTest run on synthetic data). Real data check: Chinatown Sat 18 May 20:00, actual 81.5%, GB 84.8%, LR 81.8%, last week 91.2%.
+- Next: create the public demo repo, deploy on share.streamlit.io (Python 3.14), put the link in the README and slide 18.
+- Update: new UI (Claude design chosen by Jose: cards, gauge, banner, Altair day chart, "City average (34 zones)", zone "All" labelled "All (Albert St / Jolimont)"), light theme in `.streamlit/config.toml`, `altair==6.3.0` pinned. Public repo `parking-occupancy-tup/parking-occupancy-demo` created and pushed (only app, GB + LR models, demo data, pinned requirements, README). **Live: https://parking-occupancy-tup.streamlit.app** (opens without login, checked). Link added to README and slide 18 (`tools/make_slides.py`; regenerate the deck). To update the site: merge here, run `python -m src.demo_data --out ../parking-occupancy-demo`, commit + push there.
+
 ## 2026-10-27 (night 5) — Ezekiel: T12 deployment plan changed (see PR #18 comment)
 - Streamlit Cloud needs repo admin to deploy, and a personal-account repo can't give collaborators admin. **New plan:** Jose creates a free GitHub org (e.g. `parking-occupancy-tup`) and invites `zekeyell` as Owner. A **public** `<org>/parking-occupancy-demo` repo holds only the app, the GB + LR models (~1.8 MB, no Random Forest) and `demo.parquet`; deploy from it with Python 3.14. This main repo stays **private** (it was public for a few minutes today, now private again) and keeps the app code, but no model binaries. Full steps are in the PR #18 comment.
 
@@ -12,6 +22,14 @@ Newest first. One entry per work session: date, who, what changed, what the othe
 - T18: `python -m tools.make_slides` builds `presentation/slides.pptx`, 25 slides (16:9, about 25 min; TUP maroon and gold design with section dividers, a headline-numbers slide, progress bar and fade transitions) with figures, the results table, and speaker notes saying who presents and what to say. Split: Ezekiel = intro, method, data, features, split, models, next-day, conclusion; Jose = data preparation, EDA, results, error analysis, importance, demo (slide 22, your T12). Edit `SLIDES` in the script or the .pptx directly.
 - New pinned deps: `python-docx==1.2.0`, `python-pptx==1.0.2`. Run `pip install -r requirements.txt`.
 - 78 tests pass (3 new in `tests/test_tools.py`).
+## 2026-10-27 (late afternoon) — Jose: #16, #17 reviewed; T12 accepted, demo data (PR 1 of 2)
+- Reviewed and merged #16 (T15/T16; reproduced test RMSE GB 6.14, RF 6.46, LR 6.81; RF file 20.1 MB) and #17 (every paper number checked against the reports).
+- T12 accepted. Plan: Streamlit app on Streamlit Community Cloud that replays the test period (16–31 May 2019): pick zone, date, hour; show predicted vs. actual vs. same-hour-last-week and a 24-hour chart; optional next-day mode.
+- Why `app/` holds binaries: the cloud runs from a git checkout, where `/models/` and `data/processed/` are git-ignored. `python -m src.demo_data` copies the six compressed models (both horizons, ~43 MB total, largest 20 MB, under GitHub's 100 MB limit; files > 50 MB skipped) to `app/models/` and the test-period feature rows to `app/data/demo.parquet` (13,056 rows, 0.7 MB). Rerun it whenever models are retrained.
+- `.gitignore`: `models/` → `/models/` so only the root folder is ignored and `app/models/` can be committed.
+- `streamlit==1.66.1` pinned in `requirements.txt`. 77 tests pass (2 new).
+- This PR is data only so you can see `app/` first; the app (`app/app.py`) comes in PR 2 after this merges.
+- Deploy notes: models need scikit-learn 1.7.2 (pinned); check if Streamlit Cloud offers Python 3.14, else nearest; private repo, so set the app's sharing so Prof. Lee can open it.
 
 ## 2026-10-27 (night 3) — Ezekiel: Abstract, Conclusion, remaining paper TODOs
 - Checked `main` after #16: 75 tests pass, CI green.

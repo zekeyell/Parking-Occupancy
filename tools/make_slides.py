@@ -136,8 +136,15 @@ SLIDES = [
         "Still better than the weekly baseline (9.70)",
         "Next hour suits drivers; next day suits planning and enforcement"],
          notes="Shows the models are useful even without real-time data."),
-    dict(title="Demo", who=JO, bullets=["Pick a zone, day and hour → predicted occupancy", "Uses the saved models"],
-         notes="Jose shows the T12 Streamlit demo here (CRISP-DM deployment). If it is not ready, skip this slide."),
+    dict(title="Demo", who=JO, bullets=[
+        "Live: parking-occupancy-tup.streamlit.app",
+        "Pick a zone, date and hour in 16-31 May 2019 (test period, never seen in training)",
+        "Actual vs. Gradient Boosting vs. linear regression vs. same hour last week",
+        "Next-hour and next-day forecasts; uses the saved models"],
+         notes="Jose shows the T12 Streamlit demo (CRISP-DM deployment). Open the link a few minutes early: the app "
+               "sleeps when unused and takes about a minute to wake. Suggested walk-through: city average at noon, "
+               "then Chinatown Sat 18 May 20:00 (busy evening), then a small zone like Degraves to show why small "
+               "zones are harder, then switch to next day."),
     dict(title="Conclusion", who=EZ, bullets=[
         "Built occupancy from 10 M raw sensor records with a tested pipeline",
         "All models beat every baseline; Gradient Boosting best (RMSE 6.14, 37% better)",

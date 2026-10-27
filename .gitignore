@@ -8,3 +8,5 @@ models/
 *.zip
 .ipynb_checkpoints/
 config.local.yaml
+app/data/
+
