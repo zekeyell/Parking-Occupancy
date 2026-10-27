@@ -9,8 +9,8 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 | 1. Setup and EDA | Repo, environment, schema documented, scope chosen, EDA plots | Done (EDA: T5) |
 | 2. Occupancy pipeline | Cleaning + occupancy calculation with unit tests | Done (T2, T3) |
 | 3. Features and split | Feature table, time-based split, baselines | Done (T6, T7; run on the real T3 table) |
-| 4. Modeling | Tuned RF and GB, comparison table | Tuned (T8, validation); test comparison in T9 |
-| 5. Interpretation | Feature importance, error by hour and zone | Not started |
+| 4. Modeling | Tuned RF and GB, comparison table | Done (T8, T9, T11, T16) |
+| 5. Interpretation | Feature importance, error by hour and zone | Done (T9, `reports/evaluation.md`) |
 | 6. Writing | Methodology and results chapters, figures | Full draft in `paper/paper.md` (all sections); IEEE export done (T17, paper/paper_ieee.docx) |
 
 ## Functional requirements
@@ -71,6 +71,11 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - (Ezekiel) T15/T16: saved models compressed and Random Forest pre-pruned (min 5 samples per leaf, 100 trees): file 866 MB → 20 MB for +0.02 validation RMSE (6.88). Added linear regression as a third model: one-hot 7.04, plain integers 8.11. Ranking on validation: GB 6.44 < RF 6.88 < LR 7.04 < last week 10.86. README "Deliverables" section. 70 tests pass.
 - (Ezekiel) Updated T9 results for the smaller RF and linear regression (test RMSE GB 6.14, RF 6.46, LR 6.81, last week 9.68). Drafted the Abstract, II-A, IV-A and the Conclusion; the paper has no TODO sections left.
 - (Ezekiel) T17: IEEE two-column export (paper/paper_ieee.docx/.pdf, body 10 pages + references). T18: 21-slide deck with speaker notes (presentation/slides.pptx). 78 tests pass.
+
+### 2026-10-27 (wrap-up) - Ezekiel
+- Updated the task board: T9, T12, T15-T18 marked done (all PRs merged). Demo live at https://parking-occupancy-tup.streamlit.app.
+- Rebuilt `presentation/slides.pptx` (25 slides; demo link on slide 22) and `paper/paper_ieee.docx/.pdf` from the current `paper.md` (body ends on page 10, references run onto page 11).
+- Created GitHub Release v1.0 (models.zip, occupancy.parquet, features.parquet) for the hand-in.
 
 ## Open questions / decisions needed
 

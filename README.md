@@ -58,7 +58,6 @@ python -m src.train --horizon 24   # T11: next-day comparison -> models/*_h24.jo
 python -m src.evaluate      # T9: test-set results -> reports/evaluation.md + reports/figures/fig_eval_*.png
 python -m tools.export_paper --pdf   # T17: paper/paper.md -> paper/paper_ieee.docx (+ .pdf and page count via Word)
 python -m tools.make_slides          # T18: presentation/slides.pptx (speaker notes included)
-python -m src.evaluate      # FR-9..12: test-set scores, importance, figures -> reports/evaluation.md + reports/figures/fig_eval_*
 python -m src.demo_data     # T12: GB + LR models and test-period rows -> app/ (git-ignored); --out <demo repo clone> for deployment
 streamlit run app/app.py    # T12: demo in the browser (http://localhost:8501)
 pytest                      # unit tests

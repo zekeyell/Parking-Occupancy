@@ -14,16 +14,16 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T6 | FR-5 features | Ezekiel (from Jose) | `src/features.py`, `tests/test_features.py` | T3 (can start on synthetic data) | done (PR #6) |
 | T7 | FR-6 time-based split + FR-7 baselines | Ezekiel (from Jose) | `src/split.py`, `src/baselines.py`, tests | T6 | done (PR #6) |
 | T8 | FR-8 train RF and GB | Ezekiel | `src/train.py`, `tests/test_train.py`, `reports/train_summary.md`, paper IV-D | T7 | done (PR #10) |
-| T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | Jose | `src/evaluate.py`, `tests/test_evaluate.py`, `reports/evaluation.md`, `reports/figures/fig_eval_*.png`, paper IV-E, V | T8 | review (PR open) |
+| T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | Jose | `src/evaluate.py`, `tests/test_evaluate.py`, `reports/evaluation.md`, `reports/figures/fig_eval_*.png`, paper IV-E, V | T8 | done (PR #15) |
 | T11 | Next-day horizon comparison (retrain with `--horizon 24`, no 1-hour lag) | Ezekiel | `src/train.py`, `tests/test_train.py`, `reports/train_summary_h24.md`, paper IV-D | T8 | done (PR #11) |
-| T12 | Demo UI: Streamlit app, pick zone/day/hour, show predicted occupancy from the saved T8 models (team decision 2026-10-27) | Jose (accepted 2026-10-27) | `app/app.py`, `src/demo_data.py`, `tests/test_demo_data.py`, `requirements.txt` (streamlit, pinned), public repo `parking-occupancy-tup/parking-occupancy-demo` | T8, T9 | review (PR #18; deploy after merge) |
+| T12 | Demo UI: Streamlit app, pick zone/day/hour, show predicted occupancy from the saved T8 models (team decision 2026-10-27) | Jose (accepted 2026-10-27) | `app/app.py`, `src/demo_data.py`, `tests/test_demo_data.py`, `requirements.txt` (streamlit, pinned), public repo `parking-occupancy-tup/parking-occupancy-demo` | T8, T9 | done (PR #18; live at parking-occupancy-tup.streamlit.app) |
 | T14 | Tie the paper to the course textbook (Maheshwari, *Data Analytics Made Accessible*, 2020): CRISP-DM, cleaning practices, split, pruning, metrics, privacy; ref [17] | Ezekiel | `paper/paper.md` (IV intro, II-D, IV-B, IV-C, IV-D, References) | – | done (PR #13) |
 | T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | done (PR #3) |
 | T13 | GitHub Actions CI: run pytest on every push and PR (fills "Check status") | Ezekiel | `.github/workflows/tests.yml` | – | done (PR #12) |
-| T15 | Package deliverables (dataset, model, code) for hand-in, e.g. GitHub Release; shrink the 866 MB Random Forest file (compression or smaller trees) | Ezekiel | `src/train.py`, README | T8 | review (PR open; release at hand-in) |
-| T16 | Add linear regression as a third model (syllabus outcome: differentiate decision trees to regression) | Ezekiel | `src/train.py`, `tests/test_train.py` | T8 | review (PR open) |
-| T17 | Convert `paper/paper.md` to the IEEE two-column template, check 6-10 pages | Ezekiel | `tools/export_paper.py`, `paper/paper_ieee.docx/.pdf` | T9 results | review (PR open) |
-| T18 | Oral presentation slides, 20-30 min with visuals (split sections between both) | Ezekiel (deck), both present | `tools/make_slides.py`, `presentation/slides.pptx` | T9 | review (PR open) |
+| T15 | Package deliverables (dataset, model, code) for hand-in, e.g. GitHub Release; shrink the 866 MB Random Forest file (compression or smaller trees) | Ezekiel | `src/train.py`, README | T8 | done (PR #16; Release v1.0) |
+| T16 | Add linear regression as a third model (syllabus outcome: differentiate decision trees to regression) | Ezekiel | `src/train.py`, `tests/test_train.py` | T8 | done (PR #16) |
+| T17 | Convert `paper/paper.md` to the IEEE two-column template, check 6-10 pages | Ezekiel | `tools/export_paper.py`, `paper/paper_ieee.docx/.pdf` | T9 results | done (PR #19) |
+| T18 | Oral presentation slides, 20-30 min with visuals (split sections between both) | Ezekiel (deck), both present | `tools/make_slides.py`, `presentation/slides.pptx` | T9 | done (PR #19, #20) |
 
 Swap agreed 2026-10-27: Jose's laptop (16 GB RAM) runs the heavy raw-data stages T2–T3; Ezekiel's (5.8 GB) takes the light ones. After T3 the data is a small table (~80k rows for Mar–May), so T5–T9 run fine on either machine.
 

@@ -2,6 +2,13 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (wrap-up) - Ezekiel
+- Org invite accepted (admin on `parking-occupancy-tup`), so either of us can update the demo repo.
+- `TASKS.md`: T9, T12, T15-T18 marked done. README: removed duplicate `src.evaluate` line. PROGRESS milestones 4-5 updated.
+- Rebuilt `presentation/slides.pptx` (demo link is on slide 22) and `paper/paper_ieee.docx/.pdf` (body ends p. 10, refs on p. 11).
+- GitHub Release **v1.0** created from `main`: models.zip, occupancy.parquet, features.parquet, paper_ieee.pdf. If the paper or models change before hand-in, replace the assets (`gh release upload v1.0 <file> --clobber`).
+- Still open (later): final title, zone granularity, weather data; rehearsal.
+
 ## 2026-10-27 (evening) - Jose: T12 app, reworked to Ezekiel's demo-repo plan
 - Reviewed and merged #19 (T17/T18): 78 tests pass, export_paper and make_slides rebuild cleanly. Merged main into `jose/T12-demo` (kept both sides of requirements/HANDOFF).
 - Your #18 plan adopted. Org `parking-occupancy-tup` created by Jose (Free plan); **zekeyell invited as Owner, please accept**.
