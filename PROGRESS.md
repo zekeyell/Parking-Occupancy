@@ -11,7 +11,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 | 3. Features and split | Feature table, time-based split, baselines | Done (T6, T7; run on the real T3 table) |
 | 4. Modeling | Tuned RF and GB, comparison table | Tuned (T8, validation); test comparison in T9 |
 | 5. Interpretation | Feature importance, error by hour and zone | Not started |
-| 6. Writing | Methodology and results chapters, figures | Full draft in `paper/paper.md` (all sections); IEEE template export pending (T17) |
+| 6. Writing | Methodology and results chapters, figures | Full draft in `paper/paper.md` (all sections); IEEE export done (T17, paper/paper_ieee.docx) |
 
 ## Functional requirements
 
@@ -70,6 +70,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - (Jose) Reviewed and merged PRs #10–#14 (all branches passed pytest locally; resolved #14's TASKS/HANDOFF conflicts). Retrained T8/T11 on a second machine: same validation scores. T9 / FR-9–12: `python -m src.evaluate` scores models and baselines on the test set. Test RMSE/MAE: GB 6.14 / 4.38 (R² 0.927), RF 6.38 / 4.53, same-hour-last-week 9.68 / 6.85; next-day GB 8.33. Zone error tracks zone size (Spearman −0.96 vs. bays). Six figures, paper IV-E and V A–C written. 72 tests pass.
 - (Ezekiel) T15/T16: saved models compressed and Random Forest pre-pruned (min 5 samples per leaf, 100 trees): file 866 MB → 20 MB for +0.02 validation RMSE (6.88). Added linear regression as a third model: one-hot 7.04, plain integers 8.11. Ranking on validation: GB 6.44 < RF 6.88 < LR 7.04 < last week 10.86. README "Deliverables" section. 70 tests pass.
 - (Ezekiel) Updated T9 results for the smaller RF and linear regression (test RMSE GB 6.14, RF 6.46, LR 6.81, last week 9.68). Drafted the Abstract, II-A, IV-A and the Conclusion; the paper has no TODO sections left.
+- (Ezekiel) T17: IEEE two-column export (paper/paper_ieee.docx/.pdf, body 10 pages + references). T18: 21-slide deck with speaker notes (presentation/slides.pptx). 78 tests pass.
 
 ## Open questions / decisions needed
 
