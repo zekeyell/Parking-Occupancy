@@ -6,7 +6,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| 1. Setup and EDA | Repo, environment, schema documented, scope chosen, EDA plots | In progress |
+| 1. Setup and EDA | Repo, environment, schema documented, scope chosen, EDA plots | Done (EDA: T5) |
 | 2. Occupancy pipeline | Cleaning + occupancy calculation with unit tests | Done (T2, T3) |
 | 3. Features and split | Feature table, time-based split, baselines | Done (T6, T7; run on the real T3 table) |
 | 4. Modeling | Tuned RF and GB, comparison table | Not started |
@@ -63,6 +63,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - Decision (Ezekiel and Jose): exclude Kensington and East Melbourne from modelling (`features.exclude_areas`). On the real T3 table (34 zones), same-hour-last-week baseline: test RMSE 9.68, MAE 6.85 percentage points; training-mean baseline: RMSE 22.69, MAE 19.46.
 - (Ezekiel) After Jose's review of #6: `month` dropped from the model inputs (training has no May rows); added a per-zone-and-hour training-mean baseline (test RMSE 12.01, MAE 8.99). Real-data `reports/baselines.md` and `reports/data_dictionary.md` committed.
 - (Ezekiel) Reviewed and approved Jose's T3 (PR #5); occupancy math independently checked against a brute-force recount (0 mismatches at 60 and 30 min).
+- (Jose) T5 EDA: `python -m src.eda` writes four 300-dpi figures to `reports/figures/` (hour x weekday heatmap; hourly profile for weekdays, Saturdays and Sundays; mean rate per zone; daily coverage per zone) and `reports/eda_summary.md`. Paper IV-C4 added with Figs. 1-4. Findings: weekday peaks 12:00 (73.9%) and 20:00 (70.6%); Saturday evenings and Sunday middays are the busiest windows; zones range 32.9-67.5%; city-wide coverage dip on 24 March 2019 (0.61). 62 tests pass.
 
 ## Open questions / decisions needed
 

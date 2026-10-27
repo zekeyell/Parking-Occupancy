@@ -49,6 +49,8 @@ The download is a zip (~717 MB; the CSV inside is ~7.45 GB). Do not unzip it; se
 python -m src.load          # FR-1: schema summary -> reports/schema_summary.md
 python -m src.clean extract # FR-2/3: scope extract + profile (raw zip, ~7 min on 16 GB RAM)
 python -m src.clean clean   # FR-2: cleaning rules R1-R9 -> data/processed/clean.parquet
+python -m src.occupancy     # FR-4: occupancy per zone and hour -> data/shared/occupancy.parquet
+python -m src.eda           # T5: EDA figures -> reports/figures/ + reports/eda_summary.md
 python -m src.features      # FR-5: data/shared/occupancy.parquet -> features + reports/data_dictionary.md
 python -m src.baselines     # FR-6/7: time-based split + baselines -> reports/baselines.md
 pytest                      # unit tests
