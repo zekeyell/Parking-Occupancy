@@ -56,6 +56,7 @@ python -m src.baselines     # FR-6/7: time-based split + baselines -> reports/ba
 python -m src.train         # FR-8: tune RF + GB + linear regression on validation -> models/*.joblib (compressed) + reports/train_summary.md
 python -m src.train --horizon 24   # T11: next-day comparison -> models/*_h24.joblib + reports/train_summary_h24.md
 python -m src.evaluate      # FR-9..12: test-set scores, importance, figures -> reports/evaluation.md + reports/figures/fig_eval_*
+python -m src.demo_data     # T12: copy models + test-period rows into app/ (committed, used by the deployed demo)
 pytest                      # unit tests
 ```
 

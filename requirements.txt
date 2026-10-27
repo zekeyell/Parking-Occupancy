@@ -6,3 +6,4 @@ matplotlib==3.10.7
 seaborn==0.13.2
 PyYAML==6.0.3
 pytest==8.4.2
+streamlit==1.66.1

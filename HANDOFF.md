@@ -2,6 +2,15 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (late afternoon) — Jose: #16, #17 reviewed; T12 accepted, demo data (PR 1 of 2)
+- Reviewed and merged #16 (T15/T16; reproduced test RMSE GB 6.14, RF 6.46, LR 6.81; RF file 20.1 MB) and #17 (every paper number checked against the reports).
+- T12 accepted. Plan: Streamlit app on Streamlit Community Cloud that replays the test period (16–31 May 2019): pick zone, date, hour; show predicted vs. actual vs. same-hour-last-week and a 24-hour chart; optional next-day mode.
+- Why `app/` holds binaries: the cloud runs from a git checkout, where `/models/` and `data/processed/` are git-ignored. `python -m src.demo_data` copies the six compressed models (both horizons, ~43 MB total, largest 20 MB, under GitHub's 100 MB limit; files > 50 MB skipped) to `app/models/` and the test-period feature rows to `app/data/demo.parquet` (13,056 rows, 0.7 MB). Rerun it whenever models are retrained.
+- `.gitignore`: `models/` → `/models/` so only the root folder is ignored and `app/models/` can be committed.
+- `streamlit==1.66.1` pinned in `requirements.txt`. 77 tests pass (2 new).
+- This PR is data only so you can see `app/` first; the app (`app/app.py`) comes in PR 2 after this merges.
+- Deploy notes: models need scikit-learn 1.7.2 (pinned); check if Streamlit Cloud offers Python 3.14, else nearest; private repo, so set the app's sharing so Prof. Lee can open it.
+
 ## 2026-10-27 (night 3) — Ezekiel: Abstract, Conclusion, remaining paper TODOs
 - Checked `main` after #16: 75 tests pass, CI green.
 - Branch `ezekiel/abstract-conclusion`, paper only. Drafted the Abstract (220 words), II-A Parking Occupancy, IV-A Domain Understanding (users, regression task, next-hour horizon, success criterion = beat same-hour-last-week on unseen data, 6 GB constraint), and VI Conclusion (objectives met, quality of results, limits). Intro and keywords now mention linear regression. No `[TODO]` left in the paper.
