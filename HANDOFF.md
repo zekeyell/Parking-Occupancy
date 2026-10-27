@@ -2,6 +2,14 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (night 2) — Ezekiel: T15 smaller models, T16 linear regression
+- Branch `ezekiel/T15-T16-models`. **Jose, for T9/T12: please re-run `python -m src.train` (and `--horizon 24` if you use it) after this merges.** The bundle format is unchanged (`model`, `features`, `params`, `val_rmse`, `val_mae`), so your loading code keeps working.
+- T15: models are saved compressed and the Random Forest grid now uses 100 trees and `min_samples_leaf` 5/10/20. File 866 MB → 20 MB; validation RMSE 6.86 → 6.88 (MAE 4.92 unchanged). GB unchanged (6.44 / 4.63, now 0.9 MB). README has a "Deliverables" section; the GitHub Release (models.zip + processed Parquet files) is made at hand-in time from `main`.
+- T16: new third model `linear_regression` (`models/linear_regression.joblib`, a few KB). Grid: categorical features (hour, day of week, zone) as plain integers or one-hot. Validation: plain 8.11 / 5.98, one-hot **7.04 / 5.18** (best, saved). Next-day: 9.52 / 7.24. So: GB 6.44 < RF 6.88 < LR 7.04 < last-week baseline 10.86. Please include it in T9's test table.
+- Paper: II-D Linear Regression (Background renumbered: Evaluation Metrics is now II-E, Technology II-F); IV-D grid, model-size paragraph, linear-regression paragraph, next-day numbers updated.
+- 70 tests pass (3 new).
+- After merging #15 (T9) into this branch: small fix in Jose's `src/evaluate.py` so it handles the new model (label for `linear_regression`; impurity importance NaN for models without `feature_importances_`). Re-ran `python -m src.evaluate`: test RMSE/MAE/R² GB 6.14 / 4.38 / 0.927 (unchanged), RF **6.46** / 4.59 / 0.919 (was 6.38 with the 866 MB forest), LR 6.81 / 4.98 / 0.910; next-day GB 8.33, RF 8.55, LR 9.08 vs. 9.70. RF and GB now beat the baseline in all 34 zones, LR in 33. Updated `reports/evaluation.md`, the six `fig_eval_*` figures, paper IV-E and V-A/B/C (Table V has the LR row, plus a trees-vs-regression paragraph). 75 tests pass.
+
 ## 2026-10-27 (afternoon) — Jose: PR reviews, T9 evaluation
 - Reviewed and merged #12, #10, #11, #13, #14 (pytest passed on each branch). #14 conflicted with main in TASKS/HANDOFF; kept both sides and marked T8/T11/T13/T14 done. Decisions in #11 (60 min, next hour, demo UI) confirmed by Jose.
 - Reran `src.features` + `src.train` (+ `--horizon 24`) on Jose's machine: validation scores identical to Ezekiel's (GB 6.437, h24 GB 8.763).

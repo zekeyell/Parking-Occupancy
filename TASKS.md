@@ -20,8 +20,8 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T14 | Tie the paper to the course textbook (Maheshwari, *Data Analytics Made Accessible*, 2020): CRISP-DM, cleaning practices, split, pruning, metrics, privacy; ref [17] | Ezekiel | `paper/paper.md` (IV intro, II-D, IV-B, IV-C, IV-D, References) | – | done (PR #13) |
 | T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | done (PR #3) |
 | T13 | GitHub Actions CI: run pytest on every push and PR (fills "Check status") | Ezekiel | `.github/workflows/tests.yml` | – | done (PR #12) |
-| T15 | Package deliverables (dataset, model, code) for hand-in, e.g. GitHub Release; shrink the 866 MB Random Forest file (compression or smaller trees) | Ezekiel (proposed) | `src/train.py`, README | T8 | proposed |
-| T16 | Add linear regression as a third model (syllabus outcome: differentiate decision trees to regression) | Ezekiel (proposed) | `src/train.py`, `tests/test_train.py` | T8 | proposed |
+| T15 | Package deliverables (dataset, model, code) for hand-in, e.g. GitHub Release; shrink the 866 MB Random Forest file (compression or smaller trees) | Ezekiel | `src/train.py`, README | T8 | review (PR open; release at hand-in) |
+| T16 | Add linear regression as a third model (syllabus outcome: differentiate decision trees to regression) | Ezekiel | `src/train.py`, `tests/test_train.py` | T8 | review (PR open) |
 | T17 | Convert `paper/paper.md` to the IEEE two-column template, check 6-10 pages | TBD | paper export | T9 results | proposed |
 | T18 | Oral presentation slides, 20-30 min with visuals (split sections between both) | Both | slides | T9 | proposed |
 

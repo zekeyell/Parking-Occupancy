@@ -16,28 +16,35 @@ Every candidate is fit on the training set and scored on the validation set (occ
 
 | Rank | Parameters | Val RMSE | Val MAE | Fit (s) |
 |---:|---|---:|---:|---:|
-| 1 | `{'n_estimators': 300, 'max_depth': 20, 'min_samples_leaf': 1, 'max_features': 0.5}` | 6.860 | 4.918 | 9 |
-| 2 | `{'n_estimators': 300, 'max_depth': None, 'min_samples_leaf': 1, 'max_features': 0.5}` | 6.862 | 4.921 | 9 |
-| 3 | `{'n_estimators': 300, 'max_depth': 20, 'min_samples_leaf': 2, 'max_features': 1.0}` | 6.864 | 4.913 | 13 |
-| 4 | `{'n_estimators': 300, 'max_depth': None, 'min_samples_leaf': 2, 'max_features': 1.0}` | 6.865 | 4.913 | 12 |
-| 5 | `{'n_estimators': 300, 'max_depth': None, 'min_samples_leaf': 2, 'max_features': 0.5}` | 6.867 | 4.919 | 8 |
-| 6 | `{'n_estimators': 300, 'max_depth': None, 'min_samples_leaf': 5, 'max_features': 1.0}` | 6.868 | 4.910 | 11 |
-| 7 | `{'n_estimators': 300, 'max_depth': 20, 'min_samples_leaf': 5, 'max_features': 1.0}` | 6.868 | 4.910 | 11 |
-| 8 | `{'n_estimators': 300, 'max_depth': 20, 'min_samples_leaf': 2, 'max_features': 0.5}` | 6.868 | 4.915 | 7 |
-| 9 | `{'n_estimators': 300, 'max_depth': None, 'min_samples_leaf': 1, 'max_features': 1.0}` | 6.873 | 4.922 | 16 |
-| 10 | `{'n_estimators': 300, 'max_depth': 20, 'min_samples_leaf': 1, 'max_features': 1.0}` | 6.873 | 4.921 | 15 |
-| 11 | `{'n_estimators': 300, 'max_depth': None, 'min_samples_leaf': 5, 'max_features': 0.5}` | 6.917 | 4.948 | 6 |
-| 12 | `{'n_estimators': 300, 'max_depth': 20, 'min_samples_leaf': 5, 'max_features': 0.5}` | 6.918 | 4.951 | 6 |
+| 1 | `{'n_estimators': 100, 'max_depth': 20, 'min_samples_leaf': 5, 'max_features': 1.0}` | 6.879 | 4.918 | 4 |
+| 2 | `{'n_estimators': 100, 'max_depth': None, 'min_samples_leaf': 5, 'max_features': 1.0}` | 6.880 | 4.919 | 4 |
+| 3 | `{'n_estimators': 100, 'max_depth': None, 'min_samples_leaf': 10, 'max_features': 1.0}` | 6.915 | 4.943 | 5 |
+| 4 | `{'n_estimators': 100, 'max_depth': 20, 'min_samples_leaf': 10, 'max_features': 1.0}` | 6.915 | 4.943 | 4 |
+| 5 | `{'n_estimators': 100, 'max_depth': 20, 'min_samples_leaf': 5, 'max_features': 0.5}` | 6.927 | 4.959 | 2 |
+| 6 | `{'n_estimators': 100, 'max_depth': None, 'min_samples_leaf': 5, 'max_features': 0.5}` | 6.930 | 4.962 | 3 |
+| 7 | `{'n_estimators': 100, 'max_depth': None, 'min_samples_leaf': 10, 'max_features': 0.5}` | 6.971 | 4.991 | 3 |
+| 8 | `{'n_estimators': 100, 'max_depth': 20, 'min_samples_leaf': 10, 'max_features': 0.5}` | 6.977 | 4.994 | 2 |
+| 9 | `{'n_estimators': 100, 'max_depth': None, 'min_samples_leaf': 20, 'max_features': 1.0}` | 6.994 | 5.003 | 4 |
+| 10 | `{'n_estimators': 100, 'max_depth': 20, 'min_samples_leaf': 20, 'max_features': 1.0}` | 6.994 | 5.003 | 3 |
+| 11 | `{'n_estimators': 100, 'max_depth': 20, 'min_samples_leaf': 20, 'max_features': 0.5}` | 7.079 | 5.079 | 2 |
+| 12 | `{'n_estimators': 100, 'max_depth': None, 'min_samples_leaf': 20, 'max_features': 0.5}` | 7.079 | 5.079 | 2 |
 
 ## gradient_boosting
 
 | Rank | Parameters | Val RMSE | Val MAE | Fit (s) |
 |---:|---|---:|---:|---:|
-| 1 | `{'n_estimators': 600, 'learning_rate': 0.1, 'max_depth': 5, 'subsample': 0.8}` | 6.437 | 4.632 | 52 |
-| 2 | `{'n_estimators': 600, 'learning_rate': 0.05, 'max_depth': 5, 'subsample': 0.8}` | 6.457 | 4.646 | 50 |
-| 3 | `{'n_estimators': 300, 'learning_rate': 0.1, 'max_depth': 5, 'subsample': 0.8}` | 6.492 | 4.677 | 48 |
-| 4 | `{'n_estimators': 300, 'learning_rate': 0.05, 'max_depth': 5, 'subsample': 0.8}` | 6.581 | 4.734 | 47 |
-| 5 | `{'n_estimators': 600, 'learning_rate': 0.1, 'max_depth': 3, 'subsample': 0.8}` | 6.662 | 4.809 | 31 |
-| 6 | `{'n_estimators': 600, 'learning_rate': 0.05, 'max_depth': 3, 'subsample': 0.8}` | 6.730 | 4.850 | 48 |
-| 7 | `{'n_estimators': 300, 'learning_rate': 0.1, 'max_depth': 3, 'subsample': 0.8}` | 6.763 | 4.876 | 30 |
-| 8 | `{'n_estimators': 300, 'learning_rate': 0.05, 'max_depth': 3, 'subsample': 0.8}` | 6.880 | 4.965 | 30 |
+| 1 | `{'n_estimators': 600, 'learning_rate': 0.1, 'max_depth': 5, 'subsample': 0.8}` | 6.437 | 4.632 | 53 |
+| 2 | `{'n_estimators': 600, 'learning_rate': 0.05, 'max_depth': 5, 'subsample': 0.8}` | 6.457 | 4.646 | 59 |
+| 3 | `{'n_estimators': 300, 'learning_rate': 0.1, 'max_depth': 5, 'subsample': 0.8}` | 6.492 | 4.677 | 25 |
+| 4 | `{'n_estimators': 300, 'learning_rate': 0.05, 'max_depth': 5, 'subsample': 0.8}` | 6.581 | 4.734 | 27 |
+| 5 | `{'n_estimators': 600, 'learning_rate': 0.1, 'max_depth': 3, 'subsample': 0.8}` | 6.662 | 4.809 | 38 |
+| 6 | `{'n_estimators': 600, 'learning_rate': 0.05, 'max_depth': 3, 'subsample': 0.8}` | 6.730 | 4.850 | 35 |
+| 7 | `{'n_estimators': 300, 'learning_rate': 0.1, 'max_depth': 3, 'subsample': 0.8}` | 6.763 | 4.876 | 16 |
+| 8 | `{'n_estimators': 300, 'learning_rate': 0.05, 'max_depth': 3, 'subsample': 0.8}` | 6.880 | 4.965 | 31 |
+
+## linear_regression
+
+| Rank | Parameters | Val RMSE | Val MAE | Fit (s) |
+|---:|---|---:|---:|---:|
+| 1 | `{'one_hot': True}` | 7.042 | 5.182 | 0 |
+| 2 | `{'one_hot': False}` | 8.108 | 5.982 | 0 |

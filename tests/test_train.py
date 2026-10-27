@@ -66,3 +66,34 @@ def test_next_day_horizon_rebuilds_features_without_short_lags(tmp_path):
     assert saved["random_forest"].name == "random_forest_h24.joblib"
     feats = joblib.load(saved["gradient_boosting"])["features"]
     assert "occ_lag_1h" not in feats and {"occ_lag_24h", "occ_lag_168h"} <= set(feats)
+
+
+def test_linear_regression_one_hot_uses_dummy_variables():
+    feats = ["hour", "day_of_week", "is_weekend", "zone_id", "occ_lag_1h"]
+    plain = train.make_model("linear_regression", {"one_hot": False}, 42, feats)
+    dummies = train.make_model("linear_regression", {"one_hot": True}, 42, feats)
+    assert type(plain).__name__ == "LinearRegression"
+    assert dummies.steps[0][1].transformers[0][2] == ["hour", "day_of_week", "zone_id"]
+
+
+def test_one_hot_beats_plain_linear_on_a_daily_peak():
+    # The synthetic rate peaks at 13:00; a straight line in "hour" cannot follow that, dummies can.
+    c = cfg()
+    sp = time_split(build_features(occupancy_grid(), c["features"]), c)
+    feats = train.feature_columns(c["features"])
+    _, res = train.tune("linear_regression", {"one_hot": [False, True]}, sp, feats, seed=42)
+    assert res.loc[0, "params"] == {"one_hot": True}
+    assert res.loc[0, "val_rmse"] < res.loc[1, "val_rmse"]
+
+
+def test_saved_models_are_compressed(tmp_path):
+    c = cfg()
+    feat_path = tmp_path / "features.parquet"
+    build_features(occupancy_grid(), c["features"]).to_parquet(feat_path)
+    c["features"]["output"] = str(feat_path)
+    c["train"] = {"grids": TINY}
+    saved = train.run(c, model_dir=tmp_path / "m", report=tmp_path / "t.md")
+    assert set(saved) == {"random_forest", "gradient_boosting", "linear_regression"}
+    raw = tmp_path / "raw.joblib"
+    joblib.dump(joblib.load(saved["random_forest"]), raw)  # same bundle, uncompressed
+    assert saved["random_forest"].stat().st_size < raw.stat().st_size / 2

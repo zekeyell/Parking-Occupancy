@@ -36,6 +36,7 @@ from src.train import MODELS, load_features, with_horizon  # noqa: E402
 
 DPI = 300
 LABELS = {"random_forest": "Random Forest", "gradient_boosting": "Gradient Boosting",
+          "linear_regression": "Linear regression (one-hot)",
           "last_week": "Same hour last week", "zone_hour_mean": "Zone-hour training mean",
           "training_mean": "Training mean"}
 MAIN = ["gradient_boosting", "random_forest", "last_week"]  # shown in the breakdown charts
@@ -87,11 +88,13 @@ def breakdown(pred: pd.DataFrame, by: str, metric=rmse) -> pd.DataFrame:
 
 
 def importance(bundle: dict, rows: pd.DataFrame, seed: int, repeats: int = 5) -> pd.DataFrame:
-    """Impurity importance (from training) and permutation importance (RMSE increase on ``rows``)."""
+    """Impurity importance (from training; NaN for models without it, e.g. linear regression)
+    and permutation importance (RMSE increase on ``rows``)."""
     m, feats = bundle["model"], bundle["features"]
     perm = permutation_importance(m, rows[feats], rows[TARGET], scoring="neg_root_mean_squared_error",
                                   n_repeats=repeats, random_state=seed, n_jobs=1)
-    return (pd.DataFrame({"feature": feats, "impurity": m.feature_importances_,
+    impurity = getattr(m, "feature_importances_", np.full(len(feats), np.nan))
+    return (pd.DataFrame({"feature": feats, "impurity": impurity,
                           "permutation_rmse": perm.importances_mean, "permutation_std": perm.importances_std})
             .sort_values("permutation_rmse", ascending=False).reset_index(drop=True))
 
