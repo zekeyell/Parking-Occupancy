@@ -1,8 +1,7 @@
 # Parking Space Occupancy Prediction Using Machine Learning
 
 <!-- Living draft. Format follows the TUP BSCS DA reference papers (IEEE conference style).
-     Sections marked [TODO] are filled in as the pipeline is built. Export to IEEE .docx/PDF near submission. -->
-
+     All sections drafted (2026-10-27). Export to Prof. Lee's IEEE template near submission (T17). -->
 Ezekiel Jairus Solitario
 College of Science – BSCS 3A
 Technological University of the Philippines – Manila
@@ -17,19 +16,19 @@ josesalvador.rentoria@tup.edu.ph
 
 ---
 
-**Abstract**—[TODO: write last. ~150–200 words: problem, dataset, event-to-occupancy transformation, models (Random Forest, Gradient Boosting), time-based evaluation, headline RMSE/MAE vs. baseline, key features.]
+**Abstract**—Drivers searching for on-street parking add to congestion, and cities have few ways to anticipate where spaces will be scarce. This study predicts the hourly occupancy rate of on-street parking zones from the City of Melbourne's 2019 in-ground sensor data. The raw data contain no occupancy figure, only 42.7 million status periods of individual bays, so a tested pipeline was built to clean the periods for March to May 2019 and convert them into the share of monitored bay-time that was occupied, per zone and hour. Calendar, zone, and past-occupancy features were then used to train Random Forest, Gradient Boosting, and linear regression models, following CRISP-DM. The models were tuned on early May and tested on the last two weeks of May, which were not used for any earlier decision. On the test set, Gradient Boosting predicted next-hour occupancy for 34 zones with an RMSE of 6.14 and an MAE of 4.38 percentage points (R² = 0.927), 37% lower in RMSE than predicting the value of the same hour one week earlier (9.68). The Random Forest (6.46) and linear regression (6.81) also beat every baseline. The occupancy of the previous hour was the most important feature, and errors were largest in zones with few bays. Forecasting a full day ahead raised the error to 8.33, still below the weekly baseline.
 
-**Keywords**—parking occupancy, regression, random forest, gradient boosting, smart parking, data mining
+**Keywords**—parking occupancy, regression, random forest, gradient boosting, linear regression, smart parking, data mining
 
 ## I. Introduction
 
 Drivers searching for on-street parking spend time cruising, which adds to traffic congestion and emissions [6]. Parking authorities, in turn, have limited means of anticipating demand by area and hour. Cities that have installed in-ground bay sensors now hold years of records describing when each bay was occupied, which makes it possible to learn recurring demand patterns from history.
 
-This study uses the City of Melbourne On-street Car Parking Sensor Data for 2019 to predict the occupancy rate of on-street parking per zone and time window. The raw data does not contain an occupancy figure; it records status periods for individual bays. The core of the work is therefore a reproducible pipeline that transforms these records into an hourly occupancy rate, engineers time and location features, and trains Random Forest and Gradient Boosting regressors that are evaluated on later, unseen periods against simple baselines.
+This study uses the City of Melbourne On-street Car Parking Sensor Data for 2019 to predict the occupancy rate of on-street parking per zone and time window. The raw data does not contain an occupancy figure; it records status periods for individual bays. The core of the work is therefore a reproducible pipeline that transforms these records into an hourly occupancy rate, engineers time and location features, and trains Random Forest and Gradient Boosting regressors, with linear regression as a statistical reference, that are evaluated on later, unseen periods against simple baselines.
 
 The objectives of the study are:
 1. To transform event-level parking sensor records into a continuous occupancy-rate dataset per zone and time window.
-2. To train and compare Random Forest and Gradient Boosting regressors against a training-mean baseline and a same-hour-last-week baseline.
+2. To train and compare Random Forest and Gradient Boosting regressors against linear regression, a training-mean baseline, and a same-hour-last-week baseline.
 3. To evaluate the models with a time-based split using RMSE and MAE in occupancy percentage points.
 4. To identify which features drive occupancy and where predictions fail.
 
@@ -38,7 +37,9 @@ Although the data come from Melbourne, the problem is shared by dense Philippine
 ## II. Background
 
 ### A. Parking Occupancy
-[TODO: definition of occupancy rate; sensors; why demand repeats daily/weekly.]
+The occupancy of on-street parking is the share of the available spaces that are in use. In Melbourne, many on-street bays have an in-ground sensor that detects whether a vehicle is present. Each sensor reports a series of status periods, each saying that the bay was occupied or vacant from one time to another, and restarts its recording at midnight [14]. A single bay is either full or empty at any moment, so its state is too noisy to predict usefully; grouping bays into zones and predicting the occupied share of the zone is the common approach [7], [14].
+
+Parking demand follows people's routines. Commuters, shoppers, and evening visitors arrive at similar times on similar days, so occupancy tends to rise and fall in a daily cycle that differs between weekdays and weekends and repeats from week to week. This regularity is what makes the rate predictable from the hour, the day of the week, and recent and past values, and it is why the occupancy one week earlier is a strong baseline.
 
 The occupancy rate of zone *i* in time window *t* is defined as:
 
@@ -112,7 +113,9 @@ Three points emerge from the literature. First, tree ensembles, Random Forest in
 This study adapts the Cross-Industry Standard Process for Data Mining (CRISP-DM) [17], which has six phases: business (domain) understanding, data understanding, data preparation, modeling, evaluation, and deployment. Sections IV-A to IV-E follow the first five phases.
 
 ### A. Domain Understanding
-[TODO]
+The users of an occupancy forecast are drivers, who could be guided to zones where spaces are likely to be free, and parking authorities, who plan enforcement, pricing, and capacity. Both need to know how full an area will be at a given hour rather than whether one particular bay will be free. The data mining task was therefore defined as regression: predicting the occupancy rate (0–100%) of a zone for a one-hour window. The zone is the precinct (AreaName) recorded with each sensor, and the main forecast horizon is the next hour, which suits real-time guidance; a next-day horizon, which suits planning, is reported as a comparison.
+
+A model is useful only if it predicts better than simple rules that need no learning. The success criterion was set before modeling: the models must have a lower RMSE and MAE than the occupancy of the same zone and hour one week earlier, on a later period that was not used to build or tune them. The work also had a practical constraint: the full pipeline had to run on a laptop with about 6 GB of memory, so the raw data were processed in chunks and the study period was limited to three months.
 
 ### B. Data Understanding
 The dataset is the City of Melbourne On-street Car Parking Sensor Data – 2019, obtained from the City of Melbourne Open Data portal. It was distributed as a single CSV file of approximately 7.45 GB (717 MB compressed). Because of its size, the file was read directly from the compressed archive in chunks of one million rows rather than being loaded into memory at once.
@@ -333,7 +336,11 @@ Fig. 10. Permutation importance on the test set: rise in RMSE when a feature is 
 
 ## VI. Conclusion
 
-[TODO]
+This study predicted the hourly occupancy rate of on-street parking zones in Melbourne from bay-level sensor records. The four objectives were met. First, 10.1 million cleaned status periods from March to May 2019 were turned into an hourly occupancy rate for 36 zones by a documented pipeline with unit tests; this transformation, rather than the modeling, took most of the effort. Second, Random Forest, Gradient Boosting, and linear regression models were trained and compared with three baselines. Third, on two weeks that were not used for any earlier decision, all three models met the success criterion set in Section IV-A: Gradient Boosting reached an RMSE of 6.14 and an MAE of 4.38 percentage points, 37% lower in RMSE than the same-hour-last-week baseline, and it was better than the baseline in every hour and in all 34 modeled zones. Fourth, the occupancy of the previous hour was the most important input, followed by the hour of day and the value one week earlier, and the largest errors occurred in zones with few bays, where a single car changes the rate by many points.
+
+The quality of the results is good for the purpose. A typical next-hour error of about four percentage points is small compared with the average weekday swing from 25% occupancy at 04:00 to 74% at noon (Fig. 2), and it would be enough to tell a driver whether a zone is likely to be nearly full. The tree ensembles were more accurate than linear regression, but by less than one point, which shows that most of the predictability comes from the regular daily and weekly pattern and from recent values, and that careful data preparation mattered as much as the choice of algorithm. When the previous hour is not available, as in a next-day forecast, the error rises to 8.33, still below the weekly baseline but much closer to it.
+
+The results have limits. The study covers three months of one city, with no public holiday in the test period, so the holiday effect and seasonal changes were not evaluated. Zones are the unit of prediction, so the models do not say which street or bay will be free. The recommendations below address these limits.
 
 ## VII. Recommendations
 
