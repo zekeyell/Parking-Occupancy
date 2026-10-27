@@ -67,6 +67,8 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - (Ezekiel) Reviewed and merged Jose's T5 (PR #9). T8 / FR-8: `python -m src.train` tunes Random Forest and Gradient Boosting on the validation set (20 candidates, ~10 min). Best validation RMSE/MAE: GB 6.44 / 4.63, RF 6.86 / 4.92, vs. same-hour-last-week 10.86 / 7.83. Checked the day-of-week feature: the weekend flag alone is 0.08-0.09 RMSE worse, so the full day of week stays. 66 tests pass.
 - (Ezekiel) Decisions: 60-minute window, next-hour horizon, demo UI (T12, proposed for Jose). T11: next-day (24 h) models, validation RMSE GB 8.76 / RF 9.01 vs. baseline 10.87. Paper: Recommendations, Philippine relevance, tools list. 67 tests pass.
 - (Ezekiel) T14: tied the paper to the course textbook (Maheshwari 2020, ref [17]): CRISP-DM phases, cleaning-practice mapping, split ratios, pre-pruning, metrics, privacy. Suggested R², per-hour/zone errors and baseline reference lines for T9.
+- (Jose) Reviewed and merged PRs #10–#14 (all branches passed pytest locally; resolved #14's TASKS/HANDOFF conflicts). Retrained T8/T11 on a second machine: same validation scores. T9 / FR-9–12: `python -m src.evaluate` scores models and baselines on the test set. Test RMSE/MAE: GB 6.14 / 4.38 (R² 0.927), RF 6.38 / 4.53, same-hour-last-week 9.68 / 6.85; next-day GB 8.33. Zone error tracks zone size (Spearman −0.96 vs. bays). Six figures, paper IV-E and V A–C written. 72 tests pass.
+
 
 ## Open questions / decisions needed
 

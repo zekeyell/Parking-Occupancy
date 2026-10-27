@@ -266,11 +266,60 @@ The day of the week is used as one integer feature (0 = Monday to 6 = Sunday) ne
 *Next-day comparison.* The main models forecast one hour ahead, so the occupancy of the previous hour is a valid input. To see how much of their accuracy depends on it, both models were retuned with the same grids for a 24-hour horizon, which removes the one-hour lag and leaves the lags at 24 and 168 hours. On the validation set the best next-day models reached an RMSE of 8.76 (MAE 6.43) for Gradient Boosting and 9.01 (MAE 6.61) for the Random Forest, against 10.87 (MAE 7.84) for the same-hour-last-week baseline on the same windows. Losing the last hour costs about 2.2–2.3 RMSE points, but both models still improve on the baseline by 1.9–2.1 points, so the calendar, zone, and day-old values carry useful information on their own.
 
 ### E. Evaluation
-[TODO: FR-9.]
+The tuned models and all baselines were scored once on the test set (16–31 May 2019), which was not used for any earlier decision. All methods are scored on the same 12,944 zone-hour windows. Model predictions are clipped to the valid range of 0–100%. Besides RMSE and MAE, the coefficient of determination R² is reported, the share of the variance in the occupancy rate that a method explains [17]. Errors are also broken down by hour of day and by zone (FR-9), because an average can hide where a model fails [17].
+
+Feature importance (FR-10) is measured in two ways. Impurity importance comes from the fitted trees and sums to one, but it favours features with many distinct values. Permutation importance is therefore used as the main measure: each feature is shuffled in turn on the test set (five repeats, seed 42), and the resulting rise in RMSE is recorded. To check that the saved models can be reused (FR-12), they were reloaded from disk and rescored on the validation set; both reproduced the scores stored at training time exactly. Training was also repeated on a second machine and gave the same validation scores to three decimals.
 
 ## V. Results and Discussion
 
-[TODO: Table of RMSE/MAE for all models and baselines; error by hour and zone; feature importance; heatmap; predicted vs. actual; residuals.]
+### A. Overall Accuracy
+Both models beat every baseline on the test set (Table V, Fig. 5). Gradient Boosting has the lowest error, with an RMSE of 6.14 and an MAE of 4.38 percentage points, and explains 92.7% of the variance. This is 36.6% lower in RMSE and 36.1% lower in MAE than the same-hour-last-week baseline. The Random Forest is slightly worse, at 6.38 and 4.53 points. In plain terms, the next-hour forecast of a zone's occupancy is typically off by about 4.4 percentage points. It is within 5 points for 67.9% of the test windows and within 10 points for 90.4%. The test errors are slightly lower than the validation errors (Section IV-D), so the models did not over-fit the validation period.
+
+TABLE V. TEST RESULTS (16–31 MAY 2019, 12,944 WINDOWS, PERCENTAGE POINTS)
+
+| Method | RMSE | MAE | R² |
+|---|---:|---:|---:|
+| Gradient Boosting | 6.14 | 4.38 | 0.927 |
+| Random Forest | 6.38 | 4.53 | 0.921 |
+| Same hour last week | 9.68 | 6.85 | 0.818 |
+| Training mean per zone and hour | 12.01 | 8.99 | 0.719 |
+| Training mean | 22.69 | 19.46 | −0.003 |
+
+![Fig. 5](../reports/figures/fig_eval_comparison.png)
+
+Fig. 5. Test RMSE and MAE of the models and baselines.
+
+The next-day models (Section IV-D) were scored on the same test period. Without the previous hour, Gradient Boosting reaches an RMSE of 8.33 (MAE 6.05, R² 0.865) and the Random Forest 8.53 (MAE 6.16). Both still beat the same-hour-last-week baseline (9.70) on the same windows, but by much less than the next-hour models.
+
+### B. Errors by Hour and Zone
+The error changes with the time of day (Fig. 6). It is lowest at night, when few cars arrive or leave (4.4 points at 03:00 for Gradient Boosting), and highest when demand is changing fastest: in the morning rise around 10:00 (7.2) and in the late afternoon around 17:00 (7.7), when daytime parkers leave and evening visitors arrive. The models beat the weekly baseline in every hour. Saturdays are the hardest days (RMSE 6.88), matching their different evening pattern in Fig. 2.
+
+![Fig. 6](../reports/figures/fig_eval_rmse_by_hour.png)
+
+Fig. 6. Test RMSE by hour of day.
+
+The error differs far more between zones than between hours, from 3.0 points in Queensberry to 14.4 in Degraves (Fig. 7). Gradient Boosting beats the weekly baseline in all 34 zones and the Random Forest in 30 of them. Zone size explains almost all of this spread: the rank correlation between a zone's RMSE and its number of bays is −0.96. Queensberry, Docklands, and Southbank have 412 to 636 bays and errors below 4 points. The five worst zones have 8 to 39 bays. In a zone of 8 bays, one car arriving or leaving moves the rate by 12.5 points, so its hourly occupancy is noisy by nature and cannot be predicted closely from past values. Coverage is not the cause, since the worst zones have coverage of 0.82–0.96, similar to the best.
+
+![Fig. 7](../reports/figures/fig_eval_rmse_by_zone.png)
+
+Fig. 7. Test RMSE per zone for Gradient Boosting (bars) and the same-hour-last-week baseline (marks).
+
+Fig. 8 compares the predictions with the actual rates in the first test week for the best, a median, and the worst zone. In Queensberry the models follow the daily cycle closely. In Degraves the rate jumps by 20–40 points from hour to hour, and the models follow the general level but not the jumps. The gaps are windows with too little coverage, which have no rate. The residuals (Fig. 9) are centred on zero (mean 0.0), roughly symmetric, and widest for mid-range predictions, where a zone can most easily move up or down.
+
+![Fig. 8](../reports/figures/fig_eval_pred_vs_actual.png)
+
+Fig. 8. Actual and predicted occupancy, 16–22 May 2019, for the zones with the lowest (Queensberry), median (Twin Towers), and highest (Degraves) test RMSE.
+
+![Fig. 9](../reports/figures/fig_eval_residuals.png)
+
+Fig. 9. Gradient Boosting test residuals against the prediction (left) and their distribution (right).
+
+### C. Feature Importance
+The occupancy of the previous hour is by far the most important input (Fig. 10). Shuffling it raises the test RMSE by 16.4 points for Gradient Boosting and 15.1 for the Random Forest. Next come the hour of day (3.2 and 2.0) and the value one week earlier (2.4 and 3.6). The value one day earlier, the zone, and the day of the week add less than one point each, because the lags already carry most of what they describe. The weekend flag adds almost nothing once the day of the week is known (0.03), and the holiday flag adds nothing, since there are no public holidays in the test period. These results agree with the next-day comparison: when the previous hour is not available, the error rises by about 2.2 points.
+
+![Fig. 10](../reports/figures/fig_eval_importance.png)
+
+Fig. 10. Permutation importance on the test set: rise in RMSE when a feature is shuffled (mean of five repeats; bars show one standard deviation).
 
 ## VI. Conclusion
 
