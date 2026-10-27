@@ -11,22 +11,26 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 FIG = Path("reports/figures")
-# Palette: night-navy with parking-sign amber and a teal accent.
-NAVY, NAVY2 = RGBColor(0x0B, 0x1F, 0x3A), RGBColor(0x16, 0x32, 0x5C)
-TEAL, AMBER = RGBColor(0x14, 0xB8, 0xA6), RGBColor(0xF5, 0xA5, 0x24)
-BG, CARD, LINE = RGBColor(0xF4, 0xF7, 0xFB), RGBColor(0xFF, 0xFF, 0xFF), RGBColor(0xD9, 0xE2, 0xEC)
-INK, MUTED, WHITE = RGBColor(0x1E, 0x29, 0x3B), RGBColor(0x64, 0x74, 0x8B), RGBColor(0xFF, 0xFF, 0xFF)
-SOFT_TEAL = RGBColor(0xD5, 0xF5, 0xF1)
+# Palette: TUP maroon and gold on a warm cream background.
+MAROON, MAROON_DK = RGBColor(0x7B, 0x11, 0x13), RGBColor(0x4A, 0x0A, 0x0C)
+ROSE, ROSE_DK = RGBColor(0xB5, 0x4A, 0x4F), RGBColor(0x6A, 0x1C, 0x20)
+GOLD, GOLD_DK = RGBColor(0xD4, 0xA0, 0x17), RGBColor(0xA8, 0x7C, 0x0A)
+GOLD_LT, GOLD_SOFT = RGBColor(0xF8, 0xEB, 0xC4), RGBColor(0xE9, 0xD3, 0x8E)
+BG, CARD, LINE = RGBColor(0xFB, 0xF8, 0xF3), RGBColor(0xFF, 0xFF, 0xFF), RGBColor(0xE8, 0xDF, 0xD0)
+INK, MUTED, WHITE = RGBColor(0x2B, 0x1B, 0x1C), RGBColor(0x7A, 0x6A, 0x60), RGBColor(0xFF, 0xFF, 0xFF)
+CREAM_LT = RGBColor(0xF1, 0xE4, 0xD3)
 FONT = "Segoe UI"
 EZ, JO = "Ezekiel", "Jose"
-PRESENTER_COLOR = {EZ: TEAL, JO: AMBER, "Both": NAVY2}
+PRESENTER_COLOR = {EZ: MAROON, JO: GOLD, "Both": ROSE}
 
 # Each slide: title, bullets (or None), optional figure, optional table, presenter, notes (script).
 SLIDES = [
@@ -155,14 +159,17 @@ SLIDES = [
 W, H = Inches(13.333), Inches(7.5)
 
 
-def _box(slide, shape, x, y, w, h, fill, line=None, radius=None):
+def _box(slide, shape, x, y, w, h, fill, line=None, radius=None, line_w=1.0):
     s = slide.shapes.add_shape(shape, x, y, w, h)
-    s.fill.solid()
-    s.fill.fore_color.rgb = fill
+    if fill is None:
+        s.fill.background()
+    else:
+        s.fill.solid()
+        s.fill.fore_color.rgb = fill
     if line is None:
         s.line.fill.background()
     else:
-        s.line.color.rgb, s.line.width = line, Pt(1)
+        s.line.color.rgb, s.line.width = line, Pt(line_w)
     s.shadow.inherit = False
     if radius is not None and shape == MSO_SHAPE.ROUNDED_RECTANGLE:
         s.adjustments[0] = radius
@@ -196,107 +203,172 @@ def _background(slide, color):
     bg.fore_color.rgb = color
 
 
-def _parking_badge(slide, x, y, d):
-    """Round amber 'P' sign: the deck's logo."""
-    c = _box(slide, MSO_SHAPE.OVAL, x, y, d, d, AMBER)
-    _write(c, ["P"], int(d / Inches(1) * 40), NAVY, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+def _fade(slide):
+    """Soft fade transition between slides."""
+    sld = slide._element
+    for old in sld.findall(qn("p:transition")):
+        sld.remove(old)
+    tr = etree.SubElement(sld, qn("p:transition"), spd="med")
+    etree.SubElement(tr, qn("p:fade"))
+
+
+# ---------- decorative elements ----------
+
+def _parking_badge(slide, x, y, d, ring=True):
+    """Round gold 'P' sign with a thin outer ring: the deck's logo."""
+    if ring:
+        pad = int(d * 0.12)
+        _box(slide, MSO_SHAPE.OVAL, x - pad, y - pad, d + 2 * pad, d + 2 * pad, None, GOLD, line_w=1.25)
+    c = _box(slide, MSO_SHAPE.OVAL, x, y, d, d, GOLD)
+    _write(c, ["P"], int(d / Inches(1) * 40), MAROON_DK, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+
+
+def _rings(slide, cx, cy, radii, color, width=1.5):
+    """Concentric outline circles centred on (cx, cy), partly off-slide for a soft background motif."""
+    for r in radii:
+        _box(slide, MSO_SHAPE.OVAL, cx - r, cy - r, 2 * r, 2 * r, None, color, line_w=width)
+
+
+def _dots(slide, x, y, cols, rows, step, d, color):
+    for i in range(cols):
+        for j in range(rows):
+            _box(slide, MSO_SHAPE.OVAL, x + i * step, y + j * step, d, d, color)
+
+
+def _road(slide, y, color, dash=Inches(0.45), gap=Inches(0.3), h=Inches(0.06)):
+    """Dashed road-marking line across the slide."""
+    x = Inches(0.0)
+    while x < W:
+        _box(slide, MSO_SHAPE.RECTANGLE, int(x), y, int(min(dash, W - x)), h, color)
+        x += dash + gap
+
+
+def _progress(slide, n, total, dark=False):
+    track = ROSE_DK if dark else LINE
+    _box(slide, MSO_SHAPE.RECTANGLE, 0, H - Inches(0.08), W, Inches(0.08), track)
+    _box(slide, MSO_SHAPE.RECTANGLE, 0, H - Inches(0.08), int(W * n / total), Inches(0.08), GOLD)
 
 
 def _footer(slide, n, total, who, dark=False):
-    color = PRESENTER_COLOR.get(who, TEAL)
-    chip = _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(6.92), Inches(2.1), Inches(0.36), color,
+    color = PRESENTER_COLOR.get(who, MAROON)
+    chip = _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(6.82), Inches(2.2), Inches(0.38), color,
                 radius=0.5)
-    _write(chip, [f"Presenter: {who}"], 11, WHITE if color != AMBER else NAVY, True, PP_ALIGN.CENTER,
+    _write(chip, [f"●  {who}"], 12, WHITE if color != GOLD else MAROON_DK, True, PP_ALIGN.CENTER,
            MSO_ANCHOR.MIDDLE)
-    _text(slide, Inches(9.2), Inches(6.9), Inches(3.5), Inches(0.4), [f"{n} / {total}"], 11,
-          WHITE if dark else MUTED, False, PP_ALIGN.RIGHT)
+    _text(slide, Inches(8.7), Inches(6.82), Inches(4.0), Inches(0.38), [f"CS333 Data Analytics   |   {n:02d} / {total}"],
+          11, CREAM_LT if dark else MUTED, False, PP_ALIGN.RIGHT, MSO_ANCHOR.MIDDLE)
+    _progress(slide, n, total, dark)
 
 
 def _title_bar(slide, title):
-    _box(slide, MSO_SHAPE.RECTANGLE, 0, 0, Inches(0.22), H, TEAL)
-    _text(slide, Inches(0.6), Inches(0.35), Inches(11.2), Inches(0.9), [title], 30, NAVY, True)
-    _box(slide, MSO_SHAPE.RECTANGLE, Inches(0.7), Inches(1.18), Inches(1.0), Inches(0.07), AMBER)
-    _parking_badge(slide, Inches(12.35), Inches(0.4), Inches(0.6))
+    _box(slide, MSO_SHAPE.RECTANGLE, 0, 0, Inches(0.24), H, MAROON)
+    _box(slide, MSO_SHAPE.RECTANGLE, Inches(0.24), 0, Inches(0.05), H, GOLD)
+    _text(slide, Inches(0.65), Inches(0.32), Inches(10.6), Inches(0.9), [title], 30, MAROON, True)
+    _box(slide, MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(1.16), Inches(0.9), Inches(0.07), GOLD)
+    _box(slide, MSO_SHAPE.OVAL, Inches(1.73), Inches(1.14), Inches(0.11), Inches(0.11), MAROON)
+    _dots(slide, Inches(11.0), Inches(0.5), 4, 2, Inches(0.22), Inches(0.07), GOLD_SOFT)
+    _parking_badge(slide, Inches(12.3), Inches(0.38), Inches(0.62))
 
 
 def _cover(slide, s):
-    _background(slide, NAVY)
-    _box(slide, MSO_SHAPE.RECTANGLE, 0, Inches(6.6), W, Inches(0.9), NAVY2)
-    for k in range(6):  # stylised parking-bay lines on the right
-        _box(slide, MSO_SHAPE.RECTANGLE, Inches(9.4 + 0.62 * k), Inches(0.9), Inches(0.07), Inches(1.6), AMBER)
-    _parking_badge(slide, Inches(0.8), Inches(0.9), Inches(1.1))
-    _text(slide, Inches(0.8), Inches(2.45), Inches(11.5), Inches(2.1), [s["title"]], 42, WHITE, True,
+    _background(slide, MAROON_DK)
+    _rings(slide, Inches(12.4), Inches(6.6), [Inches(r) for r in (1.6, 2.4, 3.2, 4.0)], ROSE_DK, 2.0)
+    for k in range(6):  # parking-bay lines
+        _box(slide, MSO_SHAPE.RECTANGLE, Inches(9.2 + 0.62 * k), Inches(0.85), Inches(0.08), Inches(1.7), GOLD)
+    _box(slide, MSO_SHAPE.RECTANGLE, Inches(9.2), Inches(2.55), Inches(3.18), Inches(0.08), GOLD)
+    _dots(slide, Inches(0.85), Inches(6.35), 10, 1, Inches(0.28), Inches(0.08), GOLD_SOFT)
+    _parking_badge(slide, Inches(0.85), Inches(0.85), Inches(1.05))
+    _text(slide, Inches(2.15), Inches(1.05), Inches(6), Inches(0.7), ["CS333 DATA ANALYTICS  ·  FINAL PROJECT"], 16, GOLD, True,
+          anchor=MSO_ANCHOR.MIDDLE)
+    _text(slide, Inches(0.8), Inches(2.45), Inches(11.4), Inches(2.1), [s["title"]], 42, WHITE, True,
           anchor=MSO_ANCHOR.BOTTOM)
-    _box(slide, MSO_SHAPE.RECTANGLE, Inches(0.9), Inches(4.7), Inches(1.6), Inches(0.08), TEAL)
-    _text(slide, Inches(0.8), Inches(4.95), Inches(11.5), Inches(1.6), s["sub"].split("\n"), 20,
-          RGBColor(0xC7, 0xD2, 0xE0))
+    _box(slide, MSO_SHAPE.RECTANGLE, Inches(0.9), Inches(4.7), Inches(1.6), Inches(0.08), GOLD)
+    _text(slide, Inches(0.8), Inches(4.95), Inches(11.4), Inches(1.4), s["sub"].split("\n"), 20, CREAM_LT)
+    _road(slide, H - Inches(0.35), GOLD)
 
 
-def _section(slide, s, idx):
-    _background(slide, NAVY)
-    _text(slide, Inches(0.9), Inches(2.0), Inches(3), Inches(1.4), [f"0{idx}"], 80, AMBER, True)
-    _text(slide, Inches(0.9), Inches(3.35), Inches(11), Inches(1.2), [s["title"]], 48, WHITE, True)
-    _box(slide, MSO_SHAPE.RECTANGLE, Inches(1.0), Inches(4.55), Inches(1.4), Inches(0.08), TEAL)
-    _text(slide, Inches(0.9), Inches(4.8), Inches(11), Inches(1), [s["sub"]], 22, RGBColor(0xC7, 0xD2, 0xE0))
-    _parking_badge(slide, Inches(11.6), Inches(0.7), Inches(0.9))
+def _section(slide, s, idx, n_sections):
+    _background(slide, MAROON_DK)
+    _rings(slide, Inches(11.3), Inches(3.75), [Inches(r) for r in (1.2, 1.9, 2.6, 3.3)], ROSE_DK, 2.0)
+    _text(slide, Inches(0.9), Inches(2.0), Inches(3), Inches(1.4), [f"0{idx}"], 72, GOLD, True)
+    _text(slide, Inches(0.9), Inches(3.3), Inches(8), Inches(1.2), [s["title"]], 48, WHITE, True)
+    _box(slide, MSO_SHAPE.RECTANGLE, Inches(1.0), Inches(4.5), Inches(1.4), Inches(0.08), GOLD)
+    _text(slide, Inches(0.9), Inches(4.75), Inches(7.5), Inches(1), [s["sub"]], 22, CREAM_LT)
+    for k in range(n_sections):  # section progress dots
+        d = Inches(0.2)
+        _box(slide, MSO_SHAPE.OVAL, Inches(1.0) + k * Inches(0.36), Inches(5.75), d, d,
+             GOLD if k < idx else None, GOLD, line_w=1.25)
+    _parking_badge(slide, Inches(12.0), Inches(0.55), Inches(0.75))
 
 
 def _bullets(slide, items):
-    """Each bullet as a white card with a numbered teal circle; 2 columns when there are many."""
+    """Each bullet as a white card with a gold edge and a numbered circle; 2 columns when there are many."""
     cols = 2 if len(items) > 4 else 1
     rows = -(-len(items) // cols)
-    x0, y0, gap = Inches(0.7), Inches(1.55), Inches(0.22)
-    cw = (Inches(12.0) - gap * (cols - 1)) / cols
-    ch = min(Inches(1.15), (Inches(5.15) - gap * (rows - 1)) / rows)
+    x0, y0, gap = Inches(0.75), Inches(1.55), Inches(0.22)
+    cw = (Inches(11.95) - gap * (cols - 1)) / cols
+    ch = min(Inches(1.12), (Inches(5.05) - gap * (rows - 1)) / rows)
     for k, item in enumerate(items):
         c, r = divmod(k, rows)
         x, y = int(x0 + c * (cw + gap)), int(y0 + r * (ch + gap))
         _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, int(cw), int(ch), CARD, LINE, radius=0.12)
+        _box(slide, MSO_SHAPE.RECTANGLE, x, y + int(ch * 0.2), Inches(0.07), int(ch * 0.6), GOLD)
         d = Inches(0.5)
-        num = _box(slide, MSO_SHAPE.OVAL, x + Inches(0.22), y + int((ch - d) / 2), d, d, TEAL)
-        _write(num, [str(k + 1)], 16, WHITE, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-        _text(slide, x + Inches(0.85), y, int(cw - Inches(1.0)), int(ch), [item], 18 if cols == 1 else 16, INK,
+        fill = MAROON if k % 2 == 0 else GOLD
+        num = _box(slide, MSO_SHAPE.OVAL, x + Inches(0.25), y + int((ch - d) / 2), d, d, fill)
+        _write(num, [str(k + 1)], 16, WHITE if fill == MAROON else MAROON_DK, True, PP_ALIGN.CENTER,
+               MSO_ANCHOR.MIDDLE)
+        _text(slide, x + Inches(0.88), y, int(cw - Inches(1.05)), int(ch), [item], 18 if cols == 1 else 16, INK,
               anchor=MSO_ANCHOR.MIDDLE)
 
 
 def _figure(slide, img):
-    frame = _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.7), Inches(1.5), Inches(11.95), Inches(5.25), CARD,
+    frame = _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.75), Inches(1.5), Inches(11.85), Inches(5.15), CARD,
                  LINE, radius=0.04)
-    pic = slide.shapes.add_picture(str(img), 0, 0, height=Inches(4.95))
-    if pic.width > Inches(11.6):
-        ratio = Inches(11.6) / pic.width
-        pic.width, pic.height = Inches(11.6), int(pic.height * ratio)
+    tab = _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.95), Inches(1.33), Inches(1.15), Inches(0.34), GOLD,
+               radius=0.5)
+    _write(tab, ["FIGURE"], 10, MAROON_DK, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    pic = slide.shapes.add_picture(str(img), 0, 0, height=Inches(4.8))
+    if pic.width > Inches(11.5):
+        ratio = Inches(11.5) / pic.width
+        pic.width, pic.height = Inches(11.5), int(pic.height * ratio)
     pic.left = int(frame.left + (frame.width - pic.width) / 2)
-    pic.top = int(frame.top + (frame.height - pic.height) / 2)
+    pic.top = int(frame.top + Inches(0.12) + (frame.height - Inches(0.12) - pic.height) / 2)
 
 
 def _table(slide, rows):
     shape = slide.shapes.add_table(len(rows), len(rows[0]), Inches(1.3), Inches(1.7), Inches(10.7),
-                                   Inches(0.68 * len(rows)))
+                                   Inches(0.66 * len(rows)))
     t = shape.table
     for ri, row in enumerate(rows):
         for ci, v in enumerate(row):
             c = t.cell(ri, ci)
             c.fill.solid()
-            c.fill.fore_color.rgb = NAVY if ri == 0 else (SOFT_TEAL if ri == 1 else (CARD if ri % 2 else BG))
+            c.fill.fore_color.rgb = MAROON if ri == 0 else (GOLD_LT if ri == 1 else (CARD if ri % 2 else BG))
             c.vertical_anchor = MSO_ANCHOR.MIDDLE
-            _write(c, [v], 20, WHITE if ri == 0 else INK, ri <= 1, PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER,
-                   MSO_ANCHOR.MIDDLE)
-    _text(slide, Inches(1.3), Inches(1.7 + 0.68 * len(rows) + 0.15), Inches(10.7), Inches(0.5),
-          ["Errors in occupancy percentage points; lower is better. Best model highlighted."], 13, MUTED)
+            label = ("★  " + v) if (ri == 1 and ci == 0) else v
+            _write(c, [label], 20, WHITE if ri == 0 else INK, ri <= 1,
+                   PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    _text(slide, Inches(1.3), Inches(1.7 + 0.66 * len(rows) + 0.15), Inches(10.7), Inches(0.5),
+          ["Errors in occupancy percentage points; lower is better.  ★ best model"], 13, MUTED)
 
 
 def _stats(slide, stats):
-    w, gap = Inches(3.75), Inches(0.35)
+    w, gap = Inches(3.7), Inches(0.38)
+    icons = ["↓", "%", "★"]
+    accents = [MAROON, GOLD, ROSE]
     for k, (big, label, sub) in enumerate(stats):
-        x = int(Inches(0.75) + k * (w + gap))
-        card = _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, Inches(1.9), w, Inches(3.9), CARD, LINE, radius=0.08)
-        _box(slide, MSO_SHAPE.RECTANGLE, x, Inches(1.9), w, Inches(0.14), [TEAL, AMBER, NAVY2][k % 3])
-        _text(slide, x, Inches(2.4), w, Inches(1.5), [big], 66, NAVY, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-        _text(slide, x, Inches(3.95), w, Inches(0.6), [label], 22, TEAL, True, PP_ALIGN.CENTER)
-        _text(slide, x + Inches(0.25), Inches(4.6), w - Inches(0.5), Inches(1.0), [sub], 16, MUTED, False,
+        x = int(Inches(0.78) + k * (w + gap))
+        _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, Inches(1.95), w, Inches(4.15), CARD, LINE, radius=0.08)
+        _box(slide, MSO_SHAPE.RECTANGLE, x + Inches(0.3), Inches(1.95), w - Inches(0.6), Inches(0.1), accents[k % 3])
+        d = Inches(0.7)
+        ic = _box(slide, MSO_SHAPE.OVAL, x + int((w - d) / 2), Inches(1.6), d, d, accents[k % 3])
+        _write(ic, [icons[k % 3]], 20, WHITE if accents[k % 3] != GOLD else MAROON_DK, True, PP_ALIGN.CENTER,
+               MSO_ANCHOR.MIDDLE)
+        _text(slide, x, Inches(2.55), w, Inches(1.5), [big], 64, MAROON, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+        _text(slide, x, Inches(4.05), w, Inches(0.6), [label], 22, GOLD_DK, True, PP_ALIGN.CENTER)
+        _text(slide, x + Inches(0.25), Inches(4.7), w - Inches(0.5), Inches(1.0), [sub], 16, MUTED, False,
               PP_ALIGN.CENTER)
-        del card
 
 
 def build(out: Path) -> Path:
@@ -304,6 +376,7 @@ def build(out: Path) -> Path:
     prs.slide_width, prs.slide_height = W, H
     blank = prs.slide_layouts[6]
     total, section_no = len(SLIDES), 0
+    n_sections = sum(1 for s in SLIDES if s.get("kind") == "section")
     for n, s in enumerate(SLIDES, 1):
         sl = prs.slides.add_slide(blank)
         kind = s.get("kind", "content")
@@ -311,7 +384,7 @@ def build(out: Path) -> Path:
             _cover(sl, s)
         elif kind == "section":
             section_no += 1
-            _section(sl, s, section_no)
+            _section(sl, s, section_no, n_sections)
         else:
             _background(sl, BG)
             _title_bar(sl, s["title"])
@@ -325,6 +398,7 @@ def build(out: Path) -> Path:
                 _stats(sl, s["stats"])
         if kind != "title":
             _footer(sl, n, total, s["who"], dark=kind == "section")
+        _fade(sl)
         sl.notes_slide.notes_text_frame.text = f"[{s['who']}] {s['notes']}"
     out.parent.mkdir(parents=True, exist_ok=True)
     prs.save(out)
