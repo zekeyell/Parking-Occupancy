@@ -2,6 +2,15 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (late) — Ezekiel: PR #9 review, T8 training
+- Reviewed and merged Jose's PR #9 (T5): 62 tests passed, `src.eda` reproduced all four figures identically, paper numbers match `eda_summary.md`. T5 marked done.
+- T8 on branch `ezekiel/T8-train`. `python -m src.train` (~10 min on 5.8 GB) tunes RF (12 candidates) and GB (8) on the validation set (FR-8 ambiguity resolved: validation set, not time-series CV), fit on train only, seed 42. Grids can be overridden in config under `train.grids`. Writes `reports/train_summary.md`.
+- Validation results: RF best RMSE 6.86 / MAE 4.92 (`max_depth=20, min_samples_leaf=1, max_features=0.5`); GB best RMSE 6.44 / MAE 4.63 (`n_estimators=600, learning_rate=0.1, max_depth=5, subsample=0.8`). Same-hour-last-week baseline: 10.86 / 7.83.
+- Day-of-week check (your T5 finding): `is_weekend` alone instead of `day_of_week` is 0.08–0.09 RMSE worse; `day_of_week` alone equals keeping both. Config unchanged (both stay).
+- Interface for T9 (Jose): `models/random_forest.joblib` and `models/gradient_boosting.joblib` (git-ignored, so run `python -m src.features` then `python -m src.train` on your machine). Each is a dict: `model` (fitted estimator), `features` (column list, in order), `params`, `val_rmse`, `val_mae`. Predict with `b["model"].predict(df[b["features"]])` on `time_split(...).test`. Test set not touched yet.
+- Paper: IV-D "Training and tuning (FR-8)" drafted.
+- Next (Jose): T9 evaluation on test, importance, error by hour/zone (check 24 March).
+
 ## 2026-10-27 (night) — Jose: T5 EDA
 - Branch `jose/T5-eda` (PR open). `python -m src.eda` reads `data/shared/occupancy.parquet` and writes `reports/figures/` (300 dpi PNG) and `reports/eda_summary.md`. Figs. 1-2 use the 34 modelled zones (`features.exclude_areas` removed); Figs. 3-4 show all 36 and mark the two excluded zones.
   1. `fig_heatmap_hour_weekday.png`, 2. `fig_hourly_day_type.png` (weekday / Saturday / Sunday), 3. `fig_zone_mean.png`, 4. `fig_coverage_zone_day.png`.

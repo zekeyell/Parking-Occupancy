@@ -1,0 +1,109 @@
+"""FR-8: train and tune Random Forest and Gradient Boosting regressors (T8).
+
+Tuning uses the FR-6 validation set (not time-series CV): every grid candidate is
+fit on the training rows and scored by validation RMSE; the best candidate per
+model is kept. The test set is never touched here (T9 evaluates on it).
+Models are fit on training rows only, so they are compared with the FR-7
+baselines on equal terms (both use only data before ``split.train_end``).
+
+Outputs:
+- ``models/<name>.joblib``: best fitted model + its feature list (git-ignored);
+- ``reports/train_summary.md``: every grid candidate with validation RMSE / MAE.
+
+Run: ``python -m src.train``
+"""
+from __future__ import annotations
+
+import itertools
+import time
+from pathlib import Path
+
+import joblib
+import pandas as pd
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+
+from src.baselines import mae, rmse
+from src.features import TARGET, feature_columns
+from src.load import load_config
+from src.split import Split, time_split
+
+MODELS = {"random_forest": RandomForestRegressor, "gradient_boosting": GradientBoostingRegressor}
+
+DEFAULT_GRIDS = {
+    "random_forest": {"n_estimators": [300], "max_depth": [None, 20], "min_samples_leaf": [1, 2, 5],
+                      "max_features": [1.0, 0.5]},
+    "gradient_boosting": {"n_estimators": [300, 600], "learning_rate": [0.05, 0.1], "max_depth": [3, 5],
+                          "subsample": [0.8]},
+}
+
+
+def candidates(grid: dict) -> list[dict]:
+    """All combinations of a parameter grid, in a stable order."""
+    keys = list(grid)
+    return [dict(zip(keys, vals)) for vals in itertools.product(*(grid[k] for k in keys))]
+
+
+def make_model(name: str, params: dict, seed: int):
+    extra = {"n_jobs": -1} if name == "random_forest" else {}
+    return MODELS[name](random_state=seed, **extra, **params)
+
+
+def tune(name: str, grid: dict, sp: Split, features: list[str], seed: int) -> tuple[object, pd.DataFrame]:
+    """Fit every candidate on train, score on validation; return best model and the results table."""
+    rows, best, best_rmse = [], None, float("inf")
+    Xtr, ytr = sp.train[features], sp.train[TARGET]
+    Xva, yva = sp.val[features], sp.val[TARGET]
+    for params in candidates(grid):
+        t0 = time.perf_counter()
+        model = make_model(name, params, seed).fit(Xtr, ytr)
+        pred = model.predict(Xva)
+        r = {"model": name, "params": params, "val_rmse": rmse(yva, pred), "val_mae": mae(yva, pred),
+             "fit_seconds": time.perf_counter() - t0}
+        rows.append(r)
+        print(f"{name} {params}: RMSE {r['val_rmse']:.3f}, MAE {r['val_mae']:.3f} ({r['fit_seconds']:.0f} s)")
+        if r["val_rmse"] < best_rmse:
+            best, best_rmse = model, r["val_rmse"]
+    res = pd.DataFrame(rows).sort_values("val_rmse", kind="stable").reset_index(drop=True)
+    return best, res
+
+
+def report_markdown(sp: Split, features: list[str], results: dict[str, pd.DataFrame]) -> str:
+    lines = ["# FR-8 model training and tuning", "", "```", sp.log(), "```", "",
+             f"Features: {', '.join(f'`{f}`' for f in features)}", "",
+             "Every candidate is fit on the training set and scored on the validation set "
+             "(occupancy percentage points). The best candidate per model (first row) is saved.", ""]
+    for name, res in results.items():
+        lines += [f"## {name}", "", "| Rank | Parameters | Val RMSE | Val MAE | Fit (s) |", "|---:|---|---:|---:|---:|"]
+        lines += [f"| {i + 1} | `{r.params}` | {r.val_rmse:.3f} | {r.val_mae:.3f} | {r.fit_seconds:.0f} |"
+                  for i, r in enumerate(res.itertuples())]
+        lines.append("")
+    return "\n".join(lines)
+
+
+def run(cfg: dict, model_dir: str | Path = "models", report: str | Path = "reports/train_summary.md") -> dict:
+    df = pd.read_parquet(cfg.get("features", {}).get("output", "data/processed/features.parquet"))
+    sp = time_split(df, cfg)
+    print(sp.log())
+    if sp.val.empty:
+        raise ValueError("Validation set is empty; tuning needs it")
+    features = feature_columns(cfg.get("features", {}))
+    seed = int(cfg.get("seed", 42))
+    grids = {**DEFAULT_GRIDS, **(cfg.get("train", {}).get("grids") or {})}
+    out = Path(model_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    results, saved = {}, {}
+    for name in MODELS:
+        model, res = tune(name, grids[name], sp, features, seed)
+        results[name] = res
+        path = out / f"{name}.joblib"
+        joblib.dump({"model": model, "features": features, "params": res.loc[0, "params"],
+                     "val_rmse": res.loc[0, "val_rmse"], "val_mae": res.loc[0, "val_mae"]}, path)
+        saved[name] = path
+    Path(report).parent.mkdir(parents=True, exist_ok=True)
+    Path(report).write_text(report_markdown(sp, features, results), encoding="utf-8")
+    print(f"Saved {', '.join(map(str, saved.values()))} and {report}")
+    return saved
+
+
+if __name__ == "__main__":
+    run(load_config())
