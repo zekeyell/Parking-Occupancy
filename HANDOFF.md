@@ -2,6 +2,12 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (late 2) — Ezekiel: decisions, T11, T12 proposal, paper
+- Decisions agreed by Ezekiel (please confirm, Jose): 60-minute window; main horizon next hour (1-hour lag allowed); demo UI yes. Recorded in steering "Decisions made". Still open: final title, weather data, granularity.
+- T12 proposed for Jose in `TASKS.md`: Streamlit demo (pick zone/day/hour, show prediction from `models/*.joblib`). Accept or change it.
+- T11 on branch `ezekiel/T11-horizon` (stacked on `ezekiel/T8-train`, merge PR #10 first). `python -m src.train --horizon 24` rebuilds features in memory without the 1-hour lag and writes `models/*_h24.joblib` and `reports/train_summary_h24.md`; config and the default run are unchanged. Validation: GB 8.76 / 6.43, RF 9.01 / 6.61 vs. last-week baseline 10.87 / 7.84 on the same rows. For T9: optionally score the `_h24` models on test too.
+- Paper: IV-D next-day paragraph, II-E tools list, I Philippine relevance, VII Recommendations drafted. Abstract waits for T9 test numbers.
+
 ## 2026-10-27 (late) — Ezekiel: PR #9 review, T8 training
 - Reviewed and merged Jose's PR #9 (T5): 62 tests passed, `src.eda` reproduced all four figures identically, paper numbers match `eda_summary.md`. T5 marked done.
 - T8 on branch `ezekiel/T8-train`. `python -m src.train` (~10 min on 5.8 GB) tunes RF (12 candidates) and GB (8) on the validation set (FR-8 ambiguity resolved: validation set, not time-series CV), fit on train only, seed 42. Grids can be overridden in config under `train.grids`. Writes `reports/train_summary.md`.
