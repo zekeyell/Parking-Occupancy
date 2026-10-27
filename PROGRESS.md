@@ -9,7 +9,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 | 1. Setup and EDA | Repo, environment, schema documented, scope chosen, EDA plots | Done (EDA: T5) |
 | 2. Occupancy pipeline | Cleaning + occupancy calculation with unit tests | Done (T2, T3) |
 | 3. Features and split | Feature table, time-based split, baselines | Done (T6, T7; run on the real T3 table) |
-| 4. Modeling | Tuned RF and GB, comparison table | Not started |
+| 4. Modeling | Tuned RF and GB, comparison table | Tuned (T8, validation); test comparison in T9 |
 | 5. Interpretation | Feature importance, error by hour and zone | Not started |
 | 6. Writing | Methodology and results chapters, figures | Ongoing (living draft in `paper/paper.md`; I, II, III, IV-B drafted) |
 
@@ -24,7 +24,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 | FR-5 | Features | Done (Ezekiel, T6; `reports/data_dictionary.md`) |
 | FR-6 | Time-based split | Done (Ezekiel, T7; dates in `config.yaml`, log in `reports/baselines.md`) |
 | FR-7 | Baselines | Done (Ezekiel, T7; `reports/baselines.md`) |
-| FR-8 | Train models | Not started |
+| FR-8 | Train models | Done (Ezekiel, T8; `reports/train_summary.md`) |
 | FR-9 | Evaluate | Not started |
 | FR-10 | Interpret | Not started |
 | FR-11 | Visualize | Not started |
@@ -64,6 +64,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - (Ezekiel) After Jose's review of #6: `month` dropped from the model inputs (training has no May rows); added a per-zone-and-hour training-mean baseline (test RMSE 12.01, MAE 8.99). Real-data `reports/baselines.md` and `reports/data_dictionary.md` committed.
 - (Ezekiel) Reviewed and approved Jose's T3 (PR #5); occupancy math independently checked against a brute-force recount (0 mismatches at 60 and 30 min).
 - (Jose) T5 EDA: `python -m src.eda` writes four 300-dpi figures to `reports/figures/` (hour x weekday heatmap; hourly profile for weekdays, Saturdays and Sundays; mean rate per zone; daily coverage per zone) and `reports/eda_summary.md`. Paper IV-C4 added with Figs. 1-4. Findings: weekday peaks 12:00 (73.9%) and 20:00 (70.6%); Saturday evenings and Sunday middays are the busiest windows; zones range 32.9-67.5%; city-wide coverage dip on 24 March 2019 (0.61). 62 tests pass.
+- (Ezekiel) Reviewed and merged Jose's T5 (PR #9). T8 / FR-8: `python -m src.train` tunes Random Forest and Gradient Boosting on the validation set (20 candidates, ~10 min). Best validation RMSE/MAE: GB 6.44 / 4.63, RF 6.86 / 4.92, vs. same-hour-last-week 10.86 / 7.83. Checked the day-of-week feature: the weekend flag alone is 0.08-0.09 RMSE worse, so the full day of week stays. 66 tests pass.
 
 ## Open questions / decisions needed
 

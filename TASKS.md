@@ -10,10 +10,10 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T2 | FR-2 cleaning + FR-3 scope, cache dev subset as Parquet | Jose (from Ezekiel) | `src/clean.py`, `tests/test_clean.py` | T0 | done |
 | T3 | FR-4 occupancy rate per zone and window | Jose (from Ezekiel) | `src/occupancy.py`, `tests/test_occupancy.py`, `data/shared/occupancy.parquet`, `reports/occupancy_summary.md` | T2 | done (PR #5) |
 | T4 | Paper III: Review of Related Literature (5–8 journal/conference studies) | Ezekiel (from Jose) | `paper/paper.md` section III, References | – | done (PR #3) |
-| T5 | EDA plots on the dev subset (occupancy by hour, weekday, area) | Jose (reassigned 2026-10-27) | `src/eda.py`, `tests/test_eda.py`, `reports/figures/`, `reports/eda_summary.md`, paper IV-C4 | T3 | review (PR open) |
+| T5 | EDA plots on the dev subset (occupancy by hour, weekday, area) | Jose (reassigned 2026-10-27) | `src/eda.py`, `tests/test_eda.py`, `reports/figures/`, `reports/eda_summary.md`, paper IV-C4 | T3 | done (PR #9) |
 | T6 | FR-5 features | Ezekiel (from Jose) | `src/features.py`, `tests/test_features.py` | T3 (can start on synthetic data) | done (PR #6) |
 | T7 | FR-6 time-based split + FR-7 baselines | Ezekiel (from Jose) | `src/split.py`, `src/baselines.py`, tests | T6 | done (PR #6) |
-| T8 | FR-8 train RF and GB | Ezekiel | `src/train.py` | T7 | todo |
+| T8 | FR-8 train RF and GB | Ezekiel | `src/train.py`, `tests/test_train.py`, `reports/train_summary.md`, paper IV-D | T7 | review (PR open) |
 | T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | Jose | `src/evaluate.py` | T8 | todo |
 | T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | done (PR #3) |
 
