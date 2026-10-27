@@ -2,6 +2,13 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (night 2) — Ezekiel: T15 smaller models, T16 linear regression
+- Branch `ezekiel/T15-T16-models`. **Jose, for T9/T12: please re-run `python -m src.train` (and `--horizon 24` if you use it) after this merges.** The bundle format is unchanged (`model`, `features`, `params`, `val_rmse`, `val_mae`), so your loading code keeps working.
+- T15: models are saved compressed and the Random Forest grid now uses 100 trees and `min_samples_leaf` 5/10/20. File 866 MB → 20 MB; validation RMSE 6.86 → 6.88 (MAE 4.92 unchanged). GB unchanged (6.44 / 4.63, now 0.9 MB). README has a "Deliverables" section; the GitHub Release (models.zip + processed Parquet files) is made at hand-in time from `main`.
+- T16: new third model `linear_regression` (`models/linear_regression.joblib`, a few KB). Grid: categorical features (hour, day of week, zone) as plain integers or one-hot. Validation: plain 8.11 / 5.98, one-hot **7.04 / 5.18** (best, saved). Next-day: 9.52 / 7.24. So: GB 6.44 < RF 6.88 < LR 7.04 < last-week baseline 10.86. Please include it in T9's test table.
+- Paper: II-D Linear Regression (Background renumbered: Evaluation Metrics is now II-E, Technology II-F); IV-D grid, model-size paragraph, linear-regression paragraph, next-day numbers updated.
+- 70 tests pass (3 new).
+
 ## 2026-10-27 (evening) — Ezekiel: READ FIRST, summary of everything since your T5 PR
 Jose (and Jose's Kiro): a lot happened on my side today. This note is on `main` so you see it first; details are in the open PRs.
 

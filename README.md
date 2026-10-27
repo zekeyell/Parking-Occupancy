@@ -53,7 +53,7 @@ python -m src.occupancy     # FR-4: occupancy per zone and hour -> data/shared/o
 python -m src.eda           # T5: EDA figures -> reports/figures/ + reports/eda_summary.md
 python -m src.features      # FR-5: data/shared/occupancy.parquet -> features + reports/data_dictionary.md
 python -m src.baselines     # FR-6/7: time-based split + baselines -> reports/baselines.md
-python -m src.train         # FR-8: tune RF + GB on validation -> models/*.joblib + reports/train_summary.md
+python -m src.train         # FR-8: tune RF + GB + linear regression on validation -> models/*.joblib (compressed) + reports/train_summary.md
 python -m src.train --horizon 24   # T11: next-day comparison -> models/*_h24.joblib + reports/train_summary_h24.md
 pytest                      # unit tests
 ```
@@ -79,3 +79,18 @@ Real column names, recorded from the raw file:
 | VehiclePresent | true/false: whether a vehicle occupied the bay during the period |
 
 Statistics (row count, date range, nulls) are in `reports/schema_summary.md`.
+
+## Deliverables (CS333 hand-in)
+
+The course asks for the dataset, the model, the source code, and the IEEE paper.
+
+- Source code: this repository.
+- Dataset: the raw file is too large for git. Download it from the [City of Melbourne Open Data portal](https://data.melbourne.vic.gov.au/explore/dataset/on-street-car-parking-sensor-data-2019/information) (717 MB zip). The processed tables are attached to the GitHub Release: `occupancy.parquet` (FR-4, 2 MB) and `features.parquet` (FR-5, 4 MB).
+- Model: `models/*.joblib` (git-ignored), attached to the GitHub Release as `models.zip` (about 22 MB). Rebuild with `python -m src.features` then `python -m src.train` (about 10 minutes). Each file is a dict with `model`, `features`, `params`, `val_rmse`, `val_mae`; predict with `b["model"].predict(df[b["features"]])`.
+
+The release is created at hand-in time from `main`, after the final run:
+
+```powershell
+Compress-Archive -Path models\*.joblib -DestinationPath models.zip -Force
+gh release create v1.0 models.zip data\shared\occupancy.parquet data\processed\features.parquet --title "CS333 deliverables" --notes "Models, processed data; raw data: see README"
+```
