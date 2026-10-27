@@ -17,6 +17,7 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | Jose | `src/evaluate.py` | T8 | todo |
 | T11 | Next-day horizon comparison (retrain with `--horizon 24`, no 1-hour lag) | Ezekiel | `src/train.py`, `tests/test_train.py`, `reports/train_summary_h24.md`, paper IV-D | T8 | review (PR open) |
 | T12 | Demo UI: Streamlit app, pick zone/day/hour, show predicted occupancy from the saved T8 models (team decision 2026-10-27) | Jose (proposed by Ezekiel) | `app/` or `src/app.py`, `requirements.txt` (streamlit, pinned) | T8, T9 | proposed |
+| T14 | Tie the paper to the course textbook (Maheshwari, *Data Analytics Made Accessible*, 2020): CRISP-DM, cleaning practices, split, pruning, metrics, privacy; ref [17] | Ezekiel | `paper/paper.md` (IV intro, II-D, IV-B, IV-C, IV-D, References) | – | review (PR open) |
 | T10 | Correct FR-1 duration findings (comma-formatted durations) in paper Table I, schema summary, steering | Ezekiel | `paper/paper.md` IV-B, `reports/schema_summary.md`, `.kiro/steering/project.md` | T2 profile numbers | done (PR #3) |
 | T13 | GitHub Actions CI: run pytest on every push and PR (fills "Check status") | Ezekiel | `.github/workflows/tests.yml` | – | review (PR open) |
 
