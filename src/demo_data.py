@@ -33,7 +33,8 @@ DEMO_MODELS = ["gradient_boosting", "linear_regression"]
 APP_SOURCE = Path(__file__).resolve().parent.parent / "app" / "app.py"
 REQUIREMENTS = Path(__file__).resolve().parent.parent / "requirements.txt"
 # Only what the app needs to load the models and draw the page.
-DEMO_PACKAGES = ["pandas", "numpy", "pyarrow", "scikit-learn", "streamlit"]
+DEMO_PACKAGES = ["pandas", "numpy", "pyarrow", "scikit-learn", "streamlit", "altair"]
+THEME = Path(__file__).resolve().parent.parent / ".streamlit" / "config.toml"
 
 DEMO_README = """# Parking occupancy prediction: demo
 
@@ -97,6 +98,8 @@ def run(cfg: dict, model_dir: str | Path = "models", out: str | Path = "app") ->
     written = {"data": data, "models": models}
     if out.resolve() != APP_SOURCE.parent:  # a demo-repo clone: add app, requirements, README
         written["app"] = Path(shutil.copy2(APP_SOURCE, out / "app.py"))
+        (out / ".streamlit").mkdir(exist_ok=True)
+        written["theme"] = Path(shutil.copy2(THEME, out / ".streamlit" / "config.toml"))
         (out / "requirements.txt").write_text(pinned_requirements(), encoding="utf-8")
         (out / "README.md").write_text(DEMO_README, encoding="utf-8")
     print(f"Saved {data} ({len(rows):,} rows) and {len(models)} models in {out / 'models'}")

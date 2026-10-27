@@ -51,8 +51,9 @@ def test_app_renders_and_predicts(models):
     demo_data.run(c, model_dir=tmp / "models", out=tmp / "demo-repo")
     at = AppTest.from_file(str(tmp / "demo-repo" / "app.py"), default_timeout=60).run()
     assert not at.exception
-    labels = [m.label for m in at.metric]
-    assert "Actual occupancy" in labels and "Gradient Boosting forecast" in labels
-    at.selectbox[0].select(at.selectbox[0].options[-1]).run()  # another zone
+    page = " ".join(m.value for m in at.markdown)
+    assert "Actual occupancy" in page and "Gradient Boosting (best)" in page and "more accurate" in page
+    at.selectbox[0].select(at.selectbox[0].options[-1]).run()  # one zone instead of the city average
     at.slider[0].set_value(3).run()
+    at.radio[0].set_value("Next day (24 h ahead)").run()
     assert not at.exception
