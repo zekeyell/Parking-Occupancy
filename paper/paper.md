@@ -93,7 +93,7 @@ Shao et al. [14] used 35.9 million records of the 2017 edition of the same City 
 Parking occupancy is a time series, so random train–test splits let a model learn from observations that follow the ones it is tested on. Bergmeir and Benítez [16] examined cross-validation for time series predictor evaluation and recommended blocked schemes that keep contiguous segments of time together. This study follows that principle by training on earlier weeks and testing on later, unseen weeks (FR-6), and by tuning hyperparameters without using the test period.
 
 ### E. Synthesis
-TABLE II. SUMMARY OF RELATED STUDIES
+TABLE I. SUMMARY OF RELATED STUDIES
 
 | Study | Data | Target | Methods | Main finding |
 |---|---|---|---|---|
@@ -122,9 +122,9 @@ The dataset is the City of Melbourne On-street Car Parking Sensor Data – 2019,
 
 Each record describes one status period of one parking bay. It has 20 fields, including the sensor device ID (DeviceId), the bay ID (BayId), the start and end of the period (ArrivalTime, DepartureTime), its length in minutes (DurationMinutes), the precinct (AreaName), the street and cross streets, the parking restriction sign, and two flags, InViolation and VehiclePresent.
 
-The file contains 42,672,743 records covering 1 January 2019 to 31 December 2019, from 5,013 bays (6,665 sensor devices, as some devices were replaced during the year) in 37 named areas on 123 streets. Table I summarizes the data quality findings.
+The file contains 42,672,743 records covering 1 January 2019 to 31 December 2019, from 5,013 bays (6,665 sensor devices, as some devices were replaced during the year) in 37 named areas on 123 streets. Table II summarizes the data quality findings.
 
-TABLE I. DATA UNDERSTANDING SUMMARY (FR-1, FR-2 PROFILE)
+TABLE II. DATA UNDERSTANDING SUMMARY (FR-1, FR-2 PROFILE)
 
 | Item | Value |
 |---|---|

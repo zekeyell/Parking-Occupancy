@@ -55,6 +55,9 @@ python -m src.features      # FR-5: data/shared/occupancy.parquet -> features + 
 python -m src.baselines     # FR-6/7: time-based split + baselines -> reports/baselines.md
 python -m src.train         # FR-8: tune RF + GB + linear regression on validation -> models/*.joblib (compressed) + reports/train_summary.md
 python -m src.train --horizon 24   # T11: next-day comparison -> models/*_h24.joblib + reports/train_summary_h24.md
+python -m src.evaluate      # T9: test-set results -> reports/evaluation.md + reports/figures/fig_eval_*.png
+python -m tools.export_paper --pdf   # T17: paper/paper.md -> paper/paper_ieee.docx (+ .pdf and page count via Word)
+python -m tools.make_slides          # T18: presentation/slides.pptx (speaker notes included)
 python -m src.evaluate      # FR-9..12: test-set scores, importance, figures -> reports/evaluation.md + reports/figures/fig_eval_*
 pytest                      # unit tests
 ```
