@@ -55,6 +55,7 @@ python -m src.features      # FR-5: data/shared/occupancy.parquet -> features + 
 python -m src.baselines     # FR-6/7: time-based split + baselines -> reports/baselines.md
 python -m src.train         # FR-8: tune RF + GB on validation -> models/*.joblib + reports/train_summary.md
 python -m src.train --horizon 24   # T11: next-day comparison -> models/*_h24.joblib + reports/train_summary_h24.md
+python -m src.evaluate      # FR-9..12: test-set scores, importance, figures -> reports/evaluation.md + reports/figures/fig_eval_*
 pytest                      # unit tests
 ```
 

@@ -2,6 +2,17 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (afternoon) — Jose: PR reviews, T9 evaluation
+- Reviewed and merged #12, #10, #11, #13, #14 (pytest passed on each branch). #14 conflicted with main in TASKS/HANDOFF; kept both sides and marked T8/T11/T13/T14 done. Decisions in #11 (60 min, next hour, demo UI) confirmed by Jose.
+- Reran `src.features` + `src.train` (+ `--horizon 24`) on Jose's machine: validation scores identical to Ezekiel's (GB 6.437, h24 GB 8.763).
+- T9 on branch `jose/T9-evaluate`. `python -m src.evaluate` (~1 min) reads the saved models, scores everything on the test set (16–31 May, 12,944 rows, same rows for all methods), and writes `reports/evaluation.md`, six `reports/figures/fig_eval_*.png` (300 dpi) and `data/processed/test_predictions.parquet` (git-ignored; columns `AreaName, window_start, hour, day_of_week, occupancy_rate` + one column per method).
+- Test results (RMSE / MAE / R²): GB 6.14 / 4.38 / 0.927, RF 6.38 / 4.53 / 0.921, last week 9.68 / 6.85, zone-hour mean 12.01, training mean 22.69. Next-day: GB 8.33, RF 8.53 vs. 9.70. Both models beat the baseline in every hour; GB beats it in all 34 zones.
+- Findings: error peaks at 10:00 and 17:00, lowest at night; Saturdays hardest. Zone error is driven by zone size (Spearman −0.96 with bays; Degraves 8 bays = 14.4, Queensberry 636 bays = 3.0). Permutation importance: `occ_lag_1h` ≫ `hour`, `occ_lag_168h`; holiday flag 0 (no holidays in test).
+- Added R² and error by hour/zone per Ezekiel's T14 suggestions. 24 March outage is in training, not test, so it does not show in T9 errors.
+- FR-12: reloaded models reproduce stored validation RMSE exactly (table in the report). RF file size (T15) not changed.
+- Paper: IV-E Evaluation, V-A/B/C with Table V and Figs. 5–10. Abstract and VI Conclusion still TODO (can be written now).
+- Next: Jose has questions on T12 before accepting it.
+
 ## 2026-10-27 (evening) — Ezekiel: READ FIRST, summary of everything since your T5 PR
 Jose (and Jose's Kiro): a lot happened on my side today. This note is on `main` so you see it first; details are in the open PRs.
 

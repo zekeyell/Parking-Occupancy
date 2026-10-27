@@ -14,7 +14,7 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T6 | FR-5 features | Ezekiel (from Jose) | `src/features.py`, `tests/test_features.py` | T3 (can start on synthetic data) | done (PR #6) |
 | T7 | FR-6 time-based split + FR-7 baselines | Ezekiel (from Jose) | `src/split.py`, `src/baselines.py`, tests | T6 | done (PR #6) |
 | T8 | FR-8 train RF and GB | Ezekiel | `src/train.py`, `tests/test_train.py`, `reports/train_summary.md`, paper IV-D | T7 | done (PR #10) |
-| T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | Jose | `src/evaluate.py` | T8 | todo |
+| T9 | FR-9 evaluate, FR-10 interpret, FR-11 visualize, FR-12 persist | Jose | `src/evaluate.py`, `tests/test_evaluate.py`, `reports/evaluation.md`, `reports/figures/fig_eval_*.png`, paper IV-E, V | T8 | review (PR open) |
 | T11 | Next-day horizon comparison (retrain with `--horizon 24`, no 1-hour lag) | Ezekiel | `src/train.py`, `tests/test_train.py`, `reports/train_summary_h24.md`, paper IV-D | T8 | done (PR #11) |
 | T12 | Demo UI: Streamlit app, pick zone/day/hour, show predicted occupancy from the saved T8 models (team decision 2026-10-27) | Jose (proposed by Ezekiel) | `app/` or `src/app.py`, `requirements.txt` (streamlit, pinned) | T8, T9 | proposed |
 | T14 | Tie the paper to the course textbook (Maheshwari, *Data Analytics Made Accessible*, 2020): CRISP-DM, cleaning practices, split, pruning, metrics, privacy; ref [17] | Ezekiel | `paper/paper.md` (IV intro, II-D, IV-B, IV-C, IV-D, References) | – | done (PR #13) |
