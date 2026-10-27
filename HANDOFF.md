@@ -2,6 +2,28 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-10-27 (evening) — Ezekiel: READ FIRST, summary of everything since your T5 PR
+Jose (and Jose's Kiro): a lot happened on my side today. This note is on `main` so you see it first; details are in the open PRs.
+
+**Open PRs, merge order matters (they are stacked):**
+1. **#12 T13 CI** (base `main`, independent): GitHub Actions runs `pytest` on every push/PR. Small, tests pass. Please review first.
+2. **#10 T8 training** (base `main`): `python -m src.train` tunes RF + GB on the validation set. Best validation RMSE/MAE: GB 6.44 / 4.63, RF 6.86 / 4.92 vs. same-hour-last-week 10.86 / 7.83. Full `day_of_week` kept (weekend flag alone is 0.08–0.09 worse, your T5 finding confirmed). Models saved to `models/*.joblib` (git-ignored); load format is in #10.
+3. **#11 T11 next-day + decisions** (base #10): `--horizon 24` comparison (GB 8.76, RF 9.01, baseline 10.87). Also records decisions and proposes T12 for you.
+4. **#13 T14 textbook** (base #11): ties the paper to Prof. Lee's book, Maheshwari, *Data Analytics Made Accessible* (2020), ref [17].
+
+**Please confirm (written into the steering file in #11):** 60-minute window; main horizon next hour (1-hour lag allowed); demo UI yes. Still open: final title, weather data (I suggest "not in v1"), granularity.
+
+**For you:** T12 Streamlit demo is `proposed` for you (in #11), accept or change. T9 can start once #10 is merged. Optional ideas for T9 from the textbook: add R², error by hour and zone (check 24 March), baseline as a reference line on charts.
+
+**New from the course documents** (`CS333 project details`, `CS333 mysyllabus`, Ezekiel has them; ask him to share):
+- Deliverables to hand in: **the dataset, the IEEE paper, the model, the source code**.
+- Paper: Prof. Lee's IEEE two-column template, **6–10 pages**, ≥ 6 references (we have 17).
+- **Oral presentation 20–30 min with visuals** (we have no slides yet).
+- A 1–2 page proposal (title, abstract, data, task, tools, evaluation, ≥ 4 related papers, timeline). Ezekiel is checking whether it was already submitted.
+- Project = 40% of the grade.
+- Problem found: `models/random_forest.joblib` is **866 MB** (GB is 2.4 MB). Too big to hand in as is; needs compressing or smaller trees.
+
+**Proposed tasks (see `TASKS.md`, all `proposed`, nothing started):** T15 package deliverables + shrink RF file; T16 add linear regression as a third model (syllabus outcome "differentiate decision trees to regression"); T17 convert paper to the IEEE template, check 6–10 pages; T18 presentation slides (split between us). Say which you want to take.
 ## 2026-10-27 (late 3) — Ezekiel: T14 course textbook
 - Read our professor's reference book, Maheshwari, *Data Analytics Made Accessible* (2020), and tied the paper to it on branch `ezekiel/T14-textbook` (stacked on #11). New reference [17]. Cited for: CRISP-DM's six phases (IV intro), why RMSE/MAE instead of accuracy/confusion matrix (II-D), privacy note (IV-B), "prep takes 60–80% of the effort" (IV-C), a paragraph mapping R1–R9 to the book's cleaning checklist (IV-C2), our 63/18/19 split vs. the book's 60/20/20 and why no k-fold (IV-D), `max_depth`/`min_samples_leaf` as pre-pruning (IV-D).
 - The book has no Random Forest, Gradient Boosting, RMSE/MAE or time-series material; keep [2], [3], [16] for those.
