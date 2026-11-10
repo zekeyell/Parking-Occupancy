@@ -4,7 +4,63 @@ This guide is shared between **Ezekiel** and **Jose** (and both of our Antigravi
 
 ---
 
-## Part 1: 5–10 Minute Progress Consultation (No Slides Needed)
+## Standalone Website Demo Script (5 Minutes, Website Only)
+
+- **Website Link:** https://parking-occupancy-tup.streamlit.app *(Open 5 minutes early so it wakes up!)*
+- **Offline Backup (if Wi-Fi is slow):** Run `.\.venv\Scripts\streamlit run app/app.py` in the project folder.
+
+### Part 1: Intro & Default Screen (Ezekiel — 1.5 min)
+*(Keep the website on its default view when it first loads: **Next hour · City average (34 zones) · Thu 16 May 2019 · 12:00**)*
+
+1. **Greet & Explain the Project (30 sec):**
+   > *"Good morning/afternoon Prof. Lee. For our Data Mining project, we built a machine learning model that predicts how full on-street parking zones will be from **0% to 100%**. We trained it on **City of Melbourne 2019 in-ground parking sensor records**—42.7 million raw sensor rows across 5,013 parking bays, cleaned and aggregated into hourly zone occupancy."*
+2. **Explain What the Website Is (30 sec):**
+   > *"To demonstrate our trained models, we deployed this Streamlit web app. It replays our **unseen test period from May 16 to May 31, 2019**—none of these dates were ever seen by the models during training or tuning. Using the sidebar on the left, we can pick any forecast horizon, parking zone, date, and hour."*
+3. **Explain the Top Banner & Default City Average (30 sec):**
+   *(Point to the blue banner and the 4 scorecards)*
+   > *"As shown in the banner, our best model is **Gradient Boosting**: across all 12,944 test hours, it achieves an **$R^2$ of 92.7%**, an average error (**MAE**) of **4.38 percentage points**, and an **RMSE of 6.14 percentage points**—which cuts the error by **37%** compared to guessing the same hour last week (**9.68**).*
+   > *Right now, we are looking at the **City Average across all 34 zones** on Thursday, May 16 at 12:00 noon. Actual sensor occupancy was **74.2%**, and Gradient Boosting predicted **75.6%**—only **+1.4 percentage points** off. Jose will now demonstrate specific zones and forecast horizons."*
+
+---
+
+### Part 2: Live Interactive Walkthrough (Jose — 2.5 min)
+
+#### Click 1 — A Busy Real Zone (Chinatown on Saturday Night)
+- **What to click in the left sidebar:**
+  - **Zone** → `Chinatown`
+  - **Date** → `Sat 18 May 2019`
+  - **Hour slider** → `20:00` (8:00 PM)
+- **What to say:**
+  > *"Let's test a specific busy district: **Chinatown on Saturday, May 18 at 8:00 PM**. Look at the 4 scorecards:*
+  > *- If you simply guess the **Same hour last week** (our baseline on the right), it predicts **91.2%**, which is **+9.7 percentage points too high**.*
+  > *- The **Actual occupancy** from the street sensors was **81.5%**.*
+  > *- Our **Gradient Boosting** model predicted **84.8%** (only **+3.3 points** off), and **Linear Regression** predicted **81.8%** (+0.3 points).*
+  > *Why did our models beat last week's number? Because they combine the calendar pattern with how full Chinatown was **one hour earlier** (at 7:00 PM). Below the cards, the 24-hour chart shows our blue prediction line closely tracking the black actual line across the entire day."*
+
+#### Click 2 — Next-Day Forecast (24 Hours Ahead)
+- **What to click in the left sidebar:**
+  - Keep Chinatown selected, and switch **Forecast horizon** → `Next day (24 h ahead)`
+- **What to say:**
+  > *"What if a driver or city planner wants to predict occupancy a **full 24 hours ahead**, where we don't know what happened 1 hour ago? When I switch the horizon to **Next day (24 h ahead)**, the app loads our second set of models trained without the 1-hour lag.*
+  > *As the banner shows, predicting 24 hours ahead is harder—the RMSE goes from **6.14** to **8.33 percentage points**—but it is still **14% more accurate** than the weekly baseline (**9.70**)."*
+
+#### Click 3 — Model Limitation on a Tiny Zone (Degraves)
+- **What to click in the left sidebar:**
+  - Switch **Forecast horizon** back to `Next hour`
+  - Change **Zone** → `Degraves`
+  - Change **Hour** → `02:00` (or point to the 24-hour chart)
+- **What to say:**
+  > *"Finally, we also use this app to evaluate model limitations. **Degraves** is a very small zone with only **8 parking bays**, so a single car arriving or leaving jumps the occupancy rate by **12.5 percentage points**. On the 24-hour chart, you can see the black actual line is much more jagged than in large zones, and gaps appear where sensor coverage dropped below our 50% quality threshold."*
+
+---
+
+### Part 3: Wrap-Up & Questions for Prof. Lee (Ezekiel & Jose — 1 min)
+*(Click the **"How this works"** expander at the bottom of the page so it opens on screen)*
+> **Ezekiel:** *"All pipeline stages—from cleaning the 42.7 million raw records to training the models and generating our 10-page IEEE paper—are complete and verified with 82 unit tests. Feel free to pick any zone, date, or hour you'd like us to test, and we'd love your feedback on our progress and paper."*
+
+---
+
+## Part 1 (Alternative): 5–10 Minute Progress Consultation (With Terminal + Website)
 
 ### Flow & Roles
 
