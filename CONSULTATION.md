@@ -114,6 +114,67 @@ This guide is shared between **Ezekiel** and **Jose** (and both of our Antigravi
 
 ---
 
+## Possible Q&A Portion (Taglish Script — Ready to Read)
+
+Here are the most likely questions Prof. Lee might ask during or right after the website demo, with natural Taglish answers starting with *"So..."*:
+
+### Q1: "Ano yung accuracy rate ng model niyo?" (What is the accuracy of your model?)
+> **Answer:** *"So Sir, since **regression** problem po ito—kasi nagpe-predict po tayo ng continuous percentage from 0% to 100% at hindi classification—tatlo po yung metrics na ginamit namin:*
+> 1. *So una po, yung **$R^2$ score** ng best model namin (Gradient Boosting) is **0.927 or 92.7%**, ibig sabihin po na-e-explain niya yung 92.7% ng pagbabago sa parking occupancy.*
+> 2. *So pangalawa po, yung **MAE (Mean Absolute Error)** niya is **4.38 percentage points**—so on average po, nagkakamali lang yung model ng around **4.4%** mula sa totoong occupancy (so parang ~95.6% po siyang dikit sa actual).*
+> 3. *So pangatlo po, yung **RMSE (Root Mean Squared Error)** niya is **6.14 percentage points**."*
+
+### Q2: "Ano yung 37% sa Next Hour at 14% sa Next Day na nasa blue banner?"
+> **Answer:** *"So Sir, yung **37%** at **14%** po sa banner ay hindi po yung accuracy mismo, kundi kung ilang percent po **nabawasan yung error (error reduction)** ng model namin kumpara sa baseline na 'Same hour last week'.*
+> - *So sa **Next Hour**, yung error ng baseline is **9.68**, tapos yung Gradient Boosting namin is **6.14**—so nabawasan po niya yung error ng **37%** ($\frac{9.68 - 6.14}{9.68} = 37\%$).*\
+> - *So sa **Next Day (24 hours ahead)** naman po, yung baseline is **9.70** at yung model namin is **8.33**—so kahit isang buong araw ahead yung hula, **14% lower error** pa rin po siya."*
+
+### Q3: "Ano yung pinagkaiba ng RMSE at MAE? Bakit RMSE (6.14) yung pinapakita niyo sa website kung mas mababa pala yung MAE (4.38)?"
+> **Answer:** *"So Sir, yung **MAE (4.38)** po kasi ay simple average lang ng lahat ng errors—so pantay lang po yung tingin niya sa maliit at malaking pagkakamali.*
+> *Samantalang yung **RMSE (6.14)** po, ini-square po muna niya yung bawat error bago i-average, kaya **mas pinaparusahan po ng RMSE yung malalaking sablay** (halimbawa pag rush hour).*
+> *So sa parking po kasi, okay lang kung sabihin ng app na 50% full pero 54% pala (4 points error), makakaparada pa rin yung driver. Pero pag sinabi ng app na 60% full tapos 95% full pala (35 points error), mai-stuck po yung driver. Kaya **RMSE** po yung ginawa naming main metric para siguradong walang malalaking sablay yung model, at standard din po siya sa course book natin (Maheshwari)."*
+
+### Q4: "Bakit wala yung Random Forest dito sa website? Di ba nasa title/paper niyo yun?"
+> **Answer:** *"So Sir, kasama po yung **Random Forest** sa full training at evaluation namin sa paper (nakakuha po siya ng **6.46 RMSE**, pangalawa sa Gradient Boosting na **6.14**).*
+> *So kaya lang po hindi namin sinama yung Random Forest file sa live website deployment ay dahil umaabot po ng **~21 MB bawat model file** yung Random Forest (100 deep trees), samantalang yung Gradient Boosting ay **0.9 MB** lang at mas mataas pa po yung accuracy. Pero nasa local code (`tools/demo_predict.py`) at GitHub Release po namin yung saved Random Forest model."*
+
+### Q5: "Paano niyo nasigurado na walang daya (data leakage) yung pag-train at pag-test?"
+> **Answer:** *"So dalawang bagay po Sir:*
+> 1. *So una po, **time-based split** po yung ginamit namin at hindi random shuffle: nag-train po kami sa **March to April 2019**, nag-tune sa **May 1 to 15**, at nag-test dito sa **May 16 to 31**. Kaya hindi po kailanman nakasilip sa future yung model.*
+> 2. *So pangalawa po, lahat ng input features—gaya ng `occ_lag_1h` (occupancy 1 hour ago), `occ_lag_24h`, at `occ_lag_168h`—ay alam na po bago pa magsimula yung oras na pine-predict."*
+
+### Q6: "Hindi ba parang nandadaya yung `occ_lag_1h` (occupancy 1 hour ago) kaya mataas yung accuracy?"
+> **Answer:** *"So hindi po Sir, kasi sa totoong buhay po, kung gusto ng driver malaman kung puno yung parking mamayang **8:00 PM**, by **7:59 PM** alam na po ng sensor system kung gaano ka-puno nung **7:00 PM** (`occ_lag_1h`).*
+> *Pero para ma-prove po na hindi lang umaasa sa 1-hour lag yung model namin, gumawa rin po kami ng **Next-day (24 hours ahead)** model kung saan tinanggal po namin yung `occ_lag_1h`, at panalo pa rin po siya laban sa baseline (**8.33** vs **9.70** RMSE)."*
+
+### Q7: "Ano yung mga input features na ginamit ng model para mag-predict?"
+> **Answer:** *"So **8 features** lang po lahat Sir:*
+> - *4 na calendar features: **hour of day** (0–23), **day of week** (Mon–Sun), **is_weekend**, at **is_holiday**.*
+> - *1 location feature: **zone_id** (kung aling parking zone sa Melbourne).*
+> - *At 3 lag features (past occupancy ng parehong zone): **1 hour ago**, **24 hours ago (yesterday)**, at **168 hours ago (same hour last week)**.*
+> *Sa feature importance po namin, yung pinaka-malaking tulong ay yung **occupancy 1 hour ago**, pangalawa yung **hour of day**, at pangatlo yung **same hour last week**."*
+
+### Q8: "Bakit Gradient Boosting yung nanalo over Random Forest at Linear Regression?"
+> **Answer:** *"So yung **Linear Regression** po kasi (6.81 RMSE), nag-a-assume ng straight-line / additive relationship lang. Yung **Random Forest** naman po (6.46 RMSE), nag-a-average ng 100 independent decision trees.*
+> *Samantalang yung **Gradient Boosting** po (**6.14 RMSE**), sunod-sunod (sequential) po niyang tine-train yung trees kung saan bawat bagong tree ay kino-correct yung pagkakamali (residuals) ng naunang tree—kaya mas nahuli po niya yung eksaktong interaction ng zone, oras, at previous occupancy."*
+
+### Q9: "Paano niyo kinompute yung Occupancy Rate (0–100%) mula sa raw sensor data?"
+> **Answer:** *"So sa raw CSV po kasi ng Melbourne, walang column na `occupancy_rate`. Ang meron lang po ay `ArrivalTime`, `DepartureTime`, at `VehiclePresent` (True pag may kotse, False pag bakante).*
+> *So ang ginawa po namin, hinati (clipped) po namin bawat record sa 60-minute windows, tapos kinompute po namin:*
+> $$\text{Occupancy Rate} = \frac{\text{Occupied Bay-Minutes (VehiclePresent = True)}}{\text{Total Monitored Bay-Minutes (True + False)}} \times 100$$
+> *So pag patay o walang report yung sensor sa isang oras (coverage < 50%), ginagawa po naming **blank / NaN** at hindi 0%, kasi ang patay na sensor ay hindi ibig sabihin bakante yung parking."*
+
+### Q10: "Bakit may mga putol (gaps) o `n/a` sa ibang oras pag nag-click sa website?"
+> **Answer:** *"So yun po yung tinatawag naming **low sensor coverage (< 50%)**. Pag wala pang kalahati ng parking bays sa isang zone yung nag-report sa oras na yun (halimbawa nag-reset yung sensor), hindi po namin siya hinuhulaan as 0% para hindi ma-loko yung model at hindi maging biased yung evaluation."*
+
+### Q11: "Bakit March to May 2019 (3 months) lang yung ginamit niyo at hindi buong 2019?"
+> **Answer:** *"So yung buong 2019 dataset po kasi ay **42.7 million rows (7.45 GB CSV)**, at in-inspect at ni-profile po namin yung buong file na yun sa FR-1 at FR-2. Pero para po sa modeling scope (FR-3) at dahil **5.8 GB RAM** lang po yung isang laptop namin, kinuha po namin yung full 3 months ng **March to May 2019** (10.1 million raw rows na naging **67,471 hourly zone windows**), na sapat na sapat po para sa train, validation, at test."*
+
+### Q12: "Paano ito magagamit sa Pilipinas (halimbawa sa Manila o Makati)?"
+> **Answer:** *"So yung pipeline po na ginawa namin ay pwedeng i-reuse sa Pilipinas kahit walang in-ground street sensors—halimbawa po sa mga parking areas na may **RFID / ticket barriers, CCTV camera counters, o smart parking apps** sa BGC, Makati, o malls. Basta may arrival at departure timestamps per zone, gagana po agad itong model namin."*
+
+---
+
 ## Part 1 (Alternative): 5–10 Minute Progress Consultation (With Terminal + Website)
 
 ### Flow & Roles
