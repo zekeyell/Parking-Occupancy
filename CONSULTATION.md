@@ -173,6 +173,16 @@ Here are the most likely questions Prof. Lee might ask during or right after the
 ### Q12: "Paano ito magagamit sa Pilipinas (halimbawa sa Manila o Makati)?"
 > **Answer:** *"So yung pipeline po na ginawa namin ay pwedeng i-reuse sa Pilipinas kahit walang in-ground street sensors—halimbawa po sa mga parking areas na may **RFID / ticket barriers, CCTV camera counters, o smart parking apps** sa BGC, Makati, o malls. Basta may arrival at departure timestamps per zone, gagana po agad itong model namin."*
 
+### Q13: "Ano yung Confidence Level ng model niyo?" (Asked by classmates / Prof)
+> **Why they ask this:** Classmates doing **Classification** (like image detection or spam detection) have a *"Confidence Score"* (e.g., `"Occupied: 92% confidence"`). Because our project is **Regression** (predicting an exact number from 0% to 100%), regression does not output a class probability—instead, we measure **Empirical Confidence Intervals (margin of error)** across our 12,944 test predictions!
+>
+> **Taglish Answer (Ready to Read):**
+> *"So since **Regression** model po yung sa amin at hindi Classification, hindi po siya naglalabas ng class probability score—kundi **Confidence Interval o Margin of Error** po sa 12,944 test predictions namin:*
+> - *So sa **68% Confidence Level**: yung prediction po ng Gradient Boosting ay nasa loob ng **$\pm 5$ percentage points** mula sa actual occupancy.*
+> - *So sa **90% Confidence Level**: yung prediction po namin ay nasa loob ng **$\pm 9.85$ (or ~10) percentage points** mula sa actual (**90.4%** ng lahat ng test hours ay pasok sa $\pm 10$ points).*
+> - *So sa **95% Confidence Level**: yung prediction po namin ay nasa loob ng **$\pm 12.7$ percentage points**.*
+> *At kung overall goodness-of-fit naman po, yung **$R^2$ score** po namin is **92.7%**, at yung average error (**MAE**) ay **4.38 percentage points** lang."*
+
 ---
 
 ## Part 1 (Alternative): 5–10 Minute Progress Consultation (With Terminal + Website)
