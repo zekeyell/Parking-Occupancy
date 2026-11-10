@@ -60,6 +60,60 @@ This guide is shared between **Ezekiel** and **Jose** (and both of our Antigravi
 
 ---
 
+## Standalone Website Demo Script — Taglish Version (Natural Consultation Flow)
+
+### Part 1: Intro & Default Screen (Ezekiel — ~1.5 mins)
+*(Leave the website on its default view when it loads: **Next hour · City average (34 zones) · Thu 16 May 2019 · 12:00**)*
+
+1. **What our project does:**
+   > *"So good morning/afternoon po, Sir. So for our Data Mining project po, gumawa po kami ng machine learning regression model na nagpe-predict kung gaano ka-puno yung mga on-street parking zones from **0% to 100%**.*
+   > *So yung dataset po na ginamit namin is galing sa **City of Melbourne 2019 in-ground parking sensors**—meron po siyang **42.7 million raw sensor records** across **5,013 parking bays**, na ni-clean at in-aggregate po namin into hourly occupancy rates across 34 zones."*
+2. **What this website is:**
+   > *"So para ma-demonstrate po yung trained models namin, dineploy po namin itong Streamlit web app. So basically po, nire-replay po nitong website yung **unseen test set namin from May 16 to May 31, 2019**—so lahat po ng dates na nandito, hindi po nakita ng model during training or tuning. So dito po sa left sidebar, pwede po tayong pumili ng forecast horizon, parking zone, date, at tsaka hour."*
+3. **The Top Blue Banner & Default View:**
+   *(Point to the blue banner, then the 4 scorecards)*
+   > *"So kung makikita niyo po dito sa blue banner sa taas, yung best model po namin is **Gradient Boosting**. So across all 12,944 unseen test hours, nakakuha po siya ng **$R^2$ na 92.7%**, tapos yung simple average error or **MAE** niya is **4.38 percentage points** lang, and yung **RMSE** niya is **6.14 percentage points**—so **37% more accurate** po siya (37% lower error) kumpara sa baseline na hulaan lang yung same hour last week (**9.68**).*
+   > *So dito po sa default view, nakikita po natin yung **City Average across all 34 zones** nung Thursday, May 16 at 12:00 noon. So yung actual occupancy po galing sa sensors is **74.2%**, and yung prediction po ng Gradient Boosting is **75.6%**—so **+1.4 percentage points** lang po yung diperensya. So ngayon po, ipapakita naman po ni Jose kung paano siya gumagana sa specific zones at forecast horizons."*
+
+---
+
+### Part 2: Live Clicks & Comparisons (Jose — ~2.5 mins)
+
+#### Click 1 — A Busy Real Zone (Chinatown on Saturday Night)
+- **What to click in the left sidebar:**
+  - **Zone:** `Chinatown`
+  - **Date:** `Sat 18 May 2019`
+  - **Hour slider:** `20:00` (8:00 PM)
+- **What to say:**
+  > *"So try naman po natin sa isang specific na busy zone—so piliin po natin yung **Chinatown**, tapos **Saturday, May 18 at 8:00 PM**. So tignan po natin itong 4 scorecards:*
+  > *- So dito po sa pinaka-kanan, yung baseline natin na **Same hour last week**, ang hula niya is **91.2%**, so sobra po siya ng **+9.7 percentage points**.*
+  > *- Samantalang yung **Actual occupancy** po sa kalsada is **81.5%** lang.*
+  > *- So yung **Gradient Boosting** model po natin, ang na-predict niya is **84.8%** (**+3.3 points** lang yung layo), at yung **Linear Regression** naman po is **81.8%** (+0.3 points).*
+  > *So bakit po mas dikit yung model natin kesa sa last week? Kasi po bukod sa oras at araw, tinitignan din po ng model kung gaano ka-puno yung Chinatown **1 hour ago** (nung 7:00 PM). Tapos dito po sa baba sa 24-hour chart, makikita niyo po na yung blue line ng Gradient Boosting ay dikit na dikit po sa black line na actual occupancy buong araw."*
+
+#### Click 2 — Switching to Next-Day Forecast (24 Hours Ahead)
+- **What to click in the left sidebar:**
+  - Keep Chinatown selected, and click **Forecast horizon:** `Next day (24 h ahead)`
+- **What to say:**
+  > *"So paano naman po kung gusto nating mag-predict ng **next day o 24 hours ahead**, kung saan hindi pa natin alam yung occupancy 1 hour ago? So pag kinlick ko po itong **Next day (24 h ahead)** sa sidebar, nilo-load po niya yung pangalawang set ng models namin na tinrain nang walang 1-hour lag.*
+  > *So makikita po natin sa blue banner na mas mahirap po mag-predict ng 24 hours ahead—yung RMSE po ay naging **8.33 percentage points** mula 6.14—pero **14% more accurate** pa rin po siya kesa sa weekly baseline (**9.70**)."*
+
+#### Click 3 — Showing a Limitation (Small Zone: Degraves)
+- **What to click in the left sidebar:**
+  - Switch **Forecast horizon** back to `Next hour`
+  - Change **Zone:** `Degraves`
+  - Change **Hour:** `02:00` (and point to the 24-hour line chart)
+- **What to say:**
+  > *"So last po, ginagamit din po namin itong app para makita yung limitations ng model. So itong **Degraves** po ay sobrang liit na zone na may **8 parking bays** lang—so pag may isang kotse lang na pumarada o umalis, tumatalon agad ng **12.5 percentage points** yung occupancy rate. Kaya po dito sa 24-hour chart, makikita niyo po na mas lubak-lubak yung black actual line, at may mga putol o gaps po pag bumababa sa 50% yung sensor coverage."*
+
+---
+
+### Part 3: Wrap-Up (Ezekiel — ~30 secs)
+*(Click **"How this works"** at the bottom of the page)*
+> **Ezekiel:** *"So ayun po Sir, tapos na po lahat ng stages ng pipeline namin—mula sa pag-clean ng 42.7 million records hanggang sa training, testing, at yung 10-page IEEE paper po namin. So kung may gusto po kayong i-test na zone, date, or oras dito sa website, pwede po nating i-click ngayon, and open po kami sa feedback niyo. Thank you po!"*
+
+---
+
 ## Part 1 (Alternative): 5–10 Minute Progress Consultation (With Terminal + Website)
 
 ### Flow & Roles
