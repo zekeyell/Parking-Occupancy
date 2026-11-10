@@ -2,6 +2,15 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-11-10 - Ezekiel (Antigravity `agy` setup + Consultation & Demo Guide)
+- **Switched from Kiro to Antigravity (`agy`):** Since both of us ran out of Kiro credits and now use `agy`, added `AGENTS.md` at the repo root (which `agy` loads automatically on startup, just like `.kiro/steering/project.md` in Kiro).
+- **Added `CONSULTATION.md`:** Step-by-step guide for tomorrow's 5–10 minute progress consultation and model demo (no slides needed), including:
+  - Who says what and exact timings (Ezekiel: overview, progress, terminal demo; Jose: Streamlit website walkthrough + headline results).
+  - **How to present the website (`https://parking-occupancy-tup.streamlit.app` or local `streamlit run app/app.py`):** Exact 4-step click-by-click walkthrough and speaking script (Step 1: default City average at 12:00; Step 2: Chinatown Sat 18 May 20:00; Step 3: toggle Next-day 24h horizon; Step 4: Degraves 8-bay limitation).
+  - Questions to ask Prof. Lee during the consultation, plus the full 25-slide guide & Q&A cheat sheet for the final defense later.
+- **Added `tools/demo_predict.py`:** Quick terminal demo script (`.\.venv\Scripts\python.exe -m tools.demo_predict`) that loads the saved models, prints the inputs and predictions for a single test window (Chinatown Sat 18 May 20:00), and verifies test-set RMSE across all 12,944 test windows.
+- **For Jose:** Just run `git pull` and tell your `agy`: *"read CONSULTATION.md and help me rehearse my part"*.
+
 ## 2026-10-27 (wrap-up) - Ezekiel
 - Org invite accepted (admin on `parking-occupancy-tup`), so either of us can update the demo repo.
 - `TASKS.md`: T9, T12, T15-T18 marked done. README: removed duplicate `src.evaluate` line. PROGRESS milestones 4-5 updated.
