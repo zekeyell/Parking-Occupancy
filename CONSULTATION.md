@@ -1,328 +1,416 @@
-# Progress Consultation & Model Demo Guide (Ezekiel & Jose)
+# Final Demo Video Guide — Parking Space Occupancy Prediction
 
-This guide is shared between **Ezekiel** and **Jose** (and both of our Antigravity `agy` agents) for tomorrow's consultation and model demonstration, plus the full slide presentation guide for later.
+**Ezekiel Jairus Solitario · Jose Salvador Rentoria — BSCS 3A, CS333 Data Analytics, TUP Manila**
 
----
+This file is the script for the **final project demo video** required by
+`Data_Mining_Project_demo.docx` (*Data Mining Project – Demo Video Requirements and Assessment Rubric*).
 
-## Standalone Website Demo Script (5 Minutes, Website Only)
+It replaces the earlier 5-minute progress-consultation script. The matching deck is
+`presentation/slides.pptx` (29 slides, rebuilt 2026-12-02 with `python -m tools.make_slides`);
+every slide number, timing and speaker below is the same as in the deck's speaker notes.
 
-- **Website Link:** https://parking-occupancy-tup.streamlit.app *(Open 5 minutes early so it wakes up!)*
-- **Offline Backup (if Wi-Fi is slow):** Run `.\.venv\Scripts\streamlit run app/app.py` in the project folder.
-
-### Part 1: Intro & Default Screen (Ezekiel — 1.5 min)
-*(Keep the website on its default view when it first loads: **Next hour · City average (34 zones) · Thu 16 May 2019 · 12:00**)*
-
-1. **Greet & Explain the Project (30 sec):**
-   > *"Good morning/afternoon Prof. Lee. For our Data Mining project, we built a machine learning model that predicts how full on-street parking zones will be from **0% to 100%**. We trained it on **City of Melbourne 2019 in-ground parking sensor records**—42.7 million raw sensor rows across 5,013 parking bays, cleaned and aggregated into hourly zone occupancy."*
-2. **Explain What the Website Is (30 sec):**
-   > *"To demonstrate our trained models, we deployed this Streamlit web app. It replays our **unseen test period from May 16 to May 31, 2019**—none of these dates were ever seen by the models during training or tuning. Using the sidebar on the left, we can pick any forecast horizon, parking zone, date, and hour."*
-3. **Explain the Top Banner & Default City Average (30 sec):**
-   *(Point to the blue banner and the 4 scorecards)*
-   > *"As shown in the banner, our best model is **Gradient Boosting**: across all 12,944 test hours, it achieves an **$R^2$ of 92.7%**, an average error (**MAE**) of **4.38 percentage points**, and an **RMSE of 6.14 percentage points**—which cuts the error by **37%** compared to guessing the same hour last week (**9.68**).*
-   > *Right now, we are looking at the **City Average across all 34 zones** on Thursday, May 16 at 12:00 noon. Actual sensor occupancy was **74.2%**, and Gradient Boosting predicted **75.6%**—only **+1.4 percentage points** off. Jose will now demonstrate specific zones and forecast horizons."*
+- Live app: https://parking-occupancy-tup.streamlit.app
+- Repo: https://github.com/zekeyell/Parking-Occupancy
+- Paper: `paper/paper_ieee.pdf` · Results: `reports/evaluation.md`
 
 ---
 
-### Part 2: Live Interactive Walkthrough (Jose — 2.5 min)
+## 0. The rubric at a glance
 
-#### Click 1 — A Busy Real Zone (Chinatown on Saturday Night)
-- **What to click in the left sidebar:**
-  - **Zone** → `Chinatown`
-  - **Date** → `Sat 18 May 2019`
-  - **Hour slider** → `20:00` (8:00 PM)
-- **What to say:**
-  > *"Let's test a specific busy district: **Chinatown on Saturday, May 18 at 8:00 PM**. Look at the 4 scorecards:*
-  > *- If you simply guess the **Same hour last week** (our baseline on the right), it predicts **91.2%**, which is **+9.7 percentage points too high**.*
-  > *- The **Actual occupancy** from the street sensors was **81.5%**.*
-  > *- Our **Gradient Boosting** model predicted **84.8%** (only **+3.3 points** off), and **Linear Regression** predicted **81.8%** (+0.3 points).*
-  > *Why did our models beat last week's number? Because they combine the calendar pattern with how full Chinatown was **one hour earlier** (at 7:00 PM). Below the cards, the 24-hour chart shows our blue prediction line closely tracking the black actual line across the entire day."*
+| # | Criterion | Pts | Slides | Speaker |
+|---|---|---|---|---|
+| 1 | Project introduction and background | 5 | 1–2 | Ezekiel |
+| 2 | Problem background | 5 | 3 | Ezekiel |
+| 3 | Dataset presentation | 5 | 5–6 | Ezekiel |
+| 4 | Data preprocessing | 10 | 7–10 | Jose |
+| 5 | Data mining methodology | 10 | 12–14 | Ezekiel |
+| 6 | System overview | 5 | 15 | Ezekiel |
+| 7 | System demonstration | 20 | 17, 19 | Jose |
+| 8 | Data mining execution | 10 | 18 | Ezekiel |
+| 9 | Results and visualization | 10 | 21–26 | Jose |
+| 10 | Performance evaluation | 10 | 22–24, 27 | Jose / Ezekiel |
+| 11 | Conclusion and project contribution | 5 | 28 | Ezekiel |
+| 11b | Video presentation and technical quality | 10 | whole video | both |
 
-#### Click 2 — Next-Day Forecast (24 Hours Ahead)
-- **What to click in the left sidebar:**
-  - Keep Chinatown selected, and switch **Forecast horizon** → `Next day (24 h ahead)`
-- **What to say:**
-  > *"What if a driver or city planner wants to predict occupancy a **full 24 hours ahead**, where we don't know what happened 1 hour ago? When I switch the horizon to **Next day (24 h ahead)**, the app loads our second set of models trained without the 1-hour lag.*
-  > *As the banner shows, predicting 24 hours ahead is harder—the RMSE goes from **6.14** to **8.33 percentage points**—but it is still **14% more accurate** than the weekly baseline (**9.70**)."*
-
-#### Click 3 — Model Limitation on a Tiny Zone (Degraves)
-- **What to click in the left sidebar:**
-  - Switch **Forecast horizon** back to `Next hour`
-  - Change **Zone** → `Degraves`
-  - Change **Hour** → `02:00` (or point to the 24-hour chart)
-- **What to say:**
-  > *"Finally, we also use this app to evaluate model limitations. **Degraves** is a very small zone with only **8 parking bays**, so a single car arriving or leaving jumps the occupancy rate by **12.5 percentage points**. On the 24-hour chart, you can see the black actual line is much more jagged than in large zones, and gaps appear where sensor coverage dropped below our 50% quality threshold."*
+Scoring: each criterion is rated 1–5, then **score = (rating ÷ 5) × criterion points**
+(rating 4 on the 20-point demo = 16). Half of the grade is "show the system actually running".
 
 ---
 
-### Part 3: Wrap-Up & Questions for Prof. Lee (Ezekiel & Jose — 1 min)
-*(Click the **"How this works"** expander at the bottom of the page so it opens on screen)*
-> **Ezekiel:** *"All pipeline stages—from cleaning the 42.7 million raw records to training the models and generating our 10-page IEEE paper—are complete and verified with 82 unit tests. Feel free to pick any zone, date, or hour you'd like us to test, and we'd love your feedback on our progress and paper."*
+## 1. Hard requirements (check before submitting)
 
----
-
-## Standalone Website Demo Script — Taglish Version (Natural Consultation Flow)
-
-### Part 1: Intro & Default Screen (Ezekiel — ~1.5 mins)
-*(Leave the website on its default view when it loads: **Next hour · City average (34 zones) · Thu 16 May 2019 · 12:00**)*
-
-1. **What our project does:**
-   > *"So good morning/afternoon po, Sir. So for our Data Mining project po, gumawa po kami ng machine learning regression model na nagpe-predict kung gaano ka-puno yung mga on-street parking zones from **0% to 100%**.*
-   > *So yung dataset po na ginamit namin is galing sa **City of Melbourne 2019 in-ground parking sensors**—meron po siyang **42.7 million raw sensor records** across **5,013 parking bays**, na ni-clean at in-aggregate po namin into hourly occupancy rates across 34 zones."*
-2. **What this website is:**
-   > *"So para ma-demonstrate po yung trained models namin, dineploy po namin itong Streamlit web app. So basically po, nire-replay po nitong website yung **unseen test set namin from May 16 to May 31, 2019**—so lahat po ng dates na nandito, hindi po nakita ng model during training or tuning. So dito po sa left sidebar, pwede po tayong pumili ng forecast horizon, parking zone, date, at tsaka hour."*
-3. **The Top Blue Banner & Default View:**
-   *(Point to the blue banner, then the 4 scorecards)*
-   > *"So kung makikita niyo po dito sa blue banner sa taas, yung best model po namin is **Gradient Boosting**. So across all 12,944 unseen test hours, nakakuha po siya ng **$R^2$ na 92.7%**, tapos yung simple average error or **MAE** niya is **4.38 percentage points** lang, and yung **RMSE** niya is **6.14 percentage points**—so **37% more accurate** po siya (37% lower error) kumpara sa baseline na hulaan lang yung same hour last week (**9.68**).*
-   > *So dito po sa default view, nakikita po natin yung **City Average across all 34 zones** nung Thursday, May 16 at 12:00 noon. So yung actual occupancy po galing sa sensors is **74.2%**, and yung prediction po ng Gradient Boosting is **75.6%**—so **+1.4 percentage points** lang po yung diperensya. So ngayon po, ipapakita naman po ni Jose kung paano siya gumagana sa specific zones at forecast horizons."*
-
----
-
-### Part 2: Live Clicks & Comparisons (Jose — ~2.5 mins)
-
-#### Click 1 — A Busy Real Zone (Chinatown on Saturday Night)
-- **What to click in the left sidebar:**
-  - **Zone:** `Chinatown`
-  - **Date:** `Sat 18 May 2019`
-  - **Hour slider:** `20:00` (8:00 PM)
-- **What to say:**
-  > *"So try naman po natin sa isang specific na busy zone—so piliin po natin yung **Chinatown**, tapos **Saturday, May 18 at 8:00 PM**. So tignan po natin itong 4 scorecards:*
-  > *- So dito po sa pinaka-kanan, yung baseline natin na **Same hour last week**, ang hula niya is **91.2%**, so sobra po siya ng **+9.7 percentage points**.*
-  > *- Samantalang yung **Actual occupancy** po sa kalsada is **81.5%** lang.*
-  > *- So yung **Gradient Boosting** model po natin, ang na-predict niya is **84.8%** (**+3.3 points** lang yung layo), at yung **Linear Regression** naman po is **81.8%** (+0.3 points).*
-  > *So bakit po mas dikit yung model natin kesa sa last week? Kasi po bukod sa oras at araw, tinitignan din po ng model kung gaano ka-puno yung Chinatown **1 hour ago** (nung 7:00 PM). Tapos dito po sa baba sa 24-hour chart, makikita niyo po na yung blue line ng Gradient Boosting ay dikit na dikit po sa black line na actual occupancy buong araw."*
-
-#### Click 2 — Switching to Next-Day Forecast (24 Hours Ahead)
-- **What to click in the left sidebar:**
-  - Keep Chinatown selected, and click **Forecast horizon:** `Next day (24 h ahead)`
-- **What to say:**
-  > *"So paano naman po kung gusto nating mag-predict ng **next day o 24 hours ahead**, kung saan hindi pa natin alam yung occupancy 1 hour ago? So pag kinlick ko po itong **Next day (24 h ahead)** sa sidebar, nilo-load po niya yung pangalawang set ng models namin na tinrain nang walang 1-hour lag.*
-  > *So makikita po natin sa blue banner na mas mahirap po mag-predict ng 24 hours ahead—yung RMSE po ay naging **8.33 percentage points** mula 6.14—pero **14% more accurate** pa rin po siya kesa sa weekly baseline (**9.70**)."*
-
-#### Click 3 — Showing a Limitation (Small Zone: Degraves)
-- **What to click in the left sidebar:**
-  - Switch **Forecast horizon** back to `Next hour`
-  - Change **Zone:** `Degraves`
-  - Change **Hour:** `02:00` (and point to the 24-hour line chart)
-- **What to say:**
-  > *"So last po, ginagamit din po namin itong app para makita yung limitations ng model. So itong **Degraves** po ay sobrang liit na zone na may **8 parking bays** lang—so pag may isang kotse lang na pumarada o umalis, tumatalon agad ng **12.5 percentage points** yung occupancy rate. Kaya po dito sa 24-hour chart, makikita niyo po na mas lubak-lubak yung black actual line, at may mga putol o gaps po pag bumababa sa 50% yung sensor coverage."*
-
----
-
-### Part 3: Wrap-Up (Ezekiel — ~30 secs)
-*(Click **"How this works"** at the bottom of the page)*
-> **Ezekiel:** *"So ayun po Sir, tapos na po lahat ng stages ng pipeline namin—mula sa pag-clean ng 42.7 million records hanggang sa training, testing, at yung 10-page IEEE paper po namin. So kung may gusto po kayong i-test na zone, date, or oras dito sa website, pwede po nating i-click ngayon, and open po kami sa feedback niyo. Thank you po!"*
-
----
-
-## Possible Q&A Portion (Taglish Script — Ready to Read)
-
-Here are the most likely questions Prof. Lee might ask during or right after the website demo, with natural Taglish answers starting with *"So..."*:
-
-### Q1: "Ano yung accuracy rate ng model niyo?" (What is the accuracy of your model?)
-> **Answer:** *"So Sir, since **regression** problem po ito—kasi nagpe-predict po tayo ng continuous percentage from 0% to 100% at hindi classification—tatlo po yung metrics na ginamit namin:*
-> 1. *So una po, yung **$R^2$ score** ng best model namin (Gradient Boosting) is **0.927 or 92.7%**, ibig sabihin po na-e-explain niya yung 92.7% ng pagbabago sa parking occupancy.*
-> 2. *So pangalawa po, yung **MAE (Mean Absolute Error)** niya is **4.38 percentage points**—so on average po, nagkakamali lang yung model ng around **4.4%** mula sa totoong occupancy (so parang ~95.6% po siyang dikit sa actual).*
-> 3. *So pangatlo po, yung **RMSE (Root Mean Squared Error)** niya is **6.14 percentage points**."*
-
-### Q2: "Ano yung 37% sa Next Hour at 14% sa Next Day na nasa blue banner?"
-> **Answer:** *"So Sir, yung **37%** at **14%** po sa banner ay hindi po yung accuracy mismo, kundi kung ilang percent po **nabawasan yung error (error reduction)** ng model namin kumpara sa baseline na 'Same hour last week'.*
-> - *So sa **Next Hour**, yung error ng baseline is **9.68**, tapos yung Gradient Boosting namin is **6.14**—so nabawasan po niya yung error ng **37%** ($\frac{9.68 - 6.14}{9.68} = 37\%$).*\
-> - *So sa **Next Day (24 hours ahead)** naman po, yung baseline is **9.70** at yung model namin is **8.33**—so kahit isang buong araw ahead yung hula, **14% lower error** pa rin po siya."*
-
-### Q3: "Ano yung pinagkaiba ng RMSE at MAE? Bakit RMSE (6.14) yung pinapakita niyo sa website kung mas mababa pala yung MAE (4.38)?"
-> **Answer:** *"So Sir, yung **MAE (4.38)** po kasi ay simple average lang ng lahat ng errors—so pantay lang po yung tingin niya sa maliit at malaking pagkakamali.*
-> *Samantalang yung **RMSE (6.14)** po, ini-square po muna niya yung bawat error bago i-average, kaya **mas pinaparusahan po ng RMSE yung malalaking sablay** (halimbawa pag rush hour).*
-> *So sa parking po kasi, okay lang kung sabihin ng app na 50% full pero 54% pala (4 points error), makakaparada pa rin yung driver. Pero pag sinabi ng app na 60% full tapos 95% full pala (35 points error), mai-stuck po yung driver. Kaya **RMSE** po yung ginawa naming main metric para siguradong walang malalaking sablay yung model, at standard din po siya sa course book natin (Maheshwari)."*
-
-### Q4: "Bakit wala yung Random Forest dito sa website? Di ba nasa title/paper niyo yun?"
-> **Answer:** *"So Sir, kasama po yung **Random Forest** sa full training at evaluation namin sa paper (nakakuha po siya ng **6.46 RMSE**, pangalawa sa Gradient Boosting na **6.14**).*
-> *So kaya lang po hindi namin sinama yung Random Forest file sa live website deployment ay dahil umaabot po ng **~21 MB bawat model file** yung Random Forest (100 deep trees), samantalang yung Gradient Boosting ay **0.9 MB** lang at mas mataas pa po yung accuracy. Pero nasa local code (`tools/demo_predict.py`) at GitHub Release po namin yung saved Random Forest model."*
-
-### Q5: "Paano niyo nasigurado na walang daya (data leakage) yung pag-train at pag-test?"
-> **Answer:** *"So dalawang bagay po Sir:*
-> 1. *So una po, **time-based split** po yung ginamit namin at hindi random shuffle: nag-train po kami sa **March to April 2019**, nag-tune sa **May 1 to 15**, at nag-test dito sa **May 16 to 31**. Kaya hindi po kailanman nakasilip sa future yung model.*
-> 2. *So pangalawa po, lahat ng input features—gaya ng `occ_lag_1h` (occupancy 1 hour ago), `occ_lag_24h`, at `occ_lag_168h`—ay alam na po bago pa magsimula yung oras na pine-predict."*
-
-### Q6: "Hindi ba parang nandadaya yung `occ_lag_1h` (occupancy 1 hour ago) kaya mataas yung accuracy?"
-> **Answer:** *"So hindi po Sir, kasi sa totoong buhay po, kung gusto ng driver malaman kung puno yung parking mamayang **8:00 PM**, by **7:59 PM** alam na po ng sensor system kung gaano ka-puno nung **7:00 PM** (`occ_lag_1h`).*
-> *Pero para ma-prove po na hindi lang umaasa sa 1-hour lag yung model namin, gumawa rin po kami ng **Next-day (24 hours ahead)** model kung saan tinanggal po namin yung `occ_lag_1h`, at panalo pa rin po siya laban sa baseline (**8.33** vs **9.70** RMSE)."*
-
-### Q7: "Ano yung mga input features na ginamit ng model para mag-predict?"
-> **Answer:** *"So **8 features** lang po lahat Sir:*
-> - *4 na calendar features: **hour of day** (0–23), **day of week** (Mon–Sun), **is_weekend**, at **is_holiday**.*
-> - *1 location feature: **zone_id** (kung aling parking zone sa Melbourne).*
-> - *At 3 lag features (past occupancy ng parehong zone): **1 hour ago**, **24 hours ago (yesterday)**, at **168 hours ago (same hour last week)**.*
-> *Sa feature importance po namin, yung pinaka-malaking tulong ay yung **occupancy 1 hour ago**, pangalawa yung **hour of day**, at pangatlo yung **same hour last week**."*
-
-### Q8: "Bakit Gradient Boosting yung nanalo over Random Forest at Linear Regression?"
-> **Answer:** *"So yung **Linear Regression** po kasi (6.81 RMSE), nag-a-assume ng straight-line / additive relationship lang. Yung **Random Forest** naman po (6.46 RMSE), nag-a-average ng 100 independent decision trees.*
-> *Samantalang yung **Gradient Boosting** po (**6.14 RMSE**), sunod-sunod (sequential) po niyang tine-train yung trees kung saan bawat bagong tree ay kino-correct yung pagkakamali (residuals) ng naunang tree—kaya mas nahuli po niya yung eksaktong interaction ng zone, oras, at previous occupancy."*
-
-### Q9: "Paano niyo kinompute yung Occupancy Rate (0–100%) mula sa raw sensor data?"
-> **Answer:** *"So sa raw CSV po kasi ng Melbourne, walang column na `occupancy_rate`. Ang meron lang po ay `ArrivalTime`, `DepartureTime`, at `VehiclePresent` (True pag may kotse, False pag bakante).*
-> *So ang ginawa po namin, hinati (clipped) po namin bawat record sa 60-minute windows, tapos kinompute po namin:*
-> $$\text{Occupancy Rate} = \frac{\text{Occupied Bay-Minutes (VehiclePresent = True)}}{\text{Total Monitored Bay-Minutes (True + False)}} \times 100$$
-> *So pag patay o walang report yung sensor sa isang oras (coverage < 50%), ginagawa po naming **blank / NaN** at hindi 0%, kasi ang patay na sensor ay hindi ibig sabihin bakante yung parking."*
-
-### Q10: "Bakit may mga putol (gaps) o `n/a` sa ibang oras pag nag-click sa website?"
-> **Answer:** *"So yun po yung tinatawag naming **low sensor coverage (< 50%)**. Pag wala pang kalahati ng parking bays sa isang zone yung nag-report sa oras na yun (halimbawa nag-reset yung sensor), hindi po namin siya hinuhulaan as 0% para hindi ma-loko yung model at hindi maging biased yung evaluation."*
-
-### Q11: "Bakit March to May 2019 (3 months) lang yung ginamit niyo at hindi buong 2019?"
-> **Answer:** *"So yung buong 2019 dataset po kasi ay **42.7 million rows (7.45 GB CSV)**, at in-inspect at ni-profile po namin yung buong file na yun sa FR-1 at FR-2. Pero para po sa modeling scope (FR-3) at dahil **5.8 GB RAM** lang po yung isang laptop namin, kinuha po namin yung full 3 months ng **March to May 2019** (10.1 million raw rows na naging **67,471 hourly zone windows**), na sapat na sapat po para sa train, validation, at test."*
-
-### Q12: "Paano ito magagamit sa Pilipinas (halimbawa sa Manila o Makati)?"
-> **Answer:** *"So yung pipeline po na ginawa namin ay pwedeng i-reuse sa Pilipinas kahit walang in-ground street sensors—halimbawa po sa mga parking areas na may **RFID / ticket barriers, CCTV camera counters, o smart parking apps** sa BGC, Makati, o malls. Basta may arrival at departure timestamps per zone, gagana po agad itong model namin."*
-
-### Q13: "Ano yung Confidence Level ng model niyo?" (Asked by classmates / Prof)
-> **Why they ask this:** Classmates doing **Classification** (like image detection or spam detection) have a *"Confidence Score"* (e.g., `"Occupied: 92% confidence"`). Because our project is **Regression** (predicting an exact number from 0% to 100%), regression does not output a class probability—instead, we measure **Empirical Confidence Intervals (margin of error)** across our 12,944 test predictions!
->
-> **Taglish Answer (Ready to Read):**
-> *"So since **Regression** model po yung sa amin at hindi Classification, hindi po siya naglalabas ng class probability score—kundi **Confidence Interval o Margin of Error** po sa 12,944 test predictions namin:*
-> - *So sa **68% Confidence Level**: yung prediction po ng Gradient Boosting ay nasa loob ng **$\pm 5$ percentage points** mula sa actual occupancy.*
-> - *So sa **90% Confidence Level**: yung prediction po namin ay nasa loob ng **$\pm 9.85$ (or ~10) percentage points** mula sa actual (**90.4%** ng lahat ng test hours ay pasok sa $\pm 10$ points).*
-> - *So sa **95% Confidence Level**: yung prediction po namin ay nasa loob ng **$\pm 12.7$ percentage points**.*
-> *At kung overall goodness-of-fit naman po, yung **$R^2$ score** po namin is **92.7%**, at yung average error (**MAE**) ay **4.38 percentage points** lang."*
-
----
-
-## Part 1 (Alternative): 5–10 Minute Progress Consultation (With Terminal + Website)
-
-### Flow & Roles
-
-| # | Part | Speaker | Time |
-|---|---|---|---|
-| 1 | Project overview (1 paragraph) | Ezekiel | 1 min |
-| 2 | Progress report (CRISP-DM stages done) | Ezekiel | 1.5 min |
-| 3 | Live Demo A: Terminal model run | Ezekiel | 1.5 min |
-| 4 | Live Demo B: Streamlit website walkthrough | Jose | 2 min |
-| 5 | Headline results summary | Jose | 0.5 min |
-| 6 | Consultation questions for Prof. Lee | Both | 1–3 min |
-
----
-
-### 1. Project Overview (Ezekiel — 1 min)
-> *"Good morning/afternoon Prof. Lee. For our Data Mining project, we predict how full on-street parking zones will be in the **next hour** as a regression problem (0 to 100% occupancy). We use real in-ground sensor records from the City of Melbourne (2019, 42.7 million rows across 5,013 parking bays). Following CRISP-DM, we compare Random Forest, Gradient Boosting, and Linear Regression against time-series baselines."*
-
-### 2. Progress So Far (Ezekiel — 1.5 min)
-You can show `TASKS.md` or the repository structure while summarizing:
-- **Data Understanding & Cleaning (FR-1 to FR-3):** Streamed the 42.7M-row dataset, profiled data quality issues (comma-formatted durations $\ge 1,000$ mins, reversed timestamps, duplicates, unmonitored midnight-to-midnight sensor resets), and applied 9 automated cleaning rules (`src/clean.py`).
-- **Occupancy Aggregation & Features (FR-4 to FR-5):** Clipped bay status intervals to 60-minute windows across 36 zones for March–May 2019 (`data/shared/occupancy.parquet`), then engineered calendar features and 1h / 24h / 168h (1-week) lags (`src/features.py`).
-- **Time-Based Split & Modeling (FR-6 to FR-8):** Chronological split (Train: Mar–Apr, Validation: May 1–15, Test: May 16–31) with zero data leakage. Trained and tuned Random Forest, Gradient Boosting, and One-Hot Linear Regression (`src/train.py`).
-- **Evaluation & Verification (FR-9 to FR-12):** Evaluated on the unseen test set (`reports/evaluation.md`), built a live Streamlit deployment app (`app/app.py`), drafted the 10-page IEEE paper (`paper/paper_ieee.pdf`), and wrote **82 automated unit tests** (`pytest`).
-
----
-
-### 3. Live Demo A: Terminal Model Prediction (Ezekiel — 1.5 min)
-
-Open a terminal in the repository root and run:
-```powershell
-.\.venv\Scripts\python.exe -m tools.demo_predict
-```
-*(Note: If `data/processed/features.parquet` or `models/*.joblib` are not on the presentation laptop yet, download `models.zip` and `features.parquet` from GitHub Release `v1.0`, or run `python -m src.features` and `python -m src.train` tonight).*
-
-**What it prints:**
-```text
-Zone: Chinatown   Hour: 2019-05-18 20:00   (28 bays)
-Inputs the model sees (all known before this hour):
-  hour           20
-  day_of_week    5
-  is_weekend     1
-  is_holiday     0
-  zone_id        2
-  occ_lag_1h     75.8
-  occ_lag_24h    91.7
-  occ_lag_168h   91.2
-
-  Actual                 81.5 %
-  Same hour last week    91.2 %
-  Gradient Boosting      84.8 %
-  Random Forest          86.9 %
-  Linear regression      81.8 %
-
-Whole test period (16-31 May, 12,944 zone-hours never seen in training):
-  Same hour last week  RMSE  9.68 pp
-  Gradient Boosting    RMSE  6.14 pp
-  Random Forest        RMSE  6.46 pp
-  Linear regression    RMSE  6.81 pp
-```
-
-**What to say while it runs:**
-> *"This script loads our saved `.joblib` models directly from disk and feeds them a test-set window—Chinatown on Saturday, May 18 at 8:00 PM. Every input shown here is known before 8:00 PM, so there is no future leakage. Guessing the same hour last week gave 91.2%, while actual occupancy was 81.5% and Gradient Boosting predicted 84.8%. Across all 12,944 unseen test windows, Gradient Boosting achieves an RMSE of 6.14 percentage points."*
-
-If Prof. Lee asks to test another zone/time on the spot:
-```powershell
-.\.venv\Scripts\python.exe -m tools.demo_predict --zone "Queensberry" --when "2019-05-21 12:00"
-```
-
----
-
-### 4. Live Demo B: How to Present the Website (Jose — 2 min)
-
-- **Live URL:** https://parking-occupancy-tup.streamlit.app *(Open 5 minutes early so it wakes up from sleep!)*
-- **Offline Backup:** Run `.\.venv\Scripts\python.exe -m src.demo_data` once tonight, then run `.\.venv\Scripts\streamlit run app/app.py` to open `http://localhost:8501` without internet.
-
-#### What is on the Website Screen
-- **Think of the site as a "Time Machine for the Unseen Test Set (16–31 May 2019)".**
-- **Left Sidebar:** Controls for **Forecast horizon** (`Next hour` vs `Next day (24 h ahead)`), **Zone** (`City average (34 zones)` or any of the 34 individual zones), **Date** (16–31 May 2019), and **Hour** (`0:00` to `23:00`).
-- **Top Blue Banner:** Shows overall test accuracy gain (`37% more accurate` than the weekly baseline for next-hour, or `14% more accurate` for next-day).
-- **4 Scorecards:**
-  1. **Actual occupancy:** Real sensor rate + color gauge (`Plenty of space` <50%, `Getting busy` 50–85%, `Nearly full` 85%+).
-  2. **Gradient Boosting (best):** Highlighted in blue, with error badge (`pp vs actual`).
-  3. **Linear regression:** Second model + error badge.
-  4. **Same hour last week:** Baseline + error badge.
-- **Bottom Line Chart ("The whole day"):** All 24 hours of the selected day (thick black line = Actual, blue line with dot = Gradient Boosting, orange = Linear regression, dashed grey = Last week).
-
-#### Step-by-Step Clicks & Script for Jose
-
-1. **Step 1 — Default View (Don't click anything yet):**
-   - Defaults to: `Next hour` · `City average (34 zones)` · `Thu 16 May 2019` · `12:00`.
-   - **Say:** *"This web app replays our unseen test period from May 16 to May 31, 2019. At the default city average at 12 noon, actual occupancy was **74.2%**, and Gradient Boosting predicted **75.6%**—only **+1.4 percentage points** off. Below the cards, the 24-hour chart shows how the blue model line tracks the black actual curve from midnight to midnight."*
-2. **Step 2 — Pick a Busy Real Zone (Chinatown, Saturday Night):**
-   - In the left sidebar, select:
-     - **Zone:** `Chinatown`
-     - **Date:** `Sat 18 May 2019`
-     - **Hour:** `20:00`
-   - **Say:** *"If a driver checks a busy nightlife zone like Chinatown on Saturday at 8 PM, the 'same hour last week' baseline guessed **91.2%** (+9.7 pp off). Because our model sees that occupancy an hour earlier was lower (75.8%), Gradient Boosting adjusts down to **84.8%** vs the actual **81.5%** (+3.3 pp)."*
-3. **Step 3 — Switch to Next-Day Forecast (24 Hours Ahead):**
-   - Keep Chinatown selected, and in the left sidebar click:
-     - **Forecast horizon:** `Next day (24 h ahead)`
-   - **Say:** *"If we need to forecast a full 24 hours ahead without using the previous hour's sensor reading, we switch to 'Next day'. Across the whole test set, RMSE moves from **6.14** to **8.33** percentage points—still beating the weekly baseline (**9.70**)."*
-4. **Step 4 — Show a Small Zone / Limitation (Degraves):**
-   - Switch **Forecast horizon** back to `Next hour`, and select **Zone:** `Degraves`.
-   - **Say:** *"We also use the app to inspect model limitations. Degraves only has 8 parking bays, so 1 car leaving changes occupancy by 12.5 percentage points. You can see the black actual line is much more jagged, and gaps appear in hours where sensor coverage dropped below 50%."*
-
----
-
-### 5. Questions to Ask Prof. Lee During Consultation (Both — 1–3 min)
-1. **Paper Title:** Should we keep our approved title (*"Parking Space Occupancy Prediction Using Machine Learning"*), or use a system-oriented title?
-2. **Granularity & Scope:** Are our 34 Melbourne zones and 3-month scope (Mar–May 2019, ~10.1M raw records → 67k zone-hours) sufficient for the final paper, or would you like any adjustments?
-3. **IEEE Template:** We formatted `paper/paper_ieee.pdf` in standard two-column IEEE conference format (10 pages body + references on page 11). Do you have a specific `.docx` template you prefer us to use?
-4. **Final Presentation:** For the final defense, how many minutes will each group have, and should we include both the slide deck (`presentation/slides.pptx`) and the live demo?
-
----
-
-## Part 2: Full Slide Deck Guide (For Final Presentation Later)
-
-When you present the full 25-slide deck (`presentation/slides.pptx`), use this run of show and Q&A table:
-
-| Section | Slides | Speaker | Time |
-|---|---|---|---|
-| Intro, Problem, Objectives, CRISP-DM | 1–4 | Ezekiel | 3 min |
-| The Data (42.7M rows, comma bug story) | 5–6 | Ezekiel | 2 min |
-| Data Preparation (R1–R9, coverage) + EDA | 7–9 | **Jose** | 4 min |
-| Features, Time-based Split, Models & Tuning | 10–13 | Ezekiel | 5 min |
-| Test Results, Error by Hour/Zone, Importance | 14–20 | **Jose** | 6 min |
-| Next-Day Forecast Comparison | 21 | Ezekiel | 1 min |
-| Live Streamlit Demo | 22 | **Jose** | 3 min |
-| Conclusion, Recommendations, Q&A | 23–25 | Ezekiel → Both | 1 min + Q&A |
-
-### Quick Q&A Cheat Sheet
-
-| Likely Question | Concise Answer |
+| Requirement | What we do |
 |---|---|
-| **Why not deep learning / LSTM?** | Literature on tabular parking sensor data (Section III) shows tree ensembles match or beat deep models while training much faster, requiring less memory (6 GB RAM constraint), and offering clear feature importances. |
-| **Isn't the 1-hour lag (`occ_lag_1h`) cheating / leakage?** | No—for a 1-hour-ahead forecast made at time $t-1$, occupancy at $t-1$ is already observed. We also trained a 24-hour-ahead model without `occ_lag_1h` (T11), and it still beats every baseline (RMSE 8.33 vs 9.70). |
-| **Why not k-fold cross-validation?** | Random k-fold shuffles time, letting the model peek at future hours to predict the past (data leakage). We used a strict chronological train / validation / test split (Bergmeir & Benítez). |
-| **How do you distinguish an empty bay from a dead sensor?** | Each record has `VehiclePresent` (true/false) from arrival to departure. Both true and false count as *monitored bay-minutes*; unrecorded gaps count as unmonitored. Windows with $<50\%$ monitored coverage are set to `NaN`, never `0%`. |
-| **Why did Gradient Boosting beat Random Forest?** | Boosting trains trees sequentially on the residuals of prior trees, capturing sharp interactions between `occ_lag_1h`, `hour`, and `zone_id`. RF averages independent trees (RMSE 6.14 vs 6.46). |
-| **Why exclude Kensington and East Melbourne?** | Kensington has only 1 bay (jumping between 0% and 100%), and 86 of 133 bays in East Melbourne only came online in May (the validation/test month), which would skew train-test comparability. |
+| **12–15 minutes** | Script totals **14:10** (see the run of show) |
+| **MP4, 720p minimum, 1080p recommended** | Record 1920×1080, 30 fps, export H.264 MP4 |
+| One video per group | one file, both members |
+| **All members participate** | Ezekiel: intro, data, method, architecture, execution, conclusion; Jose: preprocessing, EDA, demo, results |
+| Actual screen recordings of the working system | live Streamlit app + live terminal, not screenshots |
+| Actual dataset and generated results | Melbourne 2019 zip, `data/shared/occupancy.parquet`, `models/*.joblib` |
+| Algorithm implemented and executed | `python -m src.train` / `src.evaluate` / `tools.demo_predict` run on camera |
+| Graphs, metrics and findings explained | every figure gets one sentence of interpretation |
+| Dataset sources and references acknowledged | City of Melbourne open data named on slide 5 and in the video description |
+| Editing allowed, must be truthful | cuts between takes are fine; no fake output |
+
+---
+
+## 2. Recording plan
+
+1. **Setup.** 1920×1080 display, 100% scale, notifications off, browser bookmarks bar hidden,
+   terminal font 18 pt or larger so the commands are readable in the video.
+2. **Audio.** Record narration separately (headset mic) and lay it over the screen capture;
+   room noise is the most common reason to lose quality points. Both voices must be audible.
+3. **Two passes.**
+   - Pass A — slides 1–16 and 20–29, narrated from the script below (PowerPoint → Slide Show → Record).
+   - Pass B — slides 17–19, real screen capture of the app and the terminal (OBS or PowerPoint record).
+4. **Open the app 5 minutes early** — Streamlit Community Cloud sleeps when unused and takes ~1 minute to wake.
+5. **Do a 10-second test** (video + audio) before the full take.
+6. **Export** as `CS333_Demo_Solitario_Rentoria.mp4`, keep a backup copy in Google Drive.
+
+---
+
+## 3. Run of show
+
+| Time | Slide | Section | Speaker |
+|---|---|---|---|
+| 0:00–0:20 | 1 | Title | Ezekiel |
+| 0:20–0:55 | 2 | Overview and objectives (rubric 1) | Ezekiel |
+| 0:55–1:30 | 3 | Problem and intended users (rubric 2) | Ezekiel |
+| 1:30–1:35 | 4 | Section 01 — The data | — |
+| 1:35–2:05 | 5 | The dataset (rubric 3) | Ezekiel |
+| 2:05–2:40 | 6 | Inside one sensor record (rubric 3) | Ezekiel |
+| 2:40–3:15 | 7 | Nine cleaning rules (rubric 4) | Jose |
+| 3:15–3:50 | 8 | Periods → occupancy rate (rubric 4) | Jose |
+| 3:50–4:15 | 9 | What the data shows (rubric 4, 9) | Jose |
+| 4:15–4:40 | 10 | Occupancy by hour and weekday | Jose |
+| 4:40–4:45 | 11 | Section 02 — Method and system | — |
+| 4:45–5:20 | 12 | Features (rubric 5) | Ezekiel |
+| 5:20–5:55 | 13 | Time-based split and baselines (rubric 5) | Ezekiel |
+| 5:55–6:30 | 14 | Models and tuning (rubric 5) | Ezekiel |
+| 6:30–7:05 | 15 | System architecture and modules (rubric 6) | Ezekiel |
+| 7:05–7:10 | 16 | Section 03 — Demonstration | — |
+| 7:10–8:10 | 17 | Demo 1: launching and navigating (rubric 7) | Jose |
+| 8:10–9:25 | 18 | Demo 2: running the pipeline (rubric 8) | Ezekiel |
+| 9:25–10:15 | 19 | Demo 3: predictions and exports (rubric 7) | Jose |
+| 10:15–10:20 | 20 | Section 04 — Results | — |
+| 10:20–10:50 | 21 | Headline results (rubric 9, 10) | Jose |
+| 10:50–11:20 | 22 | Results on the test set (rubric 10) | Jose |
+| 11:20–11:45 | 23 | Error by hour (rubric 10) | Jose |
+| 11:45–12:10 | 24 | Error by zone (rubric 10) | Jose |
+| 12:10–12:30 | 25 | Predicted vs. actual (rubric 9) | Jose |
+| 12:30–12:55 | 26 | What drives the prediction (rubric 9) | Jose |
+| 12:55–13:20 | 27 | Next-day forecast (rubric 10) | Ezekiel |
+| 13:20–13:55 | 28 | Conclusion and recommendations (rubric 11) | Ezekiel |
+| 13:55–14:10 | 29 | Thank you | Both |
+
+---
+
+## 4. Script
+
+Say the lines in the block quotes; the notes in italics tell you what to click or point at.
+
+### 0:00 — Slide 1 · Title (Ezekiel)
+
+> *"Good morning, Prof. Lee and classmates. We are Ezekiel Jairus Solitario and Jose Salvador Rentoria
+> from BSCS 3A. For our CS333 Data Mining final project we built a machine learning model that predicts
+> how full on-street parking zones will be in the next hour, using real parking-sensor data from the City
+> of Melbourne. In this video we follow the required sections: the introduction and problem, the dataset,
+> data preprocessing, our methodology, the system itself, a live demonstration, the actual execution of
+> the algorithm, our results, the evaluation, and our conclusion."*
+
+### 0:20 — Slide 2 · Overview and objectives (Ezekiel) — *rubric 1*
+
+> *"Our project is a regression problem: we predict the occupancy rate of a parking zone from 0 to 100
+> percent, one hour ahead. The data are 42.7 million in-ground sensor records from the City of Melbourne
+> in 2019. We had four objectives: first, turn raw sensor periods into an hourly occupancy rate per zone;
+> second, train Random Forest, Gradient Boosting and linear regression and compare them with simple
+> baselines; third, evaluate on later weeks the models never saw, using RMSE and MAE in percentage points;
+> and fourth, find which features matter and where the predictions fail. The deliverables are this
+> demonstration, the live web app, an IEEE paper, and a tested codebase with 82 unit tests."*
+
+### 0:55 — Slide 3 · The problem and who uses it (Ezekiel) — *rubric 2*
+
+> *"Why does this matter? Studies of cruising, starting with Shoup, find that between 8 and 74 percent of
+> downtown traffic is drivers looking for a space — that is congestion and emissions. Cities cannot
+> anticipate where spaces will be scarce, so pricing and enforcement are set in advance, from averages.
+> Melbourne already has in-ground sensors in thousands of bays and years of records, but those records
+> contain no occupancy figure — the number has to be built. The intended users are drivers choosing where
+> to park, and planners or enforcers deciding where to send patrols. We fixed the success criterion before
+> modelling: the model must beat 'same hour last week' on weeks it has never seen."*
+
+### 1:30 — Slide 4 · Section divider "The data"
+
+> *"First, the dataset and how we prepared it."*
+
+### 1:35 — Slide 5 · The dataset (Ezekiel) — *rubric 3*
+
+> *"The source is the City of Melbourne On-street Car Parking Sensor Data for 2019, published as open
+> data. The download is a 717 megabyte zip holding one 7.45 gigabyte CSV. It has 42,672,743 rows and 20
+> columns, covering 5,013 parking bays, 6,665 devices, 37 area names and 123 streets. Each row is not a
+> car: it says that one bay was occupied or vacant from an arrival time to a departure time. So there is
+> no occupancy column anywhere in the file — we had to build it. For modelling we use March to May 2019,
+> which is 10.1 million rows, 4,370 bays and 36 zones; the other months are used to profile the file and
+> to prove the pipeline handles it."*
+
+### 2:05 — Slide 6 · Inside one sensor record (Ezekiel) — *rubric 3, sample data*
+
+*Point at each row of the table while speaking.*
+
+> *"Here is one real row from the file, from Bourke Street in Windsor. Device 23915 reports that bay 1753
+> was occupied from 07:03:41 until 07:14:12 — eleven minutes later. The AreaName is Windsor, which is the
+> zone we predict for, and VehiclePresent is true, meaning a car was there. Across the whole file 52.9
+> percent of periods are true and 47.1 percent are false, so vacant time is recorded too — that is what
+> lets us compute a rate instead of only counting cars. The file has 20 columns; after cleaning we keep 11."*
+
+### 2:40 — Slide 7 · Nine cleaning rules (Jose) — *rubric 4*
+
+> *"Jose here. Data preparation took most of the project, which matches the course book: 60 to 80 percent
+> of the effort. We wrote nine rules. R1 to R5 remove periods with the departure before the arrival,
+> zero-length periods, exact duplicates, pairs of rows for the same bay and time that disagree on whether
+> a car was there, and periods longer than a day. R6 handles a special case: 1,481 periods run exactly from
+> midnight to midnight. Those are not cars parked for 24 hours — they are bays the sensor was not
+> monitoring, they fall almost all on Sundays, and they are only 0.7 percent of occupied minutes. R7 trims
+> overlapping periods per bay, including the repeated hour when daylight saving ended on 7 April. R8 and R9
+> deal with the area name: one bay has none, and 'All' is kept as its own zone. The result is 10,117,066
+> rows cleaned to 10,087,808, with no overlaps left, 4,370 bays and 36 zones."*
+
+### 3:15 — Slide 8 · From periods to an occupancy rate (Jose) — *rubric 4*
+
+> *"Then we transform. Every period is split at the hour boundary and we count bay-minutes: occupied
+> minutes are the minutes where VehiclePresent is true, monitored minutes are true plus false. The
+> occupancy rate is occupied minutes divided by monitored minutes, times 100. The important rule is the
+> last one: if less than half of a zone's bays reported in that hour, the hour gets no value at all. A dead
+> sensor is not an empty bay — filling it with zero would teach the model that outages mean free parking.
+> The output is 79,488 rows: 36 zones times 2,208 hours, and 95.1 percent of them have a rate."*
+
+### 3:50 — Slide 9 · What the data shows (Jose)
+
+> *"Two quick findings from the exploratory analysis. Weekdays have a clear pattern: about 25 percent
+> occupied at 4 in the morning, a peak of 74 percent at noon, and a second peak of 71 percent at 8 in the
+> evening. Saturdays are quieter in the daytime but much busier in the evening, and Sundays peak at midday.
+> That weekly rhythm is exactly why 'same hour last week' is a strong baseline — and why our models have to
+> work harder than it looks."*
+
+### 4:15 — Slide 10 · Occupancy by hour and weekday (Jose)
+
+> *"The heatmap shows the same thing by day. The evening peak grows from Monday to Saturday, so the day of
+> the week carries information that a simple weekend flag would lose. We tested that: using only a weekend
+> flag is worse, so the full day of week stays in the model."*
+
+### 4:40 — Slide 11 · Section divider "Method and system"
+
+> *"Now the methodology and the system that runs it."*
+
+### 4:45 — Slide 12 · Features (Ezekiel) — *rubric 5*
+
+> *"We use eight inputs. Four are calendar: hour of day, day of week, weekend and public holiday. One is
+> location: the zone, as an integer code for the 34 zones we model. Three are the past occupancy of the
+> same zone — one hour, 24 hours and 168 hours, or one week, earlier. Nothing in the model comes from the
+> future: every lag is already known before the hour being predicted. That is the whole leakage check: if a
+> value would not exist at prediction time, it is not a feature."*
+
+### 5:20 — Slide 13 · Time-based split and baselines (Ezekiel) — *rubric 5*
+
+> *"We split the data by time, not at random. Training is 1 March to 30 April, validation is 1 to 15 May,
+> and the test set is 16 to 31 May — about 63, 18 and 19 percent. A random split would let the model see
+> future hours while learning, so every score would be inflated. For the same reason we do not use k-fold
+> cross-validation here. Our baselines are the training mean at 22.7 RMSE, the zone-and-hour mean at 12.0,
+> and 'same hour last week' at 9.7. The test set is 12,944 zone-hours, and we score it once."*
+
+### 5:55 — Slide 14 · Models and tuning (Ezekiel) — *rubric 5*
+
+> *"Three models. Random Forest with 100 trees, with depth and leaf size tuned — that is pre-pruning, and it
+> also shrank the model file from 866 megabytes to 20. Gradient Boosting with 600 trees, depth 5, learning
+> rate 0.1 and 80 percent subsampling. And linear regression, with hour, day and zone as dummy variables.
+> We tried more than 20 settings and kept the best on validation RMSE: Gradient Boosting 6.44, Random Forest
+> 6.88, linear regression 7.04, against 10.86 for last week's value. So all three learned something beyond
+> the weekly pattern before they ever touched the test set."*
+
+### 6:30 — Slide 15 · System architecture and modules (Ezekiel) — *rubric 6*
+
+> *"This is the system as software. There is one module per stage, and each stage can be run on its own.
+> The raw data module reads the CSV straight from the zip, so the 7.45 gigabytes are never unpacked. Cleaning
+> applies the nine rules and writes a Parquet file. Occupancy builds the hourly zone table. Features adds the
+> eight inputs. Then the time split, training and evaluation. Each stage writes its output to disk, so the
+> later stages never re-read the raw file — that is what made this work on a laptop with 6 gigabytes of RAM.
+> At the end we have saved models, reports and figures. The deployment band at the bottom is the demo app:
+> a Streamlit interface that reads the saved models and the demo table and shows a prediction. Every stage is
+> covered by unit tests — 82 of them — and CI runs them on every push."*
+
+### 7:05 — Slide 16 · Section divider "Demonstration"
+
+> *"Now the working system."*
+
+### 7:10 — Slide 17 · Demo 1: launching and navigating (Jose) — *rubric 7*
+
+*Screen recording of the app. Open the link before recording; show the URL bar.*
+
+> *"This is the deployed app. It replays our test period, 16 to 31 May 2019 — dates the models never saw
+> in training. On the left there are four controls: the forecast horizon, the zone, the date and the hour.
+> In the middle, a banner with the overall accuracy and four scorecards: the actual sensor occupancy, our
+> Gradient Boosting model, the linear regression, and the 'same hour last week' baseline. And below, the
+> whole day as a line chart, so you can see the prediction against the actual from midnight to midnight.
+> Let me start on the default view: the city average over all 34 zones, Thursday 16 May at noon. The
+> sensors measured 74.2 percent, and Gradient Boosting predicted 75.6 — 1.4 percentage points away."*
+
+### 8:10 — Slide 18 · Demo 2: running the pipeline (Ezekiel) — *rubric 8*
+
+*Screen recording of the terminal in the repo root. Run the fast stages live; for the slow ones show the
+real output and say how long they take.*
+
+> *"Now the algorithm actually executing on the dataset. Everything runs from the command line.
+> `python -m src.load` inspects the CSV — here it streams all 42.7 million rows and prints the schema and the
+> quality issues. `python -m src.clean extract` builds the March–May extract and `python -m src.clean clean`
+> applies R1 to R9; the full extract takes about 12 minutes on the raw file, and cleaning about one minute.
+> `python -m src.occupancy` builds the hourly table and `python -m src.features` adds the eight features.
+> `python -m src.train` tunes and fits the three models — about 10 minutes — and writes the joblib files.
+> `python -m src.evaluate` scores the test weeks and writes the report and the figures. And
+> `python -m tools.demo_predict` reloads a saved model and prints one prediction, which is the check that
+> the model we ship is the model we scored."*
+
+*If a stage is too slow for the take, cut to its real terminal output and say the runtime; do not fake it.*
+
+### 9:25 — Slide 19 · Demo 3: predictions and exported results (Jose) — *rubric 7*
+
+*Back to the app.*
+
+> *"Back in the app. Let me pick a busy real zone: Chinatown, Saturday 18 May at 8 in the evening. The
+> sensors measured 81.5 percent. Guessing the same hour last week gives 91.2 — almost 10 points too high.
+> Gradient Boosting predicts 84.8, about 3 points off, and linear regression 81.8. Why? Because the model
+> also sees that Chinatown was only 75.8 percent an hour earlier, so it corrects downwards. If I switch the
+> horizon to next day, the 24-hour models load instead. And here is a limitation: Degraves has only 8 bays,
+> so one car moves the rate 12.5 points, and the actual line is much more jagged. Finally, the exported
+> results: the saved models, the evaluation report, and the 300-dpi figures — these are the artifacts we
+> hand in."*
+
+### 10:15 — Slide 20 · Section divider "Results"
+
+> *"Finally, the results on the unseen weeks."*
+
+### 10:20 — Slide 21 · Headline results (Jose) — *rubric 9, 10*
+
+> *"Three numbers. Gradient Boosting reaches an RMSE of 6.14 percentage points on the test set — that is the
+> typical size of a big miss. It cuts the error by 37 percent compared with 'same hour last week', which
+> scores 9.68. And R squared is 0.927, so the model explains 92.7 percent of the variance in occupancy."*
+
+### 10:50 — Slide 22 · Results on the test set (Jose) — *rubric 10*
+
+> *"The full table, all on the same 12,944 rows. Gradient Boosting 6.14 RMSE and 4.38 MAE. Random Forest
+> 6.46 and 4.59. Linear regression 6.81 and 4.98. Same hour last week 9.68 and 6.85. Training mean 22.69.
+> All three models beat every baseline, and the ranking on the test set is the same as on validation — that
+> is the sign that the tuning did not overfit the validation month."*
+
+### 11:20 — Slide 23 · Error by hour (Jose) — *rubric 10*
+
+> *"Where does the error come from? It is lowest at night, when the city is nearly empty, and highest at
+> 10 in the morning and 5 in the afternoon — the hours when cars arrive and leave. Our model beats the
+> baseline in every single hour, including those peaks."*
+
+### 11:45 — Slide 24 · Error by zone (Jose) — *rubric 10*
+
+> *"By zone, the error runs from 3.0 in Queensberry, which has 636 bays, to 14.4 in Degraves, which has 8.
+> That is not a modelling accident: in an 8-bay zone one car moves the rate 12.5 points, so the target
+> itself is noisier. The rank correlation between error and zone size is minus 0.96 — almost perfect. The
+> honest conclusion is that zone-level prediction needs a minimum number of bays."*
+
+### 12:10 — Slide 25 · Predicted vs. actual (Jose) — *rubric 9*
+
+> *"Here are the best, median and worst zones over the first test week. In all three the model follows the
+> shape of the day; in the small zone it flattens the peaks, which is exactly the safe direction for a
+> driver — it does not promise a space that is not there."*
+
+### 12:30 — Slide 26 · What drives the prediction (Jose) — *rubric 9*
+
+> *"Permutation importance ranks the inputs: occupancy one hour ago dominates, then hour of day, then the
+> value from one week ago. The holiday flag contributes nothing, simply because there were no holidays in
+> the test weeks — we report that instead of hiding it."*
+
+### 12:55 — Slide 27 · Next-day forecast (Ezekiel) — *rubric 10*
+
+> *"One more check. If we remove the one-hour lag and forecast a full 24 hours ahead, Gradient Boosting
+> still scores 8.33 against 9.70 for the weekly baseline. So the model is not just copying the last hour:
+> the calendar and weekly patterns carry most of the signal. The next-hour model suits drivers; the next-day
+> model suits planning and enforcement."*
+
+### 13:20 — Slide 28 · Conclusion and recommendations (Ezekiel) — *rubric 11*
+
+> *"To close. Objective one: we built a tested pipeline that turns 10 million raw sensor records into hourly
+> zone occupancy. Objectives two and three: all three models beat every baseline on unseen weeks, and
+> Gradient Boosting is best at 6.14 RMSE, 37 percent lower error than last week's value. Objective four:
+> occupancy one hour ago dominates, errors peak at 10 and 17 and in the smallest zones. The limitations are
+> honest ones: three months, one city, zones rather than single bays, and no holidays in the test weeks.
+> Next steps are the full year, weather and events, per-street models, and reusing this pipeline in
+> Philippine cities that collect bay-level data from RFID, barriers or CCTV counters. The practical
+> contribution is that a city can get a usable hourly forecast from data it already has — and that data
+> preparation mattered as much as the algorithm."*
+
+### 13:55 — Slide 29 · Thank you (Both)
+
+> **Ezekiel:** *"Thank you for watching. The app and the code are linked in the description."*
+> **Jose:** *"We are happy to answer questions."*
+
+---
+
+## 5. Demo 1 and 3 — exact clicks
+
+| Step | Control | Value | What to point out |
+|---|---|---|---|
+| 1 | default view | Next hour · City average (34 zones) · Thu 16 May 2019 · 12:00 | actual 74.2%, GB 75.6%, +1.4 pp |
+| 2 | Zone | Chinatown | busy evening zone |
+| 3 | Date | Sat 18 May 2019 | test period |
+| 4 | Hour | 20:00 | actual 81.5%, GB 84.8%, LR 81.8%, last week 91.2% |
+| 5 | Horizon | Next day (24 h ahead) | banner switches to RMSE 8.33 vs 9.70 |
+| 6 | Horizon | Next hour | back |
+| 7 | Zone | Degraves | 8 bays, jagged actual line, coverage gaps |
+| 8 | — | `reports/figures/`, `models/` | exported artifacts |
+
+**Offline fallback:** `python -m src.demo_data` once, then `streamlit run app/app.py` (localhost:8501).
+
+---
+
+## 6. Demo 2 — commands and expected output
+
+| Command | What appears | Runtime |
+|---|---|---|
+| `python -m src.load` | row count, schema, quality issues | ~12 min full scan (show 100k-row run) |
+| `python -m src.clean extract` | `scope_raw.parquet`, cleaning profile | ~7 min |
+| `python -m src.clean clean` | R1–R9 counts, `clean.parquet` | ~1 min |
+| `python -m src.occupancy` | 79,488 rows, coverage summary | ~15 s |
+| `python -m src.features` | `features.parquet`, data dictionary | ~10 s |
+| `python -m src.train` | validation grid, `models/*.joblib` | ~10 min |
+| `python -m src.evaluate` | test table, six figures, `reports/evaluation.md` | ~1 min |
+| `python -m tools.demo_predict` | one prediction + test RMSE | ~10 s |
+
+Run `src.features`, `src.evaluate` and `tools.demo_predict` live; for the 12-minute extract and the
+10-minute training, show the real terminal output and state the runtime.
+
+---
+
+## 7. Questions we expect (live defense)
+
+| Question | Answer |
+|---|---|
+| Accuracy of the model? | It is regression, so we report R² 0.927, MAE 4.38 and RMSE 6.14 percentage points; 68% of test hours are within ±5 points. |
+| Why not deep learning / LSTM? | On tabular parking data, tree ensembles match or beat deep models, train in minutes on 6 GB of RAM, and give interpretable importances (Section III). |
+| Is `occ_lag_1h` leakage? | No: a forecast made at 19:59 for 20:00 may use the 19:00 reading. The 24-hour model without that lag still beats the baseline (8.33 vs 9.70). |
+| Why no k-fold? | Shuffling hours lets the model see the future. We use a chronological train/validation/test split. |
+| Dead sensor vs. empty bay? | Both true and false periods count as monitored; gaps are unmonitored, and hours below 50% coverage get no value instead of 0%. |
+| Why did GB beat RF? | Boosting fits trees on the residuals of earlier trees, capturing sharp interactions between the lag, hour and zone; RF averages independent trees (6.14 vs 6.46). |
+| Why exclude Kensington and East Melbourne? | Kensington has 1 bay (0% or 100%); 86 of East Melbourne's 133 bays only start reporting in May, so its earlier rates are not comparable. |
+| Why only March–May? | The full file is 42.7M rows and 7.45 GB; the whole file is profiled in FR-1/FR-2, and three full months give train, validation and test on a 6 GB laptop. |
+| Random Forest in the demo? | It is trained and scored in the paper (6.46 RMSE) but not deployed: 20 MB per file vs 0.9 MB for the better GB model. |
+| Reusable in the Philippines? | Yes — any zone with arrival/departure timestamps (RFID, barriers, CCTV counters) can use the same pipeline. |
+
+---
+
+## 8. Submission checklist
+
+- [ ] Video is 12–15 minutes (target 14:10), MP4, 1920×1080, audio clear
+- [ ] Both members speak on camera/voice
+- [ ] Dataset source named on screen (slide 5) and in the description
+- [ ] The app is the real deployed app, and the terminal runs are real
+- [ ] All 11 rubric sections appear in order (slides 1–28)
+- [ ] Every figure is explained in one sentence
+- [ ] Paper (`paper/paper_ieee.pdf`) and repo link in the video description
+- [ ] File named `CS333_Demo_Solitario_Rentoria.mp4`, backup uploaded
+- [ ] Deck rebuilt with `python -m tools.make_slides` and committed with the video

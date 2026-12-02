@@ -1,6 +1,6 @@
 # Project context and team rules (shared by both members' Antigravity `agy` and Kiro)
 
-> **Note:** Both Ezekiel and Jose switched from Kiro to Antigravity (`agy`). `AGENTS.md` at the repo root mirrors this file and is automatically loaded by `agy`. Also read `CONSULTATION.md` for the progress consultation, terminal demo (`python -m tools.demo_predict`), and Streamlit website walkthrough.
+> **Note:** Both Ezekiel and Jose switched from Kiro to Antigravity (`agy`). `AGENTS.md` at the repo root mirrors this file and is automatically loaded by `agy`. Also read `CONSULTATION.md` for the final demo video script (12-15 min, rubric-aligned), the terminal demo (`python -m tools.demo_predict`), and the Streamlit walkthrough.
 
 ## Project
 - Parking Space Occupancy Prediction Using Machine Learning. BSCS 3A Data Mining group project (TUP Manila).
