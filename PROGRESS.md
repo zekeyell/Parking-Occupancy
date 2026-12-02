@@ -79,6 +79,7 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 
 ### 2026-12-02 - Ezekiel
 - (Ezekiel) T19: found the final demo requirement (`Data_Mining_Project_demo.docx`): a 12-15 min MP4 video graded on 11 sections, 100 points, where live demonstration (20), algorithm execution (10) and preprocessing (10) are half the grade. Rebuilt `presentation/slides.pptx` (29 slides) in that order without changing the design: new sample-record slide, occupancy-rate slide, system architecture slide and a three-part demo (launch, pipeline execution, outputs); objectives moved up, conclusion and recommendations merged, section tags added, speaker notes are the timed recording script (14:10). Rewrote `CONSULTATION.md` as the final demo guide with verbatim script, click-by-click demo steps, terminal command table and Q&A. 82 tests pass.
+- (Ezekiel) Paper: added IV-F System Overview and Deployment (pipeline modules, config, Streamlit replay, architecture bullets, limitations), a fifth objective, Streamlit in the Abstract and II-F, IV intro updated to IV-A to IV-F. IEEE export rebuilt: 11 pages (body 10, references on 11).
 
 ## Open questions / decisions needed
 

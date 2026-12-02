@@ -16,7 +16,7 @@ josesalvador.rentoria@tup.edu.ph
 
 ---
 
-**Abstract**—Drivers searching for on-street parking add to congestion, and cities have few ways to anticipate where spaces will be scarce. This study predicts the hourly occupancy rate of on-street parking zones from the City of Melbourne's 2019 in-ground sensor data. The raw data contain no occupancy figure, only 42.7 million status periods of individual bays, so a tested pipeline was built to clean the periods for March to May 2019 and convert them into the share of monitored bay-time that was occupied, per zone and hour. Calendar, zone, and past-occupancy features were then used to train Random Forest, Gradient Boosting, and linear regression models, following CRISP-DM. The models were tuned on early May and tested on the last two weeks of May, which were not used for any earlier decision. On the test set, Gradient Boosting predicted next-hour occupancy for 34 zones with an RMSE of 6.14 and an MAE of 4.38 percentage points (R² = 0.927), 37% lower in RMSE than predicting the value of the same hour one week earlier (9.68). The Random Forest (6.46) and linear regression (6.81) also beat every baseline. The occupancy of the previous hour was the most important feature, and errors were largest in zones with few bays. Forecasting a full day ahead raised the error to 8.33, still below the weekly baseline.
+**Abstract**—Drivers searching for on-street parking add to congestion, and cities have few ways to anticipate where spaces will be scarce. This study predicts the hourly occupancy rate of on-street parking zones from the City of Melbourne's 2019 in-ground sensor data. The raw data contain no occupancy figure, only 42.7 million status periods of individual bays, so a tested pipeline was built to clean the periods for March to May 2019 and convert them into the share of monitored bay-time that was occupied, per zone and hour. Calendar, zone, and past-occupancy features were then used to train Random Forest, Gradient Boosting, and linear regression models, following CRISP-DM. The models were tuned on early May and tested on the last two weeks of May, which were not used for any earlier decision. On the test set, Gradient Boosting predicted next-hour occupancy for 34 zones with an RMSE of 6.14 and an MAE of 4.38 percentage points (R² = 0.927), 37% lower in RMSE than predicting the value of the same hour one week earlier (9.68). The Random Forest (6.46) and linear regression (6.81) also beat every baseline. The occupancy of the previous hour was the most important feature, and errors were largest in zones with few bays. Forecasting a full day ahead raised the error to 8.33, still below the weekly baseline. A Streamlit interface deploys the saved models as a test-period replay, allowing a user to inspect a zone, date, hour, and forecast beside the actual value and weekly baseline.
 
 **Keywords**—parking occupancy, regression, random forest, gradient boosting, linear regression, smart parking, data mining
 
@@ -31,6 +31,7 @@ The objectives of the study are:
 2. To train and compare Random Forest and Gradient Boosting regressors against linear regression, a training-mean baseline, and a same-hour-last-week baseline.
 3. To evaluate the models with a time-based split using RMSE and MAE in occupancy percentage points.
 4. To identify which features drive occupancy and where predictions fail.
+5. To deploy the saved models in a simple interface that demonstrates model predictions for a real-world parking-use scenario.
 
 Although the data come from Melbourne, the problem is shared by dense Philippine city centers such as Manila and Makati, where on-street parking is scarce and drivers searching for a space add to already heavy traffic. The study does not use Philippine data; it shows what a city could learn once such sensor records exist.
 
@@ -70,7 +71,7 @@ MAE = (1/n) Σ |y_i − ŷ_i|
 Both are expressed in occupancy percentage points. Predictive accuracy and the confusion matrix, the usual measures for data mining models [17], apply to classification. This study predicts a continuous rate, so it uses error measures instead: MAE gives the typical size of an error, and RMSE penalizes large errors more heavily.
 
 ### F. Technology Used
-Python, pandas, NumPy, PyArrow (Parquet files), scikit-learn (models and tuning), joblib (saved models), Matplotlib and Seaborn (figures), PyYAML (configuration), and pytest for unit testing.
+Python, pandas, NumPy, PyArrow (Parquet files), scikit-learn (models and tuning), joblib (saved models), Matplotlib and Seaborn (figures), PyYAML (configuration), pytest (unit testing), and Streamlit with Altair (the deployed interface).
 
 ## III. Review of Related Literature
 
@@ -110,7 +111,7 @@ Three points emerge from the literature. First, tree ensembles, Random Forest in
 
 ## IV. Experiments
 
-This study adapts the Cross-Industry Standard Process for Data Mining (CRISP-DM) [17], which has six phases: business (domain) understanding, data understanding, data preparation, modeling, evaluation, and deployment. Sections IV-A to IV-E follow the first five phases.
+This study adapts the Cross-Industry Standard Process for Data Mining (CRISP-DM) [17], which has six phases: business (domain) understanding, data understanding, data preparation, modeling, evaluation, and deployment. Sections IV-A to IV-F follow all six phases.
 
 ### A. Domain Understanding
 The users of an occupancy forecast are drivers, who could be guided to zones where spaces are likely to be free, and parking authorities, who plan enforcement, pricing, and capacity. Both need to know how full an area will be at a given hour rather than whether one particular bay will be free. The data mining task was therefore defined as regression: predicting the occupancy rate (0–100%) of a zone for a one-hour window. The zone is the precinct (AreaName) recorded with each sensor, and the main forecast horizon is the next hour, which suits real-time guidance; a next-day horizon, which suits planning, is reported as a comparison.
@@ -279,6 +280,19 @@ The day of the week is used as one integer feature (0 = Monday to 6 = Sunday) ne
 The tuned models and all baselines were scored once on the test set (16–31 May 2019), which was not used for any earlier decision. All methods are scored on the same 12,944 zone-hour windows. Model predictions are clipped to the valid range of 0–100%. Besides RMSE and MAE, the coefficient of determination R² is reported, the share of the variance in the occupancy rate that a method explains [17]. Errors are also broken down by hour of day and by zone (FR-9), because an average can hide where a model fails [17].
 
 Feature importance (FR-10) is measured in two ways. Impurity importance comes from the fitted trees and sums to one, but it favours features with many distinct values, and it does not exist for linear regression. Permutation importance is therefore used as the main measure: each feature is shuffled in turn on the test set (five repeats, seed 42), and the resulting rise in RMSE is recorded. To check that the saved models can be reused (FR-12), they were reloaded from disk and rescored on the validation set; all three reproduced the scores stored at training time exactly. Training was also repeated on a second machine and gave the same validation scores to three decimals.
+
+### F. System Overview and Deployment
+The deployed system is a thin interface over the processed test data and saved model files; it does not replace or retrain the data mining pipeline. The pipeline is organized as separate modules for loading, cleaning, occupancy computation, feature engineering, splitting, baseline generation, training, and evaluation. These stages exchange Parquet data and joblib model files, while `config.yaml` supplies the study period, window length, split dates, and random seed. The shared configuration and unit tests make the pipeline reproducible from raw sensor periods through to test-set predictions.
+
+The Streamlit application loads the feature rows for the test period, 16–31 May 2019, and the saved Gradient Boosting and linear regression joblib models. It is therefore a replay of the unseen test period rather than a live connection to current Melbourne parking sensors. The left sidebar provides the forecast horizon, zone or city average, date, and hour. Selecting the next-hour horizon uses the previous-hour lag, while selecting the next-day horizon uses the saved 24-hour models. A zone and window are shown with four results: actual occupancy, Gradient Boosting prediction, linear regression prediction, and the same-hour-last-week baseline. An Altair chart shows all 24 hours of the selected day. Missing values remain visible as gaps when sensor coverage is below the study threshold, rather than being displayed as false zero occupancy.
+
+The system architecture is:
+
+- City of Melbourne raw status-period archive → chunked extraction and cleaning → hourly zone occupancy table.
+- Occupancy table → calendar and lag features → time-based split → baselines and model training.
+- Saved joblib models and test-period feature rows → Streamlit interface → prediction cards and 24-hour chart.
+
+The interface demonstrates the intended real-world use of the result: a driver or parking planner can compare a likely occupancy level with the actual test-period value and a weekly baseline for a selected zone and time. It also exposes the two principal limitations in a usable form: next-day forecasts are less accurate, and zones with very few bays produce more volatile rates. The application runs locally or from the public deployment repository, and the demo package contains only the data and models needed to reproduce the replay.
 
 ## V. Results and Discussion
 
