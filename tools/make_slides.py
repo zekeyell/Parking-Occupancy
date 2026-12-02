@@ -59,13 +59,13 @@ SLIDES = [
                        "introduction, problem, dataset, preprocessing, methodology, system, demonstration, "
                        "execution, results, evaluation, conclusion."),
     dict(title="Overview and objectives", who=EZ, tag="INTRODUCTION", bullets=[
-        "A regression model that predicts the occupancy rate (0–100%) of a parking zone for the next hour",
-        "Built from 42.7 million real in-ground sensor records (City of Melbourne, 2019)",
+        "A regression model that predicts a zone's occupancy rate (0–100%) for the next hour, from 42.7 M real sensor records (City of Melbourne, 2019)",
         "Objective 1: turn raw sensor periods into an hourly occupancy rate per zone",
         "Objective 2: train Random Forest, Gradient Boosting and linear regression against simple baselines",
         "Objective 3: evaluate on later, unseen weeks with RMSE and MAE in percentage points",
-        "Objective 4: find which features matter and where the predictions fail"],
-         notes="This is the map of the video. Four objectives from Section I of the paper; the conclusion answers "
+        "Objective 4: find which features matter and where the predictions fail",
+        "Objective 5: deploy the saved models in a simple interface (Streamlit app)"],
+         notes="This is the map of the video. Five objectives from Section I of the paper; the conclusion answers "
                "each one. Deliverables: this deck, the live app, the IEEE paper and 82 passing unit tests."),
     dict(title="The problem and who uses it", who=EZ, bullets=[
         "Drivers circling for parking add to congestion and emissions (Shoup: 8–74% of downtown traffic)",
@@ -219,9 +219,10 @@ SLIDES = [
         "Objective 1: a tested pipeline turns 10 M raw records into hourly occupancy",
         "Objectives 2–3: all three models beat every baseline; Gradient Boosting best (RMSE 6.14, 37% lower error)",
         "Objective 4: occupancy one hour ago dominates; errors peak at 10:00, 17:00 and in tiny zones",
+        "Objective 5: the saved models ship as a Streamlit app that replays the test weeks",
         "Limits: 3 months, one city, zones not single bays, no holidays in the test weeks",
         "Next: full year, weather and events, per-street models, reuse the pipeline in Philippine cities"],
-         notes="Answer the four objectives in one breath each, then the limitation and the recommendation. "
+         notes="Answer the five objectives in one breath each, then the limitation and the recommendation. "
                "Data preparation mattered as much as the algorithm - that is the course lesson."),
     dict(kind="title", title="Thank you", sub="Questions?\n\ngithub.com/zekeyell/Parking-Occupancy", who="Both",
          notes="Both answer questions. Likely questions: why not deep learning (tree ensembles match it on tabular "
@@ -234,7 +235,7 @@ TIMES = ["0:00–0:20", "0:20–0:55", "0:55–1:30", "1:30–1:35", "1:35–2:0
          "5:20–5:55", "5:55–6:30", "6:30–7:05", "7:05–7:10", "7:10–8:10", "8:10–9:25",
          "9:25–10:15", "10:15–10:20", "10:20–10:50", "10:50–11:20", "11:20–11:45",
          "11:45–12:10", "12:10–12:30", "12:30–12:55", "12:55–13:20", "13:20–13:55",
-         "13:55–14:10"]
+         "13:55–14:20"]
 assert len(TIMES) == len(SLIDES), "add a timing for every slide"
 
 # System architecture: 8 pipeline stages (snake order) plus the deployment band.

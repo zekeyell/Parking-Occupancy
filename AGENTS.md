@@ -22,7 +22,7 @@ The agents do not talk directly; they coordinate through files synced by git.
 7. Commit only when your human asks or agrees. No force-push to `main`.
 
 ## Living documents (keep updated)
-- `CONSULTATION.md`: Final demo video guide: rubric map, run of show (14:10), verbatim script per slide, Streamlit click-by-click walkthrough, terminal execution table, Q&A and submission checklist.
+- `CONSULTATION.md`: Final demo video guide: rubric map, run of show (14:20), verbatim script per slide, Streamlit click-by-click walkthrough, terminal execution table, Q&A and submission checklist.
 - `paper/paper.md`: IEEE-style paper. Outline follows the reference DA papers: Abstract/Keywords, I Introduction, II Background, III Review of Related Literature, IV Experiments (CRISP-DM), V Results and Discussion, VI Conclusion, VII Recommendations, IEEE references. Prefer journal/conference sources over blogs. Export to IEEE .docx/PDF near submission.
 - `PROGRESS.md`: progress report with a dated log entry per session (name who did it).
 

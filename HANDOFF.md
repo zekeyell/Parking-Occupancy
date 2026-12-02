@@ -10,15 +10,16 @@ Newest first. One entry per work session: date, who, what changed, what the othe
   - NEW "From periods to an occupancy rate": the transformation + the 50% coverage rule; cleaning slide now carries the R1-R9 row counts.
   - NEW "System architecture and modules": 8-stage pipeline diagram + deployment band (rubric 6 was missing entirely).
   - NEW demo trio: launching/navigating, **running the pipeline in the terminal**, predictions + exported artifacts (rubric 7 and 8; execution was missing entirely).
-  - Conclusion and recommendations merged; it answers all four objectives.
+  - Conclusion and recommendations merged; it answers all five objectives.
   - Small section tag under each title (INTRODUCTION, DATASET, SAMPLE DATA, PREPROCESSING, METHODOLOGY, SYSTEM, LIVE DEMO, EXECUTION, CONCLUSION) so the assessor can tick sections while watching.
-  - Speaker notes are now the recording script with timings; total **14:10**.
+  - Speaker notes are now the recording script with timings; total **14:20**.
 - **`CONSULTATION.md` rewritten** as the final demo guide: rubric map, hard requirements, recording plan, run of show, verbatim script per slide, exact demo clicks, terminal command table, Q&A table, submission checklist. The old 5-minute consultation script and the long Taglish scripts are gone (superseded).
 - **Jose, for the recording:** your parts are slides 7-10 (preprocessing/EDA), 17 + 19 (demo), 21-26 (results). The demo takes must be real screen captures: app + terminal, no screenshots. Your narration is written out in `CONSULTATION.md` section 4.
 - 82 tests pass. Next: record the video, then replace the Release assets if the deck changes.
 - **Paper (committed with this branch):** new **IV-F System Overview and Deployment** describing the pipeline modules, `config.yaml`, and the Streamlit replay (what it loads, the four results, the 24-hour chart, gaps for low coverage), plus the architecture in three bullets and the two limitations it exposes. Also: a fifth objective (deploy the saved models), the Streamlit sentence in the Abstract, Streamlit/Altair in II-F, and IV intro now says IV-A to IV-F. `paper_ieee.docx/.pdf` re-exported: 11 pages (body 10, references on 11), 8,712 words.
 - **Paper review after the Copilot pass (fixed):** the Conclusion still said "the four objectives were met" while a fifth had been added, so it now says five and adds the deployment result; and IV-F claimed the chart shows "gaps" for low-coverage hours, which the Altair chart does not do (it drops the null points and connects the line), so it now says those hours have no actual value instead of a false zero. `paper_ieee.docx/.pdf` re-exported with both fixes (11 pages).
 - **Demo 2 reassigned:** Jose's `123f19d` gives slide 18 (running the pipeline) to Jose, so the deck now credits Jose there too (`who=JO` in `tools/make_slides.py`, rebuilt); slide 18's speaker chip and notes match `CONSULTATION.md`.
+- **Objective 5 added to the deck (was only in the paper):** slide 2 now lists five objectives (deploy the saved models in a simple interface) and slide 28 answers all five; the two intro bullets on slide 2 were merged into one to keep six lines. `CONSULTATION.md` slide 2 and 28 narration updated, total 14:20 (slide 29 window extended to 13:55-14:20).
 
 ## 2026-11-10 - Ezekiel (Antigravity `agy` setup + Consultation & Demo Guide)
 - **Switched from Kiro to Antigravity (`agy`):** Since both of us ran out of Kiro credits and now use `agy`, added `AGENTS.md` at the repo root (which `agy` loads automatically on startup, just like `.kiro/steering/project.md` in Kiro).

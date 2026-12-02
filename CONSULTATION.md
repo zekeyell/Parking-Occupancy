@@ -41,7 +41,7 @@ Scoring: each criterion is rated 1–5, then **score = (rating ÷ 5) × criterio
 
 | Requirement | What we do |
 |---|---|
-| **12–15 minutes** | Script totals **14:10** (see the run of show) |
+| **12–15 minutes** | Script totals **14:20** (see the run of show) |
 | **MP4, 720p minimum, 1080p recommended** | Record 1920×1080, 30 fps, export H.264 MP4 |
 | One video per group | one file, both members |
 | **All members participate** | Ezekiel: intro, data, method, architecture, next-day, conclusion; Jose: preprocessing, EDA, all three demos, results |
@@ -101,7 +101,7 @@ Scoring: each criterion is rated 1–5, then **score = (rating ÷ 5) × criterio
 | 12:30–12:55 | 26 | What drives the prediction (rubric 9) | Jose |
 | 12:55–13:20 | 27 | Next-day forecast (rubric 10) | Ezekiel |
 | 13:20–13:55 | 28 | Conclusion and recommendations (rubric 11) | Ezekiel |
-| 13:55–14:10 | 29 | Thank you | Both |
+| 13:55–14:20 | 29 | Thank you | Both |
 
 ---
 
@@ -122,11 +122,12 @@ Say the lines in the block quotes; the notes in italics tell you what to click o
 
 > *"Our project is a regression problem: we predict the occupancy rate of a parking zone from 0 to 100
 > percent, one hour ahead. The data are 42.7 million in-ground sensor records from the City of Melbourne
-> in 2019. We had four objectives: first, turn raw sensor periods into an hourly occupancy rate per zone;
+> in 2019. We had five objectives: first, turn raw sensor periods into an hourly occupancy rate per zone;
 > second, train Random Forest, Gradient Boosting and linear regression and compare them with simple
 > baselines; third, evaluate on later weeks the models never saw, using RMSE and MAE in percentage points;
-> and fourth, find which features matter and where the predictions fail. The deliverables are this
-> demonstration, the live web app, an IEEE paper, and a tested codebase with 82 unit tests."*
+> fourth, find which features matter and where the predictions fail; and fifth, deploy the saved models in
+> a simple interface where a zone, day and hour can be looked up. The deliverables are this demonstration,
+> the live web app, an IEEE paper, and a tested codebase with 82 unit tests."*
 
 ### 0:55 — Slide 3 · The problem and who uses it (Ezekiel) — *rubric 2*
 
@@ -378,12 +379,13 @@ then switch back to the app.*
 > *"To close. Objective one: we built a tested pipeline that turns 10 million raw sensor records into hourly
 > zone occupancy. Objectives two and three: all three models beat every baseline on unseen weeks, and
 > Gradient Boosting is best at 6.14 RMSE, 37 percent lower error than last week's value. Objective four:
-> occupancy one hour ago dominates, errors peak at 10 and 17 and in the smallest zones. The limitations are
-> honest ones: three months, one city, zones rather than single bays, and no holidays in the test weeks.
-> Next steps are the full year, weather and events, per-street models, and reusing this pipeline in
-> Philippine cities that collect bay-level data from RFID, barriers or CCTV counters. The practical
-> contribution is that a city can get a usable hourly forecast from data it already has — and that data
-> preparation mattered as much as the algorithm."*
+> occupancy one hour ago dominates, errors peak at 10 and 17 and in the smallest zones. Objective five: the
+> saved models ship as a Streamlit app that replays the test weeks for any zone, day and hour. The
+> limitations are honest ones: three months, one city, zones rather than single bays, and no holidays in
+> the test weeks. Next steps are the full year, weather and events, per-street models, and reusing this
+> pipeline in Philippine cities that collect bay-level data from RFID, barriers or CCTV counters. The
+> practical contribution is that a city can get a usable hourly forecast from data it already has — and
+> that data preparation mattered as much as the algorithm."*
 
 ### 13:55 — Slide 29 · Thank you (Both)
 
@@ -449,7 +451,7 @@ and state the runtime; do not fake it.
 
 ## 8. Submission checklist
 
-- [ ] Video is 12–15 minutes (target 14:10), MP4, 1920×1080, audio clear
+- [ ] Video is 12–15 minutes (target 14:20), MP4, 1920×1080, audio clear
 - [ ] Both members speak on camera/voice
 - [ ] Dataset source named on screen (slide 5) and in the description
 - [ ] The app is the real deployed app, and the terminal runs are real
