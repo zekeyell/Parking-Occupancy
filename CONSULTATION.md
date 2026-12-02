@@ -402,7 +402,7 @@ then switch back to the app.*
 | 4 | Hour | 20:00 | actual 81.5%, GB 84.8%, LR 81.8%, last week 91.2% |
 | 5 | Horizon | Next day (24 h ahead) | banner switches to RMSE 8.33 vs 9.70 |
 | 6 | Horizon | Next hour | back |
-| 7 | Zone | Degraves | 8 bays, jagged actual line, coverage gaps |
+| 7 | Zone | Degraves | 8 bays, jagged actual line, hours with too little coverage have no value |
 | 8 | — | `reports/figures/`, `models/` | exported artifacts |
 
 **Offline fallback:** `python -m src.demo_data` once, then `streamlit run app/app.py` (localhost:8501).

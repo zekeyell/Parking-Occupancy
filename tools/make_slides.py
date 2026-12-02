@@ -163,7 +163,7 @@ SLIDES = [
         "24-hour chart for the selected zone and day"],
          notes="Jose. Open the link a few minutes early: the app sleeps when unused. Click slowly and narrate. "
                "Start on the default view: city average, Thursday 16 May at 12:00."),
-    dict(title="Demo 2: running the pipeline on the real dataset", who=EZ, tag="EXECUTION", bullets=[
+    dict(title="Demo 2: running the pipeline on the real dataset", who=JO, tag="EXECUTION", bullets=[
         "python -m src.load — inspect the 42.7 M-row CSV straight from the zip",
         "python -m src.clean extract / clean — apply R1–R9, write clean.parquet",
         "python -m src.occupancy / src.features — hourly table and the 8 features",
