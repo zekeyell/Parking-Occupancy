@@ -24,6 +24,7 @@ Owner edits their own rows. Proposals for the other member stay `proposed` until
 | T16 | Add linear regression as a third model (syllabus outcome: differentiate decision trees to regression) | Ezekiel | `src/train.py`, `tests/test_train.py` | T8 | done (PR #16) |
 | T17 | Convert `paper/paper.md` to the IEEE two-column template, check 6-10 pages | Ezekiel | `tools/export_paper.py`, `paper/paper_ieee.docx/.pdf` | T9 results | done (PR #19) |
 | T18 | Oral presentation slides, 20-30 min with visuals (split sections between both) | Ezekiel (deck), both present | `tools/make_slides.py`, `presentation/slides.pptx` | T9 | done (PR #19, #20) |
+| T19 | Final demo video: rebuild the deck in the order of the CS333 demo-video rubric (12-15 min, 11 required sections) and rewrite `CONSULTATION.md` as the recording script | Ezekiel | `tools/make_slides.py`, `presentation/slides.pptx`, `CONSULTATION.md` | T9 | review (PR open) |
 
 Swap agreed 2026-10-27: Jose's laptop (16 GB RAM) runs the heavy raw-data stages T2–T3; Ezekiel's (5.8 GB) takes the light ones. After T3 the data is a small table (~80k rows for Mar–May), so T5–T9 run fine on either machine.
 

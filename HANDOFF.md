@@ -2,6 +2,22 @@
 
 Newest first. One entry per work session: date, who, what changed, what the other member needs to know, what is next.
 
+## 2026-12-02 - Ezekiel: T19 final demo video (deck rebuilt to the rubric + recording script)
+- **New requirement found:** `Data_Mining_Project_demo.docx` (Prof. Lee) asks for a **12-15 min MP4 demo video**, not the 20-30 min oral talk, and grades it on 11 sections / 100 points. Half the points are live demonstration (20) + algorithm execution (10) + preprocessing (10). Slides/screenshots alone are explicitly not enough.
+- **Deck rebuilt** (`python -m tools.make_slides`, 29 slides, branch `ezekiel/T18-demo-video-deck`). Design is untouched (same palette, fonts, card/bullet/figure/table/stats layouts, badge, footer, progress bar, section dividers); slides were reordered, merged and added:
+  - Objectives moved up into "Overview and objectives"; problem slide now names intended users + success criterion.
+  - NEW "Inside one sensor record": a real CSV row as a sample-data table (rubric 3 asks for sample data).
+  - NEW "From periods to an occupancy rate": the transformation + the 50% coverage rule; cleaning slide now carries the R1-R9 row counts.
+  - NEW "System architecture and modules": 8-stage pipeline diagram + deployment band (rubric 6 was missing entirely).
+  - NEW demo trio: launching/navigating, **running the pipeline in the terminal**, predictions + exported artifacts (rubric 7 and 8; execution was missing entirely).
+  - Conclusion and recommendations merged; it answers all four objectives.
+  - Small section tag under each title (INTRODUCTION, DATASET, SAMPLE DATA, PREPROCESSING, METHODOLOGY, SYSTEM, LIVE DEMO, EXECUTION, CONCLUSION) so the assessor can tick sections while watching.
+  - Speaker notes are now the recording script with timings; total **14:10**.
+- **`CONSULTATION.md` rewritten** as the final demo guide: rubric map, hard requirements, recording plan, run of show, verbatim script per slide, exact demo clicks, terminal command table, Q&A table, submission checklist. The old 5-minute consultation script and the long Taglish scripts are gone (superseded).
+- **Jose, for the recording:** your parts are slides 7-10 (preprocessing/EDA), 17 + 19 (demo), 21-26 (results). The demo takes must be real screen captures: app + terminal, no screenshots. Your narration is written out in `CONSULTATION.md` section 4.
+- 82 tests pass. Next: record the video, then replace the Release assets if the deck changes.
+- **Paper (committed with this branch):** new **IV-F System Overview and Deployment** describing the pipeline modules, `config.yaml`, and the Streamlit replay (what it loads, the four results, the 24-hour chart, gaps for low coverage), plus the architecture in three bullets and the two limitations it exposes. Also: a fifth objective (deploy the saved models), the Streamlit sentence in the Abstract, Streamlit/Altair in II-F, and IV intro now says IV-A to IV-F. `paper_ieee.docx/.pdf` re-exported: 11 pages (body 10, references on 11), 8,712 words.
+
 ## 2026-11-10 - Ezekiel (Antigravity `agy` setup + Consultation & Demo Guide)
 - **Switched from Kiro to Antigravity (`agy`):** Since both of us ran out of Kiro credits and now use `agy`, added `AGENTS.md` at the repo root (which `agy` loads automatically on startup, just like `.kiro/steering/project.md` in Kiro).
 - **Added `CONSULTATION.md`:** Step-by-step guide for tomorrow's 5–10 minute progress consultation and model demo (no slides needed), including:

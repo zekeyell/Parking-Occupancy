@@ -1,7 +1,7 @@
 # Project context and team rules (shared by both members' Antigravity `agy` and Kiro)
 
 > **Note for Antigravity (`agy`) agents:** Both Ezekiel and Jose now use Antigravity (`agy`) after exhausting Kiro credits. This file (`AGENTS.md`) is automatically loaded at the root of the repository and mirrors `.kiro/steering/project.md`.
-> **Upcoming Consultation & Demo:** Read `CONSULTATION.md` for the step-by-step progress consultation plan, terminal demo (`python -m tools.demo_predict`), website click-by-click guide, and final defense script/Q&A.
+> **Final demo video (12-15 min):** Read `CONSULTATION.md` for the rubric-aligned recording script (verbatim narration, timings, demo clicks), the terminal execution part (`python -m tools.demo_predict`), and the Q&A table. The deck is `presentation/slides.pptx` (rebuilt for this rubric).
 
 ## Project
 - Parking Space Occupancy Prediction Using Machine Learning. BSCS 3A Data Mining group project (TUP Manila).
@@ -22,7 +22,7 @@ The agents do not talk directly; they coordinate through files synced by git.
 7. Commit only when your human asks or agrees. No force-push to `main`.
 
 ## Living documents (keep updated)
-- `CONSULTATION.md`: Progress consultation & live model demo guide (terminal + Streamlit website walkthrough) plus full 25-slide script and Q&A.
+- `CONSULTATION.md`: Final demo video guide: rubric map, run of show (14:10), verbatim script per slide, Streamlit click-by-click walkthrough, terminal execution table, Q&A and submission checklist.
 - `paper/paper.md`: IEEE-style paper. Outline follows the reference DA papers: Abstract/Keywords, I Introduction, II Background, III Review of Related Literature, IV Experiments (CRISP-DM), V Results and Discussion, VI Conclusion, VII Recommendations, IEEE references. Prefer journal/conference sources over blogs. Export to IEEE .docx/PDF near submission.
 - `PROGRESS.md`: progress report with a dated log entry per session (name who did it).
 

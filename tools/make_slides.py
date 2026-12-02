@@ -1,8 +1,24 @@
-"""T18: build the oral-presentation deck (20-30 min) as ``presentation/slides.pptx``.
+"""T18b: build the demo-video deck as ``presentation/slides.pptx``.
 
-16:9 slides with the project figures and speaker notes (who presents, what to say).
-Numbers come from ``reports/evaluation.md`` / ``reports/train_summary.md`` as of
-2026-10-27; update ``SLIDES`` if the results change.
+The deck follows the order of the CS333 "Data Mining Project - Demo Video
+Requirements and Assessment Rubric" (12-15 min video, 100 points), so every
+rubric section has an explicit home:
+
+ 1 Project introduction      -> cover, overview and objectives
+ 2 Problem background        -> the problem and who uses it
+ 3 Dataset presentation      -> the dataset, inside one sensor record
+ 4 Data preprocessing        -> nine cleaning rules, occupancy rate, EDA
+ 5 Data mining methodology   -> features, split, models and tuning
+ 6 System overview           -> system architecture and modules
+ 7 System demonstration      -> demo 1 (launch) and demo 3 (outputs)
+ 8 Data mining execution     -> demo 2 (pipeline run on the real dataset)
+ 9 Results and visualization -> headline, table, error by hour/zone, importance
+10 Performance evaluation    -> test table, next-day comparison
+11 Conclusion               -> conclusion and recommendations
+
+16:9 slides with the project figures and speaker notes that double as the
+recording script (who speaks, and the timestamp for each slide). Numbers come
+from ``reports/*.md`` as of 2026-10-27; update ``SLIDES`` if the results change.
 
 Run: ``python -m tools.make_slides``
 """
@@ -32,80 +48,141 @@ FONT = "Segoe UI"
 EZ, JO = "Ezekiel", "Jose"
 PRESENTER_COLOR = {EZ: MAROON, JO: GOLD, "Both": ROSE}
 
-# Each slide: title, bullets (or None), optional figure, optional table, presenter, notes (script).
+# Each slide: title, bullets (or None), optional figure, table, stats, tag,
+# presenter, notes (script with the timestamp for the recording).
 SLIDES = [
     dict(kind="title", title="Parking Space Occupancy Prediction Using Machine Learning",
          sub="Ezekiel Jairus Solitario  ·  Jose Salvador Rentoria\nBSCS 3A  ·  CS333 Data Analytics  ·  TUP Manila",
-         who=EZ, notes="Greet the class and Prof. Lee. Introduce both members. One sentence: we predicted how full "
-                       "on-street parking zones in Melbourne will be in the next hour, from real sensor data."),
-    dict(title="The problem", who=EZ, bullets=[
+         who=EZ, notes="Greet Prof. Lee and the class. Name both members and the course. One sentence on what we "
+                       "built: a model that predicts how full on-street parking zones in Melbourne will be in the "
+                       "next hour, from real sensor data. Say the video follows the required sections: "
+                       "introduction, problem, dataset, preprocessing, methodology, system, demonstration, "
+                       "execution, results, evaluation, conclusion."),
+    dict(title="Overview and objectives", who=EZ, tag="INTRODUCTION", bullets=[
+        "A regression model that predicts the occupancy rate (0–100%) of a parking zone for the next hour",
+        "Built from 42.7 million real in-ground sensor records (City of Melbourne, 2019)",
+        "Objective 1: turn raw sensor periods into an hourly occupancy rate per zone",
+        "Objective 2: train Random Forest, Gradient Boosting and linear regression against simple baselines",
+        "Objective 3: evaluate on later, unseen weeks with RMSE and MAE in percentage points",
+        "Objective 4: find which features matter and where the predictions fail"],
+         notes="This is the map of the video. Four objectives from Section I of the paper; the conclusion answers "
+               "each one. Deliverables: this deck, the live app, the IEEE paper and 82 passing unit tests."),
+    dict(title="The problem and who uses it", who=EZ, bullets=[
         "Drivers circling for parking add to congestion and emissions (Shoup: 8–74% of downtown traffic)",
-        "Cities cannot easily anticipate where spaces will be scarce",
-        "Melbourne has in-ground sensors in thousands of bays: years of records",
-        "Goal: predict the occupancy rate (0–100%) of each zone for each hour"],
-         notes="Explain why this matters, also for Manila and Makati. Prof. Lee liked that it is applied to real "
-               "parking spaces, so stress that every number comes from actual bays."),
-    dict(title="Objectives", who=EZ, bullets=[
-        "Turn raw sensor records into an hourly occupancy rate per zone",
-        "Train Random Forest and Gradient Boosting, compare with linear regression and simple baselines",
-        "Evaluate on later, unseen weeks with RMSE and MAE (percentage points)",
-        "Find which features matter and where predictions fail"],
-         notes="These are the four objectives from Section I; the conclusion answers each of them."),
-    dict(title="Method: CRISP-DM", who=EZ, bullets=[
-        "Business understanding: who uses the forecast; success = beat 'same hour last week'",
-        "Data understanding: 42.7 M records, 5,013 bays, 2019",
-        "Data preparation: cleaning, occupancy, features (most of the effort)",
-        "Modeling: 3 models, tuned on validation",
-        "Evaluation: test set used once",
-        "Deployment: demo app (Jose)"],
-         notes="CRISP-DM from Maheshwari Ch. 4, the course book. Say the success criterion was fixed before modeling."),
+        "Cities cannot anticipate where spaces will be scarce, so pricing and enforcement are set in advance",
+        "Melbourne has in-ground sensors in thousands of bays, but the records hold no occupancy figure",
+        "Intended users: drivers choosing where to park; planners and enforcers scheduling patrols",
+        "Success was fixed before modelling: beat 'same hour last week' on weeks the models never see"],
+         notes="Explain why this matters, also for Manila and Makati. Stress that every number in the study comes "
+               "from actual parking bays, and that the success criterion was agreed before any model was trained."),
     dict(kind="section", title="The data", sub="From 42.7 million sensor records to hourly occupancy", who=EZ,
-         notes="Section 1: data understanding and preparation."),
-    dict(title="The data", who=EZ, bullets=[
-        "City of Melbourne On-street Car Parking Sensor Data 2019 (open data, 717 MB zip, 7.45 GB CSV)",
-        "Each row = one bay was occupied or vacant from time A to time B",
-        "No occupancy column: we had to build it",
-        "Scope: March–May 2019, 10.1 M records, 36 zones",
-        "Data issues: reversed and zero-length periods, duplicates, overlaps, '1,440' written with a comma"],
-         notes="The comma bug is a good story: durations of 1,000+ minutes were read as missing at first. "
-               "Textbook Mistake #2: don't naively believe the data."),
-    dict(title="Data preparation", who=JO, bullets=[
-        "9 cleaning rules (R1–R9) following the textbook checklist: duplicates, outliers, comparability",
-        "Split every period at hour boundaries; count occupied and monitored bay-minutes",
-        "Occupancy = occupied minutes / monitored minutes × 100",
-        "Hours with coverage < 0.5 get no value (no guessing)",
-        "Excluded 2 zones with unreliable data → 34 zones modeled"],
-         notes="Jose presents T2/T3. Explain monitored vs. vacant: a silent sensor is not an empty bay."),
+         notes="Section 1 of the video: dataset and data preparation."),
+    dict(title="The dataset", who=EZ, tag="DATASET", bullets=[
+        "City of Melbourne On-street Car Parking Sensor Data 2019: open data, 717 MB zip, one 7.45 GB CSV",
+        "42,672,743 rows × 20 columns · 5,013 bays · 6,665 devices · 37 areas · 123 streets",
+        "Each row = one bay was occupied or vacant from ArrivalTime to DepartureTime",
+        "No occupancy column: we had to build it from those periods",
+        "Scope: March–May 2019 = 10,117,066 rows, 4,370 bays, 36 areas"],
+         notes="Say the source out loud (City of Melbourne open data) for the acknowledgement requirement. The "
+               "whole file was streamed and profiled; March-May is the modelling scope because the study needs "
+               "train, validation and test months on a 6 GB laptop."),
+    dict(title="Inside one sensor record", who=EZ, tag="SAMPLE DATA",
+         table=[["Field", "Example (real row)", "What it tells us"],
+                ["DeviceId", "23915", "sensor that reported it (6,665 devices)"],
+                ["ArrivalTime", "04/01/2019 07:03:41 AM", "when this state of the bay began"],
+                ["DepartureTime", "04/01/2019 07:14:12 AM", "when it changed, 11 minutes later"],
+                ["BayId / StreetMarker", "1753 / 2374N", "which bay it is (5,013 bays)"],
+                ["AreaName", "Windsor", "the zone we predict for (37 areas)"],
+                ["VehiclePresent", "true", "a car was there: true 52.9%, false 47.1%"]],
+         table_widths=[3.0, 3.6, 4.1], table_star=False, table_size=15, table_row_h=0.58,
+         table_note="One real row from the CSV (Bourke Street, Windsor). "
+                    "20 columns in total; 11 are kept after cleaning.",
+         notes="Walk one row: a car arrived at 07:03 and left at 07:14, so that bay was occupied for 11 minutes. "
+               "There is no occupancy column anywhere in the file - the rate has to be derived. Also note "
+               "VehiclePresent is both true and false, so vacant minutes are recorded too."),
+    dict(title="Data preparation: nine cleaning rules", who=JO, tag="PREPROCESSING", bullets=[
+        "R1–R5: reversed, zero-length, duplicate, conflicting and multi-day periods",
+        "R6: 1,440-minute midnight-to-midnight 'days' are unmonitored sensors (1,481 rows)",
+        "R7: overlapping periods per bay trimmed, including the repeated DST hour (25,769 rows)",
+        "R8–R9: missing AreaName dropped; 'All' kept as its own zone",
+        "Result: 10,117,066 → 10,087,808 rows, zero overlaps, 4,370 bays, 36 zones"],
+         notes="Jose. Map R1-R9 to the textbook cleaning checklist. The interesting rule is R6: a sensor that "
+               "reports one period from midnight to midnight is not a car parked for 24 hours, it is a bay that "
+               "was not monitored - 0.7% of occupied minutes, almost all on Sundays."),
+    dict(title="From periods to an occupancy rate", who=JO, bullets=[
+        "Split every period at the hour boundary and count bay-minutes",
+        "Occupancy = occupied minutes ÷ monitored minutes × 100",
+        "Occupied = VehiclePresent true; monitored = true + false",
+        "Hours with coverage < 0.5 get no value: a dead sensor is not an empty bay",
+        "Output: 79,488 rows = 36 zones × 2,208 hours (Mar–May), 95.1% with a rate"],
+         notes="This is the transformation that creates the target. Gaps between periods count as unmonitored, "
+               "never as vacant, otherwise every outage would look like free parking."),
     dict(title="What the data shows", who=JO, fig="fig_hourly_day_type.png",
          notes="Weekday low 25% at 04:00, peaks 74% at noon and 71% at 20:00. Saturday evenings and Sunday "
                "middays are the busiest. This weekly pattern is why 'same hour last week' is a strong baseline."),
-    dict(title="Occupancy by hour and day", who=JO, fig="fig_heatmap_hour_weekday.png",
-         notes="The evening peak grows from Monday to Saturday. That is why we use the full day of week, "
-               "not just a weekend flag (checked: weekend flag alone is worse)."),
-    dict(kind="section", title="Modeling", sub="Features, time-based split, three models", who=EZ,
-         notes="Section 2: how the models were built and tuned."),
-    dict(title="Features", who=EZ, bullets=[
+    dict(title="Occupancy by hour and weekday", who=JO, fig="fig_heatmap_hour_weekday.png",
+         notes="The evening peak grows from Monday to Saturday. That is why we use the full day of week, not just "
+               "a weekend flag (checked: the weekend flag alone is worse)."),
+    dict(kind="section", title="Method and system", sub="Features, time-based split, three models, and how they fit together",
+         who=EZ, notes="Section 2 of the video: methodology and the system that runs it."),
+    dict(title="Features", who=EZ, tag="METHODOLOGY", bullets=[
         "Calendar: hour, day of week, weekend, public holiday",
-        "Zone (34 zones as integer codes)",
-        "Past occupancy of the same zone: 1 hour, 24 hours, 168 hours (1 week) earlier",
-        "No information from the future: each lag is known before the hour being predicted"],
-         notes="Explain leakage simply: the model only sees what would be known at prediction time."),
+        "Zone: 34 zones as integer codes",
+        "Past occupancy of the same zone: 1 hour, 24 hours and 168 hours (one week) earlier",
+        "No future information: every lag is known before the hour being predicted",
+        "8 inputs in total; nothing that only exists after the hour"],
+         notes="Explain leakage simply: the model only sees what would be known at prediction time. Lags are row "
+               "shifts per zone, so the occupancy table has to be a complete grid - it is, and the code raises "
+               "an error otherwise."),
     dict(title="Time-based split and baselines", who=EZ, bullets=[
         "Train: 1 Mar – 30 Apr · Validation: 1–15 May · Test: 16–31 May (63/18/19%)",
-        "No shuffling: random splits let the model peek at the future",
-        "Baselines: training mean (22.7), zone-hour mean (12.0), same hour last week (9.7 RMSE)",
+        "No shuffling: a random split would let the model peek at the future",
+        "Baselines: training mean 22.7, zone-hour mean 12.0, same hour last week 9.7 (RMSE)",
+        "12,944 test zone-hours, scored once",
         "A model is only useful if it beats 'same hour last week'"],
-         notes="Close to the book's 60/20/20. Explain why no k-fold for time series (Bergmeir and Benítez)."),
+         notes="Close to the book's 60/20/20. Explain why no k-fold for time series (Bergmeir and Benitez): "
+               "shuffling hours lets the model see the future."),
     dict(title="Models and tuning", who=EZ, bullets=[
-        "Random Forest: 100 trees, depth/leaf size tuned (pre-pruning)",
-        "Gradient Boosting: 600 trees, depth 5, learning rate 0.1",
-        "Linear regression: hour, day, zone as dummy variables",
-        "20+ settings tried, best chosen on validation RMSE",
-        "Random Forest file cut from 866 MB to 20 MB for +0.02 RMSE"],
+        "Random Forest: 100 trees, depth and leaf size tuned (pre-pruning)",
+        "Gradient Boosting: 600 trees, depth 5, learning rate 0.1, subsample 0.8",
+        "Linear regression: hour, day and zone as dummy variables",
+        "20+ settings tried; the best on validation RMSE is kept",
+        "Validation RMSE: GB 6.44 · RF 6.88 · LR 7.04 vs. last week 10.86"],
          notes="Trees vs. regression is a syllabus outcome. Plain-number linear regression scored 8.11; with "
-               "dummy variables 7.04 (validation)."),
+               "dummy variables 7.04. The Random Forest file was cut from 866 MB to 20 MB for +0.02 RMSE."),
+    dict(kind="arch", title="System architecture and modules", who=EZ, tag="SYSTEM",
+         notes="Describe the pipeline as the system: one module per stage, every stage runnable on its own, "
+               "artifacts written to disk so later stages never re-read the 7 GB file. Point at the deployment "
+               "band: the app only reads the saved models and the demo table."),
+    dict(kind="section", title="Demonstration", sub="The working system: launch it, run the pipeline, read the results",
+         who=JO, notes="Section 3 of the video: the live demonstration and the actual execution."),
+    dict(title="Demo 1: launching and navigating the app", who=JO, tag="LIVE DEMO", bullets=[
+        "Open parking-occupancy-tup.streamlit.app (offline: streamlit run app/app.py)",
+        "Sidebar: forecast horizon, zone, date and hour inside the 16–31 May test period",
+        "Banner and four scorecards: actual, Gradient Boosting, linear regression, last week",
+        "24-hour chart for the selected zone and day"],
+         notes="Jose. Open the link a few minutes early: the app sleeps when unused. Click slowly and narrate. "
+               "Start on the default view: city average, Thursday 16 May at 12:00."),
+    dict(title="Demo 2: running the pipeline on the real dataset", who=EZ, tag="EXECUTION", bullets=[
+        "python -m src.load — inspect the 42.7 M-row CSV straight from the zip",
+        "python -m src.clean extract / clean — apply R1–R9, write clean.parquet",
+        "python -m src.occupancy / src.features — hourly table and the 8 features",
+        "python -m src.train — tune and fit RF, GB and LR, save models/*.joblib",
+        "python -m src.evaluate — score the test weeks, write reports and figures",
+        "python -m tools.demo_predict — reload a saved model and print one prediction"],
+         notes="This is the algorithm actually executing on the real dataset, not a description of it. Run the "
+               "fast stages live (features, evaluate) and show the printed summaries; for the 12-minute full "
+               "extract and the 10-minute tuning, show the real terminal output and say how long they take."),
+    dict(title="Demo 3: predictions and exported results", who=JO, tag="LIVE DEMO", bullets=[
+        "Chinatown, Sat 18 May, 20:00: actual 81.5% vs. Gradient Boosting 84.8% (+3.3 pp)",
+        "Switch the horizon to next day: the 24-hour models load instead",
+        "Degraves (8 bays): why small zones are harder",
+        "Exports: models/*.joblib, reports/evaluation.md, 300-dpi figures in reports/figures/"],
+         notes="Jose. Chinatown shows the model beating last week (91.2%, +9.7 pp off). Degraves shows the "
+               "limitation: 8 bays, one car moves the rate 12.5 points. Then open the saved artifacts folder so "
+               "the export requirement is visibly met."),
     dict(kind="section", title="Results", sub="Scored once on 16–31 May 2019, never seen before", who=JO,
-         notes="Section 3: test-set results (T9)."),
+         notes="Section 4 of the video: results and performance evaluation."),
     dict(kind="stats", title="Headline results", who=JO, stats=[
         ("6.14", "RMSE (pp)", "Gradient Boosting, next hour"),
         ("37%", "lower error", "than 'same hour last week' (9.68)"),
@@ -118,50 +195,63 @@ SLIDES = [
         ["Linear regression", "6.81", "4.98", "0.910"],
         ["Same hour last week", "9.68", "6.85", "0.818"],
         ["Training mean", "22.69", "19.46", "0.00"]],
-         notes="Headline: Gradient Boosting is 37% better than last week's value. Typical error about 4 points; "
-               "within 5 points for 68% of hours."),
+         notes="Headline: Gradient Boosting is 37% better than last week's value, and all three models beat "
+               "every baseline. Read the table row by row, do not just point at the best number."),
     dict(title="Error by hour", who=JO, fig="fig_eval_rmse_by_hour.png",
-         notes="Lowest at night, highest at 10:00 and 17:00 when cars arrive and leave. Models beat the baseline "
-               "in every hour."),
+         notes="Lowest at night, highest at 10:00 and 17:00 when cars arrive and leave. The models beat the "
+               "baseline in every hour."),
     dict(title="Error by zone", who=JO, fig="fig_eval_rmse_by_zone.png",
          notes="3.0 in Queensberry (636 bays) to 14.4 in Degraves (8 bays). In an 8-bay zone one car moves the "
                "rate 12.5 points. Rank correlation with zone size -0.96."),
     dict(title="Predicted vs. actual", who=JO, fig="fig_eval_pred_vs_actual.png",
-         notes="Best, median and worst zone over the first test week."),
+         notes="Best, median and worst zone over the first test week: the model follows the shape of the day in "
+               "all three, but flattens the peaks in the small zone."),
     dict(title="What drives the prediction", who=JO, fig="fig_eval_importance.png",
-         notes="Occupancy one hour ago dominates, then hour of day and one week ago. Holiday flag adds nothing: "
-               "no holidays in the test weeks."),
+         notes="Occupancy one hour ago dominates, then hour of day and one week ago. The holiday flag adds "
+               "nothing because there are no holidays in the test weeks."),
     dict(title="Next-day forecast", who=EZ, bullets=[
         "Without the last hour (forecast 24 h ahead): Gradient Boosting 8.33 RMSE",
         "Still better than the weekly baseline (9.70)",
         "Next hour suits drivers; next day suits planning and enforcement"],
-         notes="Shows the models are useful even without real-time data."),
-    dict(title="Demo", who=JO, bullets=[
-        "Live: parking-occupancy-tup.streamlit.app",
-        "Pick a zone, date and hour in 16-31 May 2019 (test period, never seen in training)",
-        "Actual vs. Gradient Boosting vs. linear regression vs. same hour last week",
-        "Next-hour and next-day forecasts; uses the saved models"],
-         notes="Jose shows the T12 Streamlit demo (CRISP-DM deployment). Open the link a few minutes early: the app "
-               "sleeps when unused and takes about a minute to wake. Suggested walk-through: city average at noon, "
-               "then Chinatown Sat 18 May 20:00 (busy evening), then a small zone like Degraves to show why small "
-               "zones are harder, then switch to next day."),
-    dict(title="Conclusion", who=EZ, bullets=[
-        "Built occupancy from 10 M raw sensor records with a tested pipeline",
-        "All models beat every baseline; Gradient Boosting best (RMSE 6.14, 37% better)",
-        "Data preparation mattered as much as the algorithm",
-        "Limits: 3 months, one city, zones not single bays, no holidays in test"],
-         notes="Answer the four objectives in one breath each."),
-    dict(title="Recommendations", who=EZ, bullets=[
-        "Use the full year; add weather and events",
-        "Predict per street or bay",
-        "Flag sensor outages",
-        "Philippine cities: collect bay-level data, reuse this pipeline"],
-         notes="Then thank the audience and invite questions."),
+         notes="Shows the models are useful even without real-time data, and answers the 'is the 1-hour lag "
+               "cheating' question before it is asked."),
+    dict(title="Conclusion and recommendations", who=EZ, tag="CONCLUSION", bullets=[
+        "Objective 1: a tested pipeline turns 10 M raw records into hourly occupancy",
+        "Objectives 2–3: all three models beat every baseline; Gradient Boosting best (RMSE 6.14, 37% lower error)",
+        "Objective 4: occupancy one hour ago dominates; errors peak at 10:00, 17:00 and in tiny zones",
+        "Limits: 3 months, one city, zones not single bays, no holidays in the test weeks",
+        "Next: full year, weather and events, per-street models, reuse the pipeline in Philippine cities"],
+         notes="Answer the four objectives in one breath each, then the limitation and the recommendation. "
+               "Data preparation mattered as much as the algorithm - that is the course lesson."),
     dict(kind="title", title="Thank you", sub="Questions?\n\ngithub.com/zekeyell/Parking-Occupancy", who="Both",
          notes="Both answer questions. Likely questions: why not deep learning (tree ensembles match it on tabular "
                "parking data, see Section III); why zones not bays; why only 3 months (6 GB laptop, scope)."),
 ]
 
+# Recording script timings, one per slide: the video must be 12-15 minutes.
+TIMES = ["0:00–0:20", "0:20–0:55", "0:55–1:30", "1:30–1:35", "1:35–2:05", "2:05–2:40",
+         "2:40–3:15", "3:15–3:50", "3:50–4:15", "4:15–4:40", "4:40–4:45", "4:45–5:20",
+         "5:20–5:55", "5:55–6:30", "6:30–7:05", "7:05–7:10", "7:10–8:10", "8:10–9:25",
+         "9:25–10:15", "10:15–10:20", "10:20–10:50", "10:50–11:20", "11:20–11:45",
+         "11:45–12:10", "12:10–12:30", "12:30–12:55", "12:55–13:20", "13:20–13:55",
+         "13:55–14:10"]
+assert len(TIMES) == len(SLIDES), "add a timing for every slide"
+
+# System architecture: 8 pipeline stages (snake order) plus the deployment band.
+ARCH = [
+    ("Raw data", "src/load.py\n7.45 GB CSV read from the zip"),
+    ("Clean", "src/clean.py\nR1–R9, 10.09 M rows kept"),
+    ("Occupancy", "src/occupancy.py\n36 zones × 2,208 hours"),
+    ("Features", "src/features.py\n8 inputs, 3 lags"),
+    ("Time split", "src/split.py\n63 / 18 / 19 %, no shuffle"),
+    ("Train and tune", "src/train.py\nRF, GB, LR on validation"),
+    ("Evaluate", "src/evaluate.py\nRMSE, MAE, R², importances"),
+    ("Artifacts", "models/*.joblib\nreports/, figures/"),
+]
+ARCH_DEPLOY = ("Deployment — the demo app",
+               "app/app.py (Streamlit) reads models/*.joblib and demo.parquet · sidebar: horizon, zone, date, hour "
+               "· four scorecards and a 24-hour chart · live at parking-occupancy-tup.streamlit.app\n"
+               "82 pytest tests guard every stage of the pipeline")
 
 W, H = Inches(13.333), Inches(7.5)
 
@@ -267,12 +357,16 @@ def _footer(slide, n, total, who, dark=False):
     _progress(slide, n, total, dark)
 
 
-def _title_bar(slide, title):
+def _title_bar(slide, title, tag=None):
     _box(slide, MSO_SHAPE.RECTANGLE, 0, 0, Inches(0.24), H, MAROON)
     _box(slide, MSO_SHAPE.RECTANGLE, Inches(0.24), 0, Inches(0.05), H, GOLD)
     _text(slide, Inches(0.65), Inches(0.32), Inches(10.6), Inches(0.9), [title], 30, MAROON, True)
     _box(slide, MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(1.16), Inches(0.9), Inches(0.07), GOLD)
     _box(slide, MSO_SHAPE.OVAL, Inches(1.73), Inches(1.14), Inches(0.11), Inches(0.11), MAROON)
+    if tag:
+        chip = _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, Inches(1.95), Inches(0.98), Inches(0.30) + Inches(0.115) * len(tag),
+                    Inches(0.34), MAROON, radius=0.5)
+        _write(chip, [tag], 10, WHITE, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
     _dots(slide, Inches(11.0), Inches(0.5), 4, 2, Inches(0.22), Inches(0.07), GOLD_SOFT)
     _parking_badge(slide, Inches(12.3), Inches(0.38), Inches(0.62))
 
@@ -343,21 +437,24 @@ def _figure(slide, img):
     pic.top = int(frame.top + Inches(0.12) + (frame.height - Inches(0.12) - pic.height) / 2)
 
 
-def _table(slide, rows):
+def _table(slide, rows, star=True, note=None, size=20, row_h=0.66, widths=None):
     shape = slide.shapes.add_table(len(rows), len(rows[0]), Inches(1.3), Inches(1.7), Inches(10.7),
-                                   Inches(0.66 * len(rows)))
+                                   Inches(row_h * len(rows)))
     t = shape.table
+    if widths:
+        for ci, w in enumerate(widths):
+            t.columns[ci].width = Inches(w)
     for ri, row in enumerate(rows):
         for ci, v in enumerate(row):
             c = t.cell(ri, ci)
             c.fill.solid()
-            c.fill.fore_color.rgb = MAROON if ri == 0 else (GOLD_LT if ri == 1 else (CARD if ri % 2 else BG))
+            c.fill.fore_color.rgb = MAROON if ri == 0 else (GOLD_LT if (ri == 1 and star) else (CARD if ri % 2 else BG))
             c.vertical_anchor = MSO_ANCHOR.MIDDLE
-            label = ("★  " + v) if (ri == 1 and ci == 0) else v
-            _write(c, [label], 20, WHITE if ri == 0 else INK, ri <= 1,
+            label = ("★  " + v) if (ri == 1 and ci == 0 and star) else v
+            _write(c, [label], size, WHITE if ri == 0 else INK, ri <= 1,
                    PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-    _text(slide, Inches(1.3), Inches(1.7 + 0.66 * len(rows) + 0.15), Inches(10.7), Inches(0.5),
-          ["Errors in occupancy percentage points; lower is better.  ★ best model"], 13, MUTED)
+    caption = note or "Errors in occupancy percentage points; lower is better.  ★ best model"
+    _text(slide, Inches(1.3), Inches(1.7 + row_h * len(rows) + 0.15), Inches(10.7), Inches(0.5), [caption], 13, MUTED)
 
 
 def _stats(slide, stats):
@@ -378,6 +475,45 @@ def _stats(slide, stats):
               PP_ALIGN.CENTER)
 
 
+def _arch_stage(slide, x, y, w, h, num, title, sub, last=False):
+    _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, CARD, LINE, radius=0.08)
+    _box(slide, MSO_SHAPE.RECTANGLE, x + Inches(0.3), y, w - Inches(0.6), Inches(0.08), GOLD)
+    d = Inches(0.36)
+    fill = MAROON if num % 2 else GOLD
+    chip = _box(slide, MSO_SHAPE.OVAL, x + Inches(0.14), y + Inches(0.16), d, d, fill)
+    _write(chip, [str(num)], 12, WHITE if fill == MAROON else MAROON_DK, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+    _text(slide, x + Inches(0.56), y + Inches(0.13), w - Inches(0.66), Inches(0.42), [title], 14, MAROON, True,
+          anchor=MSO_ANCHOR.MIDDLE)
+    _text(slide, x + Inches(0.16), y + Inches(0.6), w - Inches(0.3), h - Inches(0.66), sub.split("\n"), 11, MUTED)
+
+
+def _arch(slide):
+    x0, w, gap, h = Inches(0.75), Inches(2.62), Inches(0.42), Inches(1.3)
+    y1, y2 = Inches(1.62), Inches(3.45)
+    arrow_w, arrow_h = Inches(0.26), Inches(0.2)
+    for k, (title, sub) in enumerate(ARCH[:4]):  # row 1: left to right
+        x = int(x0 + k * (w + gap))
+        _arch_stage(slide, x, y1, int(w), int(h), k + 1, title, sub)
+        if k < 3:
+            _box(slide, MSO_SHAPE.RIGHT_ARROW, int(x + w + Inches(0.08)), int(y1 + (h - arrow_h) / 2),
+                 arrow_w, arrow_h, GOLD)
+    for k, (title, sub) in enumerate(ARCH[4:]):  # row 2 snakes back: right to left
+        x = int(x0 + (3 - k) * (w + gap))
+        _arch_stage(slide, x, y2, int(w), int(h), k + 5, title, sub)
+        if k < 3:
+            _box(slide, MSO_SHAPE.LEFT_ARROW, int(x - Inches(0.34)), int(y2 + (h - arrow_h) / 2),
+                 arrow_w, arrow_h, GOLD)
+    # connector from stage 4 down to stage 5
+    _box(slide, MSO_SHAPE.DOWN_ARROW, int(x0 + 3 * (w + gap) + (w - arrow_h) / 2), int(y1 + h + Inches(0.1)),
+         arrow_h, Inches(0.42), GOLD)
+    # deployment band
+    dy = Inches(5.05)
+    _box(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x0, dy, Inches(11.74), Inches(1.5), MAROON_DK, radius=0.06)
+    _text(slide, x0 + Inches(0.35), dy + Inches(0.16), Inches(11.0), Inches(0.4), [ARCH_DEPLOY[0]], 15, GOLD, True)
+    _text(slide, x0 + Inches(0.35), dy + Inches(0.58), Inches(11.0), Inches(0.9), ARCH_DEPLOY[1].split("\n"), 12,
+          CREAM_LT)
+
+
 def build(out: Path) -> Path:
     prs = Presentation()
     prs.slide_width, prs.slide_height = W, H
@@ -394,19 +530,23 @@ def build(out: Path) -> Path:
             _section(sl, s, section_no, n_sections)
         else:
             _background(sl, BG)
-            _title_bar(sl, s["title"])
+            _title_bar(sl, s["title"], s.get("tag"))
             if s.get("bullets"):
                 _bullets(sl, s["bullets"])
             if s.get("fig"):
                 _figure(sl, FIG / s["fig"])
             if s.get("table"):
-                _table(sl, s["table"])
+                _table(sl, s["table"], star=s.get("table_star", True), note=s.get("table_note"),
+                       size=s.get("table_size", 20), row_h=s.get("table_row_h", 0.66),
+                       widths=s.get("table_widths"))
             if s.get("stats"):
                 _stats(sl, s["stats"])
+            if kind == "arch":
+                _arch(sl)
         if kind != "title":
             _footer(sl, n, total, s["who"], dark=kind == "section")
         _fade(sl)
-        sl.notes_slide.notes_text_frame.text = f"[{s['who']}] {s['notes']}"
+        sl.notes_slide.notes_text_frame.text = f"[{s['who']} · {TIMES[n - 1]}] {s['notes']}"
     out.parent.mkdir(parents=True, exist_ok=True)
     prs.save(out)
     print(f"Saved {out} ({total} slides)")

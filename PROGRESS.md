@@ -25,10 +25,10 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 | FR-6 | Time-based split | Done (Ezekiel, T7; dates in `config.yaml`, log in `reports/baselines.md`) |
 | FR-7 | Baselines | Done (Ezekiel, T7; `reports/baselines.md`) |
 | FR-8 | Train models | Done (Ezekiel, T8; `reports/train_summary.md`) |
-| FR-9 | Evaluate | Not started |
-| FR-10 | Interpret | Not started |
-| FR-11 | Visualize | Not started |
-| FR-12 | Persist artifacts | Not started |
+| FR-9 | Evaluate | Done (Jose, T9; `reports/evaluation.md`) |
+| FR-10 | Interpret | Done (Jose, T9; permutation importance, error by hour/zone) |
+| FR-11 | Visualize | Done (Jose, T9; `reports/figures/fig_eval_*.png`) |
+| FR-12 | Persist artifacts | Done (Ezekiel/Jose, T8/T9/T15; `models/*.joblib`, `reports/`, Release v1.0) |
 
 ## Log
 
@@ -77,16 +77,19 @@ Ezekiel Jairus Solitario and Jose Salvador Rentoria, BSCS 3A. Data Mining thesis
 - Rebuilt `presentation/slides.pptx` (25 slides; demo link on slide 22) and `paper/paper_ieee.docx/.pdf` from the current `paper.md` (body ends on page 10, references run onto page 11).
 - Created GitHub Release v1.0 (models.zip, occupancy.parquet, features.parquet) for the hand-in.
 
+### 2026-12-02 - Ezekiel
+- (Ezekiel) T19: found the final demo requirement (`Data_Mining_Project_demo.docx`): a 12-15 min MP4 video graded on 11 sections, 100 points, where live demonstration (20), algorithm execution (10) and preprocessing (10) are half the grade. Rebuilt `presentation/slides.pptx` (29 slides) in that order without changing the design: new sample-record slide, occupancy-rate slide, system architecture slide and a three-part demo (launch, pipeline execution, outputs); objectives moved up, conclusion and recommendations merged, section tags added, speaker notes are the timed recording script (14:10). Rewrote `CONSULTATION.md` as the final demo guide with verbatim script, click-by-click demo steps, terminal command table and Q&A. 82 tests pass.
+- (Ezekiel) Paper: added IV-F System Overview and Deployment (pipeline modules, config, Streamlit replay, architecture bullets, limitations), a fifth objective, Streamlit in the Abstract and II-F, IV intro updated to IV-A to IV-F. IEEE export rebuilt: 11 pages (body 10, references on 11).
+
 ## Open questions / decisions needed
 
 1. Final title: approved title or "system" variant.
 2. Granularity: per zone (`AreaName`), street segment, or bay. Default: per zone.
-3. Window size: 30 or 60 minutes. Default: 60.
-4. Weather data: include in v1 or not.
-5. Demo interface (e.g. Streamlit): under consideration, maybe built later after the model.
-6. Forecast horizon: next hour vs. next day. Implemented as a setting (`features.horizon_hours`, default 1 = next hour); agreed with Jose 2026-10-27. Final choice still open.
+3. Weather data: include in v1 or not.
+4. Demo interface (e.g. Streamlit): built (T12) and live.
+5. Forecast horizon: next hour (main) and next day (comparison) both implemented.
 
 ## Next steps
-- (Jose, T2) Run the full extract/profile, decide cleaning rules (overlaps/gaps per bay, long periods, "All" area, duplicates), write `clean.parquet`.
-- (Jose, T3) Occupancy rate per zone and window.
-- (Ezekiel, T4) Review of Related Literature; (T6/T7) features, split and baselines on synthetic data until T3 is ready.
+- (Both) Record the 12-15 min final demo video from `CONSULTATION.md` (script, timings and clicks are final).
+- (Both) Ask Prof. Lee about the final title, granularity and the IEEE template before hand-in.
+- (Ezekiel) If the deck changes after recording, rebuild with `python -m tools.make_slides` and replace the Release assets.
