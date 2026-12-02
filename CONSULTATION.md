@@ -26,7 +26,7 @@ every slide number, timing and speaker below is the same as in the deck's speake
 | 5 | Data mining methodology | 10 | 12–14 | Ezekiel |
 | 6 | System overview | 5 | 15 | Ezekiel |
 | 7 | System demonstration | 20 | 17, 19 | Jose |
-| 8 | Data mining execution | 10 | 18 | Ezekiel |
+| 8 | Data mining execution | 10 | 18 | Jose |
 | 9 | Results and visualization | 10 | 21–26 | Jose |
 | 10 | Performance evaluation | 10 | 22–24, 27 | Jose / Ezekiel |
 | 11 | Conclusion and project contribution | 5 | 28 | Ezekiel |
@@ -44,7 +44,7 @@ Scoring: each criterion is rated 1–5, then **score = (rating ÷ 5) × criterio
 | **12–15 minutes** | Script totals **14:10** (see the run of show) |
 | **MP4, 720p minimum, 1080p recommended** | Record 1920×1080, 30 fps, export H.264 MP4 |
 | One video per group | one file, both members |
-| **All members participate** | Ezekiel: intro, data, method, architecture, execution, conclusion; Jose: preprocessing, EDA, demo, results |
+| **All members participate** | Ezekiel: intro, data, method, architecture, next-day, conclusion; Jose: preprocessing, EDA, all three demos, results |
 | Actual screen recordings of the working system | live Streamlit app + live terminal, not screenshots |
 | Actual dataset and generated results | Melbourne 2019 zip, `data/shared/occupancy.parquet`, `models/*.joblib` |
 | Algorithm implemented and executed | `python -m src.train` / `src.evaluate` / `tools.demo_predict` run on camera |
@@ -90,7 +90,7 @@ Scoring: each criterion is rated 1–5, then **score = (rating ÷ 5) × criterio
 | 6:30–7:05 | 15 | System architecture and modules (rubric 6) | Ezekiel |
 | 7:05–7:10 | 16 | Section 03 — Demonstration | — |
 | 7:10–8:10 | 17 | Demo 1: launching and navigating (rubric 7) | Jose |
-| 8:10–9:25 | 18 | Demo 2: running the pipeline (rubric 8) | Ezekiel |
+| 8:10–9:25 | 18 | Demo 2: running the pipeline (rubric 8) | Jose |
 | 9:25–10:15 | 19 | Demo 3: predictions and exports (rubric 7) | Jose |
 | 10:15–10:20 | 20 | Section 04 — Results | — |
 | 10:20–10:50 | 21 | Headline results (rubric 9, 10) | Jose |
@@ -243,45 +243,86 @@ Say the lines in the block quotes; the notes in italics tell you what to click o
 
 ### 7:10 — Slide 17 · Demo 1: launching and navigating (Jose) — *rubric 7*
 
-*Screen recording of the app. Open the link before recording; show the URL bar.*
+*Screen recording of the app. Open https://parking-occupancy-tup.streamlit.app before recording;
+show the URL bar clearly.*
 
-> *"This is the deployed app. It replays our test period, 16 to 31 May 2019 — dates the models never saw
-> in training. On the left there are four controls: the forecast horizon, the zone, the date and the hour.
-> In the middle, a banner with the overall accuracy and four scorecards: the actual sensor occupancy, our
-> Gradient Boosting model, the linear regression, and the 'same hour last week' baseline. And below, the
-> whole day as a line chart, so you can see the prediction against the actual from midnight to midnight.
-> Let me start on the default view: the city average over all 34 zones, Thursday 16 May at noon. The
-> sensors measured 74.2 percent, and Gradient Boosting predicted 75.6 — 1.4 percentage points away."*
+> *"This is our deployed app — the live system running on the actual saved models. It replays our test
+> period, 16 to 31 May 2019, which are dates the models never saw during training. On the left there
+> are four controls: the forecast horizon, the zone, the date and the hour. In the center there is a
+> banner showing the overall test-set accuracy, and four scorecards below it: the actual sensor reading,
+> our Gradient Boosting prediction, linear regression, and the same-hour-last-week baseline. At the
+> bottom, the whole day plotted as a line chart so you can see how the prediction tracks the actual
+> from midnight to midnight.*
+>
+> *I will start on the default view — city average across all 34 zones, Thursday 16 May at noon. The
+> sensors recorded 74.2 percent occupied, and Gradient Boosting predicted 75.6 — 1.4 percentage points
+> away. That is what a good prediction looks like: close enough to be useful for a driver or a planner."*
 
-### 8:10 — Slide 18 · Demo 2: running the pipeline (Ezekiel) — *rubric 8*
+### 8:10 — Slide 18 · Demo 2: running the pipeline (Jose) — *rubric 8*
 
-*Screen recording of the terminal in the repo root. Run the fast stages live; for the slow ones show the
-real output and say how long they take.*
+*Switch to a terminal at the repo root. Run the fast commands live and show the real output;
+for the slow ones cut to the already-captured output and state the runtime.*
 
-> *"Now the algorithm actually executing on the dataset. Everything runs from the command line.
-> `python -m src.load` inspects the CSV — here it streams all 42.7 million rows and prints the schema and the
-> quality issues. `python -m src.clean extract` builds the March–May extract and `python -m src.clean clean`
-> applies R1 to R9; the full extract takes about 12 minutes on the raw file, and cleaning about one minute.
-> `python -m src.occupancy` builds the hourly table and `python -m src.features` adds the eight features.
-> `python -m src.train` tunes and fits the three models — about 10 minutes — and writes the joblib files.
-> `python -m src.evaluate` scores the test weeks and writes the report and the figures. And
-> `python -m tools.demo_predict` reloads a saved model and prints one prediction, which is the check that
-> the model we ship is the model we scored."*
+> *"Now I will show the algorithm actually executing on the dataset. Everything runs from one command
+> per pipeline stage.*
+>
+> *First, `python -m src.load`. This streams the CSV from inside the zip — 100,000 rows in our capped
+> run — and prints the schema. You can see 20 columns: DeviceId, ArrivalTime, DepartureTime,
+> DurationMinutes, BayId, AreaName, VehiclePresent and 13 more. SignPlateID and Sign are null in
+> 34.6 percent of rows, and VehiclePresent is true in 56 percent of this chunk. That is the raw
+> data quality picture before we touch anything.*
+>
+> *`python -m src.clean extract` then filters to March–May and writes scope_raw.parquet — that
+> takes about 7 minutes on the full 7.45 GB file. `python -m src.clean clean` applies the nine
+> rules — negative durations, zero-length periods, duplicates, overlaps, midnight-to-midnight
+> sensor restarts — in about one minute and writes clean.parquet.*
+>
+> *`python -m src.occupancy` builds the hourly zone table. Here is the real output: 79,488 rows,
+> 36 zones, 2,208 hours each, 95.1 percent of them have a valid rate. The mean occupancy is 53.4
+> percent and coverage is 0.89. It finishes in 13 seconds.*
+>
+> *`python -m src.features` adds the eight model inputs — hour, day of week, weekend, holiday, zone
+> ID and three lags — and writes features.parquet with 75,072 rows. That is under 10 seconds.*
+>
+> *`python -m src.train` tunes and fits all three models using the validation month — this takes
+> about 10 minutes and writes the joblib files to models/.*
+>
+> *`python -m src.evaluate` scores the held-out test weeks. Here is what it prints: Gradient
+> Boosting RMSE 6.14, Random Forest 6.46, linear regression 6.81, same-hour-last-week 9.68 —
+> all on the same 12,944 zone-hours the models never saw. It also saves six figures and the
+> evaluation report. That runs in about one minute.*
+>
+> *And finally `python -m tools.demo_predict`. This reloads the saved Gradient Boosting model
+> from disk and runs one prediction for Chinatown, Saturday 18 May at 8 PM. It prints every
+> input the model sees: hour 20, day_of_week 5, is_weekend 1, occ_lag_1h 75.8,
+> occ_lag_168h 91.2. Actual was 81.5 percent; Gradient Boosting predicted 84.8; same-hour-last-week
+> guessed 91.2. That confirmation — model on disk matches model we scored — is the deployment
+> check."*
 
-*If a stage is too slow for the take, cut to its real terminal output and say the runtime; do not fake it.*
+*After running tools.demo_predict, stay in the terminal for a moment so viewers can read the output,
+then switch back to the app.*
 
 ### 9:25 — Slide 19 · Demo 3: predictions and exported results (Jose) — *rubric 7*
 
 *Back to the app.*
 
-> *"Back in the app. Let me pick a busy real zone: Chinatown, Saturday 18 May at 8 in the evening. The
-> sensors measured 81.5 percent. Guessing the same hour last week gives 91.2 — almost 10 points too high.
-> Gradient Boosting predicts 84.8, about 3 points off, and linear regression 81.8. Why? Because the model
-> also sees that Chinatown was only 75.8 percent an hour earlier, so it corrects downwards. If I switch the
-> horizon to next day, the 24-hour models load instead. And here is a limitation: Degraves has only 8 bays,
-> so one car moves the rate 12.5 points, and the actual line is much more jagged. Finally, the exported
-> results: the saved models, the evaluation report, and the 300-dpi figures — these are the artifacts we
-> hand in."*
+> *"Back in the app. Let me navigate to that exact same prediction we just saw in the terminal:
+> Chinatown, Saturday 18 May, 8 in the evening. The sensors measured 81.5 percent. Same-hour-last-week
+> guesses 91.2 — almost 10 points too high. Gradient Boosting predicts 84.8, about 3 points off, and
+> linear regression gives 81.8. The reason it beats last week is the one-hour lag: Chinatown was only
+> 75.8 percent an hour earlier, so the model corrects downward instead of assuming the same peak.*
+>
+> *Now I switch the horizon to next day — the 24-hour models load and you can see the RMSE changes
+> to 8.33 versus 9.70 for the baseline. The model still beats last week even without the one-hour lag.*
+>
+> *Let me also show Degraves. It has only 8 bays, so one car moves the rate by 12.5 percentage points —
+> the actual line is much more jagged and the error is higher. That is not a modelling failure; it is
+> a data-size floor. The evaluation report quantifies this: Degraves has the highest zone error at 14.4,
+> Queensberry with 636 bays has the lowest at 3.0.*
+>
+> *Finally, the exported artifacts: models/gradient_boosting.joblib, models/random_forest.joblib,
+> reports/evaluation.md with the full metrics table, and six 300-dpi figures in reports/figures/.
+> These are what we submit alongside the paper."*
 
 ### 10:15 — Slide 20 · Section divider "Results"
 
@@ -370,19 +411,22 @@ real output and say how long they take.*
 
 ## 6. Demo 2 — commands and expected output
 
+**Speaker: Jose** (reassigned from Ezekiel 2026-12-02)
+
 | Command | What appears | Runtime |
 |---|---|---|
-| `python -m src.load` | row count, schema, quality issues | ~12 min full scan (show 100k-row run) |
+| `python -m src.load` | 100k-row chunk, 20-column schema, SignPlateID 34.6% null, VehiclePresent 56% true | ~1 s (capped run); ~12 min full scan |
 | `python -m src.clean extract` | `scope_raw.parquet`, cleaning profile | ~7 min |
 | `python -m src.clean clean` | R1–R9 counts, `clean.parquet` | ~1 min |
-| `python -m src.occupancy` | 79,488 rows, coverage summary | ~15 s |
-| `python -m src.features` | `features.parquet`, data dictionary | ~10 s |
+| `python -m src.occupancy` | 79,488 rows, 36 zones, 95.1% with rate, mean 53.4%, finishes in 13 s | ~15 s |
+| `python -m src.features` | `features.parquet` 75,072 rows, data dictionary | ~10 s |
 | `python -m src.train` | validation grid, `models/*.joblib` | ~10 min |
-| `python -m src.evaluate` | test table, six figures, `reports/evaluation.md` | ~1 min |
-| `python -m tools.demo_predict` | one prediction + test RMSE | ~10 s |
+| `python -m src.evaluate` | GB 6.14 / RF 6.46 / LR 6.81 / last-week 9.68, 6 figures, `reports/evaluation.md` | ~1 min |
+| `python -m tools.demo_predict` | Chinatown 20:00 — actual 81.5%, GB 84.8%, last-week 91.2%; whole-period RMSE table | ~10 s |
 
-Run `src.features`, `src.evaluate` and `tools.demo_predict` live; for the 12-minute extract and the
-10-minute training, show the real terminal output and state the runtime.
+Run `src.load`, `src.occupancy`, `src.features`, `src.evaluate` and `tools.demo_predict` live on camera.
+For `src.clean extract` (~7 min) and `src.train` (~10 min), cut to the pre-recorded real terminal output
+and state the runtime; do not fake it.
 
 ---
 
