@@ -103,3 +103,13 @@ The release is created at hand-in time from `main`, after the final run:
 Compress-Archive -Path models\*.joblib -DestinationPath models.zip -Force
 gh release create v1.0 models.zip data\shared\occupancy.parquet data\processed\features.parquet --title "CS333 deliverables" --notes "Models, processed data; raw data: see README"
 ```
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE).
+
+The data is not ours: "On-street Car Parking Sensor Data - 2019" is published by the
+City of Melbourne Open Data portal under CC BY 4.0. The derived table in
+`data/shared/`, the figures in `reports/` and the results in the paper remain
+derived from that source and keep the same attribution; cite the City of Melbourne
+if you reuse them.
